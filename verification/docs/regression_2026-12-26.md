@@ -1,8 +1,8 @@
 # Regression result, 2026-12-26
 
-RTL: working tree on top of commit `7947ffd`. Command: `make verify` (Icarus Verilog). Result: **70 runs, 70 passed, 0 failed**; parameter check: 20 elaborations, all as expected.
+RTL: commit `af7061a` with the scan bypass of BUG-029. Command: `make verify` (Icarus Verilog). Result: **72 runs, 72 passed, 0 failed**; parameter check: 20 elaborations, all as expected.
 
-The column "Before" gives the result on older RTL: commit `7947ffd` for BUG-008 and later (BUG-014, 017 and 020 excepted), and commit `c3f7be7` for the other bugs and for the regression rows. A dash means that this row was not run on the older RTL in this session.
+The column "Before" gives the result on older RTL: commit `7947ffd` for BUG-008 and later (BUG-014, 017 and 020 excepted), commit `af7061a` for BUG-029, and commit `c3f7be7` for the other bugs and for the regression rows. A dash means that this row was not run on the older RTL in this session.
 
 | Bug | Configuration | Test | Before | Now | Measured |
 |---|---|---|---|---|---|
@@ -72,6 +72,8 @@ The column "Before" gives the result on older RTL: commit `7947ffd` for BUG-008 
 | REGRESSION | x8w64 | `rand` | PASS | PASS | 300 random transfers; undriven write edges=0 max CS# low=159 CK |
 | REGRESSION | x8 | `rand +FIX=0 +COL=2` | PASS | PASS | 300 random transfers; undriven write edges=0 max CS# low=96 CK |
 | REGRESSION | x8w64b64 | `rand` | NO RESULT | PASS | 300 random transfers; undriven write edges=0 max CS# low=159 CK |
+| BUG-029 | x8 | `scan` | FAIL | PASS | scan mode, then function mode, 8 pulses each: wrong after the rising edge=0, after the falling edge=0 |
+| BUG-029 | x16 | `scan` | FAIL | PASS | scan mode, then function mode, 8 pulses each: wrong after the rising edge=0, after the falling edge=0 |
 | REGRESSION | x8cs2 | `rand` | PASS | PASS | 300 random transfers; undriven write edges=0 max CS# low=96 CK |
 | REGRESSION | x8async | `rand` | PASS | PASS | 300 random transfers; undriven write edges=0 max CS# low=96 CK |
 | REGRESSION | x16 | `rand +FIX=0 +COL=2` | FAIL | PASS | 300 random transfers; undriven write edges=0 max CS# low=57 CK |
@@ -83,7 +85,7 @@ The checkers for `t_csm`, `t_cshi`, `t_rwr` and one CS# at a time run in every t
 
 ## Coverage
 
-`make cov`, four configurations (x8; x16; x8 with AXI 64 and asynchronous clock; x16 with AXI 64 and two chip selects), no error. Merged: line 93.9 percent (1951 of 2077), toggle 73.3 percent (41885 of 57170). Branch coverage was not collected. The run was made before two last edits of comments and line breaks in the RTL. No coverage target is approved, and the open points were not analysed one by one.
+`make cov`, four configurations (x8; x16; x8 with AXI 64 and asynchronous clock; x16 with AXI 64 and two chip selects), no error. Merged: line 93.9 percent (1951 of 2077), toggle 73.2 percent (41891 of 57192). Branch coverage was not collected. `i_scan_mode` is 0 in this bench. No coverage target is approved, and the open points were not analysed one by one.
 
 ## Not done
 

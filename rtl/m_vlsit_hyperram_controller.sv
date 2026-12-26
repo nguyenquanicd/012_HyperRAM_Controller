@@ -153,7 +153,10 @@ module m_vlsit_hyperram_controller #(
 
   // Interrupt and status
   output logic                        o_int_hyperram,
-  output logic                        o_idle
+  output logic                        o_idle,
+
+  // Static test mode (DEC-067): 1 in scan test, tied to 0 when the product has no scan
+  input  wire                         i_scan_mode
 );
 
   // Internal signal declarations
@@ -968,6 +971,7 @@ module m_vlsit_hyperram_controller #(
     // Clock and reset
     .i_clk_core        (i_clk_core),
     .i_rst_n_core      (i_rst_n_core),
+    .i_scan_mode       (i_scan_mode),
 
     // Static configuration
     .i_ck_div          (w_hr_clk_ck_div),

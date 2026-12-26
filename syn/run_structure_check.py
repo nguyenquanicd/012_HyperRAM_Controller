@@ -6,6 +6,7 @@
 For each configuration the files of rtl/filelist.f are flattened and mapped to generic gates. From the netlist:
   size  flip-flops by clock and generic gates;
   CDC   every flip-flop whose data cone starts at a flip-flop of another clock, or at an input of another domain;
+  SCAN  clock and edge of every flip-flop with i_scan_mode = 1: the capture clock shall use one edge only;
   RDC   every flip-flop with an asynchronous reset, by reset source, and data crossing reset domains in one clock;
   SDC   the constraint file is executed by a Tcl interpreter in which get_ports and get_pins must find an object.
 This is structure, not timing: no cell library is used, so there is no slack, area in um2 or power, and it does
@@ -87,6 +88,37 @@ def analyse(mod, cfg):
                 return "logic", inv
         return port_in.get(b, "const"), inv
 
+    def level(b, val):
+        """Value of a clock net for given values of the input ports; None when it is not a function of them."""
+        if not isinstance(b, int):
+            return int(b) if b in ("0", "1") else None
+        if b in port_in:
+            return val.get(port_in[b])
+        if b not in drv:
+            return None
+        c = cells[drv[b]]
+        v = {p: level(x[0], val) for p, x in c["connections"].items() if c["port_directions"].get(p) == "input"}
+        fn = {"$_NOT_": lambda: 1 - v["A"], "$_BUF_": lambda: v["A"], "$_XOR_": lambda: v["A"] ^ v["B"],
+              "$_XNOR_": lambda: 1 - (v["A"] ^ v["B"]), "$_AND_": lambda: v["A"] & v["B"], "$_OR_": lambda: v["A"] | v["B"],
+              "$_NAND_": lambda: 1 - (v["A"] & v["B"]), "$_NOR_": lambda: 1 - (v["A"] | v["B"]),
+              "$_ANDNOT_": lambda: v["A"] & (1 - v["B"]), "$_ORNOT_": lambda: v["A"] | (1 - v["B"]),
+              "$_MUX_": lambda: v["B"] if v["S"] else v["A"]}.get(c["type"])
+        return None if fn is None or None in v.values() else fn()
+
+    clk_ports = [n for n in mod["ports"] if n.startswith("i_clk")]
+    seen = {}
+
+    def clock_of(b, scan):
+        """Clock port and inversion of a clock net with i_scan_mode = scan."""
+        if (b, scan) not in seen:
+            r = ("logic", False)
+            for n in clk_ports:
+                lo, hi = (level(b, {n: x, "i_scan_mode": scan}) for x in (0, 1))
+                if None not in (lo, hi) and lo != hi:
+                    r = (n, lo == 1)
+            seen[(b, scan)] = r
+        return seen[(b, scan)]
+
     ffs = {}
     for c, d in cells.items():
         t = d["type"]
@@ -94,7 +126,9 @@ def analyse(mod, cfg):
             continue
         con = d["connections"]
         rst = root(con["R"][0])[0] if "R" in con and t.startswith(("$_DFF_", "$_DFFE_")) and len(t.split("_")[2]) >= 3 else None
-        ffs[c] = dict(clk=root(con["C"][0])[0] if "C" in con else "LATCH", q=con["Q"][0], rst=rst,
+        neg = t.split("_")[2][0] == "N"
+        fun, scn = (clock_of(con["C"][0], m) if "C" in con else ("LATCH", False) for m in (0, 1))
+        ffs[c] = dict(clk=fun[0], edge="fall" if fun[1] ^ neg else "rise", sclk=scn[0], sedge="fall" if scn[1] ^ neg else "rise", q=con["Q"][0], rst=rst,
                       dins=[x for p in ("D", "E") if p in con for x in con[p]], type=t)
     qff = {v["q"]: k for k, v in ffs.items()}
     # Sources of a net (flip-flops and input ports) as a bit set, computed once per net, inputs first.
@@ -240,6 +274,11 @@ def main():
         by = collections.Counter(f["clk"] for f in ffs.values())
         print("size: flip-flops %d %s, gates %d, latches %d" % (len(ffs), dict(by), len(mod["cells"]) - len(ffs), len(latch)))
         prob = [x for x in log.splitlines() if "found and reported" in x.lower()]
+        for tag, ck, ed in (("function", "clk", "edge"), ("scan", "sclk", "sedge")):
+            print("%s mode clocks: %s" % (tag, dict(sorted(collections.Counter(f[ck] + " " + f[ed] for f in ffs.values()).items()))))
+        cap = {(f["sclk"], f["sedge"]) for f in ffs.values() if f["clk"] == "i_clk_cap"}
+        print("scan bypass of the capture clock: %s" % ("one clock, one edge" if len(cap) == 1 else "MIXED %s" % sorted(cap)))
+        rc |= len(cap) != 1
         print("yosys check: " + (prob[-1].strip() if prob else "no line"))
         print("resets: %s" % dict(collections.Counter(str(f["rst"]) for f in ffs.values())))
         for tag, lst in (("CDC", cdc), ("RDC", rdc)):

@@ -47,6 +47,9 @@ module m_vlsit_hyperbus_phy #(
   input  wire                       i_clk_core,
   input  wire                       i_rst_n_core,
 
+  // Static test mode: 1 bypasses the inverter of the capture clock (DEC-067), 0 in function mode
+  input  wire                       i_scan_mode,
+
   // Static configuration
   input  wire  [7:0]                i_ck_div,
   input  wire                       i_ck_diff,
@@ -119,7 +122,7 @@ module m_vlsit_hyperbus_phy #(
   logic                       reg_dq_oe;
   logic                       reg_rwds_oe;
   logic                       w_pwr_good_s;
-  logic                       w_clk_cap_n;
+  logic                       w_clk_cap_wr;
   logic [PARA_MEM_DQ_W-1:0]   reg_cap_a;
   logic [LPARA_UNIT_W-1:0]    w_cap_wr_data;
 
@@ -293,10 +296,12 @@ module m_vlsit_hyperbus_phy #(
   end
 
   // Inverted capture clock for the write side of the FIFO: the pair is complete at the falling
-  // edge of the capture clock, where the second beat is on the pins.
-  m_vlsit_clk_inv u_vlsit_clk_inv (
-    .i_clk_in (i_clk_cap),
-    .o_clk_n  (w_clk_cap_n)
+  // edge of the capture clock, where the second beat is on the pins. In scan mode the inverter is
+  // bypassed and the write side uses the rising edge, as reg_cap_a does.
+  m_vlsit_clk_inv_scan u_vlsit_clk_inv_scan (
+    .i_clk_in    (i_clk_cap),
+    .i_scan_mode (i_scan_mode),
+    .o_clk_out   (w_clk_cap_wr)
   );
 
   // Ring write data: second beat on the pins, first beat from its register.
@@ -309,7 +314,7 @@ module m_vlsit_hyperbus_phy #(
   m_vlsit_cap_ring #(
     .PARA_CAP_DATA_W (LPARA_UNIT_W)
   ) u_vlsit_cap_ring (
-    .i_clk_wr   (w_clk_cap_n),
+    .i_clk_wr   (w_clk_cap_wr),
     .i_rst_n_wr (i_rst_n_core),
     .i_wr_data  (w_cap_wr_data),
     .i_clk_rd   (i_clk_core),

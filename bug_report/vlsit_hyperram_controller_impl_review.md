@@ -5,7 +5,7 @@
 | Document | `bug_report/vlsit_hyperram_controller_impl_review.md` |
 | IP | HyperRAM_Controller |
 | Top module and RTL baseline | `m_vlsit_hyperram_controller`, commit `c3f7be7` |
-| Version | 3 |
+| Version | 4 |
 | Date | 2026-12-26 |
 | Author | Claude Opus 5.6 (AI agent) |
 | Evidence documents | `review/vlsit_impl_2026-12-26.md`, `review/REVIEW_HyperRAM_Controller_IMPL.md` |
@@ -29,29 +29,29 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | BUG-005 | Read splitter pointer is lost when an abort meets a rejected read | High | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-006 | A 128-byte wrap hangs with 64-byte buffers | High | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-007 | RWDS latency indication sampled before the ISSI device guarantees it | High | RTL defect | Fix RTL | Fix RTL | Closed |
-| BUG-008 | First timeout of the first start-up is treated as the second one | Medium | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
-| BUG-009 | Refused enable starts later by itself | Medium | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
-| BUG-010 | Resume after a failed start-up marks the device as initialized | Medium | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
-| BUG-011 | o_idle misses APB, CSR handshake, command and AXI bridge activity | Medium | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
-| BUG-012 | B response and o_idle can come before CS# is high | Low | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
-| BUG-013 | A small t_csm passes cfg_valid but cannot be kept | Medium | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
+| BUG-008 | First timeout of the first start-up is treated as the second one | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-009 | Refused enable starts later by itself | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-010 | Resume after a failed start-up marks the device as initialized | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-011 | o_idle misses APB, CSR handshake, command and AXI bridge activity | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-012 | B response and o_idle can come before CS# is high | Low | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-013 | A small t_csm passes cfg_valid but cannot be kept | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-014 | Odd-start byte WRAP crosses the group in hybrid mode | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
-| BUG-015 | Long sequential bursts miss the 90 percent target, writes by up to 20 points | Medium | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
-| BUG-016 | Two rejects in one clock count once | Low | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
+| BUG-015 | Long sequential bursts miss the 90 percent target, writes by up to 20 points | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-016 | Two rejects in one clock count once | Low | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-017 | Merged traffic of one direction starves the other direction | High | RTL defect | Fix RTL | Fix RTL | Closed |
-| BUG-018 | CK is not centred in the data for ck_div above 2 | Low | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
-| BUG-019 | Capture overrun flag is not connected | Low | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
+| BUG-018 | CK is not centred in the data for ck_div above 2 | Low | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-019 | Capture overrun flag is not connected | Low | RTL defect | Fix RTL | Fix RTL | Closed |
 | BUG-020 | x16 wrap group is twice as long as the RTL assumes | High | RTL defect | Fix RTL | Fix RTL | Closed |
-| BUG-021 | The device models copy the controller, so x16 errors cannot be seen | High | Testbench defect | Fix setup | Fix setup | Fixed - awaiting regression |
-| BUG-022 | No verification result can be reproduced from the repository | High | Tool or flow issue | Fix setup | Fix setup | Fixed - awaiting regression |
-| BUG-023 | No SDC, CDC, RDC, lint or synthesis evidence | High | Constraint defect | Fix SDC | Fix SDC | Fixed - awaiting regression |
-| BUG-024 | Illegal parameter values are not rejected | High | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
-| BUG-025 | Contradictions inside the specification | Medium | Specification defect | Update document | Update document | Fixed - awaiting regression |
-| BUG-026 | A posted write can be lost after OKAY | Medium | Specification ambiguity | Update document | Fix RTL | Fixed - awaiting regression |
-| BUG-027 | The timeout does not cover all waits that REQ-MEM-016 lists | Medium | Specification ambiguity | Update document | Update document | Fixed - awaiting regression |
-| BUG-028 | The file list omits the 000_Common cells | Medium | Tool or flow issue | Fix setup | Fix setup | Fixed - awaiting regression |
-| BUG-029 | DFT, area, power and safety are open | High | Specification ambiguity | Update document | Pending | Open |
-| BUG-030 | Tests do not reach the failing scenarios | High | Testbench defect | Fix setup | Fix setup | Fixed - awaiting regression |
+| BUG-021 | The device models copy the controller, so x16 errors cannot be seen | High | Testbench defect | Fix setup | Fix setup | Closed |
+| BUG-022 | No verification result can be reproduced from the repository | High | Tool or flow issue | Fix setup | Fix setup | Closed |
+| BUG-023 | No SDC, CDC, RDC, lint or synthesis evidence | High | Constraint defect | Fix SDC | Fix SDC | Closed |
+| BUG-024 | Illegal parameter values are not rejected | High | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-025 | Contradictions inside the specification | Medium | Specification defect | Update document | Update document | Closed |
+| BUG-026 | A posted write can be lost after OKAY | Medium | Specification ambiguity | Update document | Fix RTL | Closed |
+| BUG-027 | The timeout does not cover all waits that REQ-MEM-016 lists | Medium | Specification ambiguity | Update document | Update document | Closed |
+| BUG-028 | The file list omits the 000_Common cells | Medium | Tool or flow issue | Fix setup | Fix setup | Closed |
+| BUG-029 | DFT, area, power and safety are open | High | Specification ambiguity | Update document | Fix RTL | Fixed - awaiting regression |
+| BUG-030 | Tests do not reach the failing scenarios | High | Testbench defect | Fix setup | Fix setup | Closed |
 
 ## 2. Summary
 
@@ -62,9 +62,9 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | High | 13 |
 | Medium | 11 |
 | Low | 4 |
-| Pending confirmation | 1 |
-| Engineer confirmed | 29 |
-| Closed | 10 |
+| Pending confirmation | 0 |
+| Engineer confirmed | 30 |
+| Closed | 29 |
 
 ## 3. Bugs
 
@@ -297,8 +297,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | The controller decides at the entry into the RESET# state whether a start-up is a re-initialization, so the first timeout with `tmo_act` = 1 runs the start-up again (DEC-059). Committed on branch `fix/hyperram-critical-high`. |
-| Status | Fixed - awaiting regression |
+| Resolution | The controller decides at the entry into the RESET# state whether a start-up is a re-initialization, so the first timeout with `tmo_act` = 1 runs the start-up again (DEC-059). Commit `af7061a`. Runs: before `before1/x8-ftmo` FAIL, after `final/x8-ftmo` PASS. |
+| Status | Closed |
 
 ### BUG-009 Refused enable starts later by itself
 
@@ -326,8 +326,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | A start needs a rise of `hr_ctrl.en` with legal fields; every refused enable sets `cfg_err`; an enable written during a stop is kept until the stop ends (DEC-058). Committed on branch `fix/hyperram-critical-high`. |
-| Status | Fixed - awaiting regression |
+| Resolution | A start needs a rise of `hr_ctrl.en` with legal fields; every refused enable sets `cfg_err`; an enable written during a stop is kept until the stop ends (DEC-058). Commit `af7061a`. Runs: before `before1/x8-refen` FAIL, after `final/x8-refen` PASS. |
+| Status | Closed |
 
 ### BUG-010 Resume after a failed start-up marks the device as initialized
 
@@ -355,8 +355,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | A resume with `init_done` = 0 runs the full start-up again, and device commands run in the hold state (DEC-059). Committed on branch `fix/hyperram-critical-high`. |
-| Status | Fixed - awaiting regression |
+| Resolution | A resume with `init_done` = 0 runs the full start-up again, and device commands run in the hold state (DEC-059). Commit `af7061a`. Runs: before `before1/x8cs2-resume` FAIL, after `final/x8cs2-resume` PASS. |
+| Status | Closed |
 
 ### BUG-011 o_idle misses APB, CSR handshake, command and AXI bridge activity
 
@@ -384,8 +384,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | `o_idle` covers the AXI clock crossing, the APB transfer and a requested command through two synchronized busy levels (DEC-060, CDC-005). Committed on branch `fix/hyperram-critical-high`. |
-| Status | Fixed - awaiting regression |
+| Resolution | `o_idle` covers the AXI clock crossing, the APB transfer and a requested command through two synchronized busy levels (DEC-060, CDC-005). Commit `af7061a`. Runs: before `before2/x8async-idasync` FAIL, after `final/x8async-idasync` PASS. |
+| Status | Closed |
 
 ### BUG-012 B response and o_idle can come before CS# is high
 
@@ -413,8 +413,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | The B response and `o_idle` wait until the CS# pins are HIGH (DEC-060). Committed on branch `fix/hyperram-critical-high`. |
-| Status | Fixed - awaiting regression |
+| Resolution | The B response and `o_idle` wait until the CS# pins are HIGH (DEC-060). Commit `af7061a`. Runs: before `before1/x8-idle` FAIL, after `final/x8-idle` PASS. |
+| Status | Closed |
 
 ### BUG-013 A small t_csm passes cfg_valid but cannot be kept
 
@@ -442,8 +442,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | `t_csm` below max(`t_css`, 1) + 5 + 2 x `init_lat` is refused with `cfg_err` (DEC-061). Committed on branch `fix/hyperram-critical-high`. |
-| Status | Fixed - awaiting regression |
+| Resolution | `t_csm` below max(`t_css`, 1) + 5 + 2 x `init_lat` is refused with `cfg_err` (DEC-061). Commit `af7061a`. Runs: before `before1/x8-csbad_CSM_19` FAIL, after `final/x8-csbad_CSM_19` PASS. |
+| Status | Closed |
 
 ### BUG-014 Odd-start byte WRAP crosses the group in hybrid mode
 
@@ -500,8 +500,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | Segments are at most half of the buffer and the next one fills while the first drains (DEC-062). Reads 90.2 percent, writes 90.6 percent for 1024 bytes with variable latency. Fixed latency at `t_csm` = 160 reaches 86 percent and cannot reach 90; Section 10.3 says so. Committed on branch `fix/hyperram-critical-high`. |
-| Status | Fixed - awaiting regression |
+| Resolution | Segments are at most half of the buffer and the next one fills while the first drains (DEC-062). Reads 90.2 percent, writes 90.6 percent for 1024 bytes with variable latency. Fixed latency at `t_csm` = 160 reaches 86 percent and cannot reach 90; Section 10.3 says so. Commit `af7061a`. Runs: before `before2/x8-perf_BYTES_256_FIX_0_MIN_90` FAIL, after `final/x8-perf_BYTES_256_FIX_0_MIN_90` PASS. |
+| Status | Closed |
 
 ### BUG-016 Two rejects in one clock count once
 
@@ -529,8 +529,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | The error counters add both rejects of one clock and saturate. Committed on branch `fix/hyperram-critical-high`. |
-| Status | Fixed - awaiting regression |
+| Resolution | The error counters add both rejects of one clock and saturate. Commit `af7061a`. Runs: before `before1/x8-errcnt` FAIL, after `final/x8-errcnt` PASS. |
+| Status | Closed |
 
 ### BUG-017 Merged traffic of one direction starves the other direction
 
@@ -587,8 +587,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | CK is delayed by a quarter of its period for every `ck_div` (DEC-063). Committed on branch `fix/hyperram-critical-high`. |
-| Status | Fixed - awaiting regression |
+| Resolution | CK is delayed by a quarter of its period for every `ck_div` (DEC-063). Commit `af7061a`. Runs: before `before1/x8-ckctr_DIV_4` FAIL, after `final/x8-ckctr_DIV_4` PASS. |
+| Status | Closed |
 
 ### BUG-019 Capture overrun flag is not connected
 
@@ -616,8 +616,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | The overrun flag of the capture ring sets the new interrupt bit `hr_irq_raw.cap_ovr` (DEC-064). Committed on branch `fix/hyperram-critical-high`. |
-| Status | Fixed - awaiting regression |
+| Resolution | The overrun flag of the capture ring sets the new interrupt bit `hr_irq_raw.cap_ovr` (DEC-064). Commit `af7061a`. Runs: before `before1/x8-capovr` FAIL, after `final/x8-capovr` PASS. |
+| Status | Closed |
 
 ### BUG-020 x16 wrap group is twice as long as the RTL assumes
 
@@ -674,8 +674,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix setup |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | The copying models and the smoke test are removed. The x8 and x16 model `verification/models/m_vlsit_hr_dev_model.sv`, written from the datasheets, is used by all tests and by the coverage bench. Committed on branch `fix/hyperram-critical-high`. |
-| Status | Fixed - awaiting regression |
+| Resolution | The copying models and the smoke test are removed. The x8 and x16 model `verification/models/m_vlsit_hr_dev_model.sv`, written from the datasheets, is used by all tests and by the coverage bench. Commit `af7061a`. |
+| Status | Closed |
 
 ### BUG-022 No verification result can be reproduced from the repository
 
@@ -703,8 +703,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix setup |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | File names and paths repaired, all sources tracked by `.gitignore` rules, `make verify` runs the regression, dated result in `verification/docs/regression_2026-12-26.md`. `make verify` was run from start to end; the scripts behind `cov`, `lint`, `rule` and `syn` were run directly. Committed on branch `fix/hyperram-critical-high`. |
-| Status | Fixed - awaiting regression |
+| Resolution | File names and paths repaired, all sources tracked by `.gitignore` rules, `make verify` runs the regression, dated result in `verification/docs/regression_2026-12-26.md`. `make verify` was run from start to end; the scripts behind `cov`, `lint`, `rule` and `syn` were run directly. Commit `af7061a`. |
+| Status | Closed |
 
 ### BUG-023 No SDC, CDC, RDC, lint or synthesis evidence
 
@@ -732,8 +732,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix SDC |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | Executable `sdc/m_vlsit_hyperram_controller.sdc`; dated reports `lint/lint_2026-12-26.md` and `syn/structure_2026-12-26.md` (lint, trial synthesis, CDC/RDC structure, SDC object check). No sign-off CDC tool and no STA run: no tool or cell library was supplied (TBD-007). Committed on branch `fix/hyperram-critical-high`. |
-| Status | Fixed - awaiting regression |
+| Resolution | Executable `sdc/m_vlsit_hyperram_controller.sdc`; dated reports `lint/lint_2026-12-26.md` and `syn/structure_2026-12-26.md` (lint, trial synthesis, CDC/RDC structure, SDC object check). No sign-off CDC tool and no STA run: no tool or cell library was supplied (TBD-007). Commit `af7061a`. |
+| Status | Closed |
 
 ### BUG-024 Illegal parameter values are not rejected
 
@@ -761,8 +761,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | New module `m_vlsit_hyperram_param_chk` stops the elaboration for an illegal value of each of the nine parameters (DEC-066). Check: `verification/env/run_param_check.py`, 20 elaborations. Committed on branch `fix/hyperram-critical-high`. |
-| Status | Fixed - awaiting regression |
+| Resolution | New module `m_vlsit_hyperram_param_chk` stops the elaboration for an illegal value of each of the nine parameters (DEC-066). Check: `verification/env/run_param_check.py`, 20 elaborations. Commit `af7061a`. Runs: before `old_elab/elaboration-PARA_NUM_CS_3` FAIL, after `param_check/elaboration-PARA_NUM_CS_3` PASS. |
+| Status | Closed |
 
 ### BUG-025 Contradictions inside the specification
 
@@ -790,8 +790,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Update document |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | Specification 0.5: the reset value of merging, the counters at a timeout, the interrupt events and the split at `t_csm` follow the approved decisions and the workbook. Committed on branch `fix/hyperram-critical-high`. |
-| Status | Fixed - awaiting regression |
+| Resolution | Specification 0.5: the reset value of merging, the counters at a timeout, the interrupt events and the split at `t_csm` follow the approved decisions and the workbook. Commit `af7061a`. |
+| Status | Closed |
 
 ### BUG-026 A posted write can be lost after OKAY
 
@@ -819,8 +819,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | A posted write that was answered with OKAY and dropped sets the new interrupt bit `hr_irq_raw.wr_lost`; the loss is described in REQ-MEM-017 and ERR-010 (DEC-064). Committed on branch `fix/hyperram-critical-high`. |
-| Status | Fixed - awaiting regression |
+| Resolution | A posted write that was answered with OKAY and dropped sets the new interrupt bit `hr_irq_raw.wr_lost`; the loss is described in REQ-MEM-017 and ERR-010 (DEC-064). Commit `af7061a`. Runs: before `before2/x8-wrlost` FAIL, after `final/x8-wrlost` PASS. |
+| Status | Closed |
 
 ### BUG-027 The timeout does not cover all waits that REQ-MEM-016 lists
 
@@ -848,8 +848,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Update document |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | Specification 0.5, DEC-065: the timeout covers the waits for read data only; the RWDS level of the CA phase and writes have no wait; a killed command sets `err` and not `done`. Committed on branch `fix/hyperram-critical-high`. |
-| Status | Fixed - awaiting regression |
+| Resolution | Specification 0.5, DEC-065: the timeout covers the waits for read data only; the RWDS level of the CA phase and writes have no wait; a killed command sets `err` and not `done`. Commit `af7061a`. |
+| Status | Closed |
 
 ### BUG-028 The file list omits the 000_Common cells
 
@@ -877,8 +877,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix setup |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | `rtl/filelist.f` names the cells of 000_Common and elaborates alone; the tests, lint and synthesis use this list only. The list of commit `7947ffd` alone does not elaborate. Committed on branch `fix/hyperram-critical-high`. |
-| Status | Fixed - awaiting regression |
+| Resolution | `rtl/filelist.f` names the cells of 000_Common and elaborates alone; the tests, lint and synthesis use this list only. The list of commit `7947ffd` alone does not elaborate. Commit `af7061a`. |
+| Status | Closed |
 
 ### BUG-029 DFT, area, power and safety are open
 
@@ -897,17 +897,17 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Symptom | Scan architecture, test clocks, area, power and the safety level are all TBD. The IP has a clock derived from an external strobe and an inverted capture clock, which need a test clock path that is not planned. A generic Yosys mapping of the default x8 configuration gives 7,115 flip-flops and 25,280 logic gates before optimization. This is a proxy without a cell library, not an area result. |
 | Expected | See §16; §18; PPA-002, PPA-003; TBD-007 of the specification. |
 | Root-cause analysis | `spec/HyperRAM_Controller_Design_Specification.md:758`: Scan architecture, test clocks, area, power and the safety level are all TBD. The IP has a clock derived from an external strobe and an inverted capture clock, which need a test clock path that is not planned. A generic Yosys mapping of the default x8 configuration gives 7,115 flip-flops and 25,280 logic gates before optimization. This is a proxy without a cell library, not an area result. |
-| Evidence | `review/vlsit_impl_2026-12-26.md`, section 4, F-011; `spec/HyperRAM_Controller_Design_Specification.md:758`, `spec/HyperRAM_Controller_Design_Specification.md:627`, `spec/HyperRAM_Controller_Design_Specification.md:848`; Update 2026-12-26: partly answered in specification 0.5: size from a trial synthesis (`syn/structure_2026-12-26.md`), a DFT proposal for the capture clock (OI-002). Open: DFT method, safety target (OI-003), power and area with a cell library (TBD-007). |
+| Evidence | `review/vlsit_impl_2026-12-26.md`, section 4, F-011; `spec/HyperRAM_Controller_Design_Specification.md:758`, `spec/HyperRAM_Controller_Design_Specification.md:627`, `spec/HyperRAM_Controller_Design_Specification.md:848`; Update 2026-12-26: partly answered in specification 0.5: size from a trial synthesis (`syn/structure_2026-12-26.md`), a DFT proposal for the capture clock (OI-002). Open: DFT method, safety target (OI-003), power and area with a cell library (TBD-007). Fix runs `bug_fix/BUG-029/runs.json`: before `scan_before/x8-scan` FAIL, after `scan_make/x8-scan` PASS |
 | Classification | Specification ambiguity |
 | Confidence | FACT (read in the source) |
 | Severity | High - DFT, area, power and safety are open |
 | Proposed action | Update document: Decide the scan clock bypass for i_clk_cap and its inverted copy, and record area and power from a trial synthesis. |
 | Conclusion | DFT, area, power and safety are open. The capture domain becomes testable and the integrator can budget the IP. |
-| Engineer Confirmation | Pending |
-| Engineer |  |
-| Date |  |
-| Resolution |  |
-| Status | Open |
+| Engineer Confirmation | Fix RTL |
+| Engineer | Nguyen Quan |
+| Date | 2026-12-26 |
+| Resolution | New input `i_scan_mode` bypasses the inverter of the capture clock (`m_vlsit_clk_inv_scan`, DEC-067); no safety target (DEC-068); size from a trial synthesis (PPA-002). The scan clock multiplexer, scan insertion and ATPG belong to the SoC. Area in um2 and power stay open under TBD-007 until a cell library is given. Runs: before `scan_before/x8-scan` FAIL, after `scan_make/x8-scan` PASS. Not committed yet. |
+| Status | Fixed - awaiting regression |
 
 ### BUG-030 Tests do not reach the failing scenarios
 
@@ -935,8 +935,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix setup |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | New directed tests for every failing scenario, pin checkers for `t_csm`, `t_cshi`, `t_rwr` and one CS# at a time in every run, and a map of the test IDs in `verification/docs/README.md`. Incomplete and missing tests are named there; no formal run. Committed on branch `fix/hyperram-critical-high`. |
-| Status | Fixed - awaiting regression |
+| Resolution | New directed tests for every failing scenario, pin checkers for `t_csm`, `t_cshi`, `t_rwr` and one CS# at a time in every run, and a map of the test IDs in `verification/docs/README.md`. Incomplete and missing tests are named there; no formal run. Commit `af7061a`. |
+| Status | Closed |
 
 ## 4. Closing rules
 

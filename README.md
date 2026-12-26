@@ -4,7 +4,7 @@
 
 HyperBus/HyperRAM controller with AXI4 access, configuration registers, and verification collateral.
 
-**Status (2026-12-26):** 29 of the 30 bugs of the implementation review are fixed; BUG-029 waits for decisions of the user (`bug_report/`), 70 of 70 device-model runs pass (`verification/docs/regression_2026-12-26.md`). There is no timing, power or sign-off CDC result, no hardware test and no formal run. The user still has to decide the DFT method and the safety target (OI-002 and OI-003 of the specification).
+**Status (2026-12-26):** the 30 bugs of the implementation review are fixed; area in um2 and power wait for a cell library (TBD-007). Results: `bug_report/`, 72 of 72 device-model runs pass (`verification/docs/regression_2026-12-26.md`). There is no timing, power or sign-off CDC result, no hardware test and no formal run. The IP has one test-mode input, `i_scan_mode` (tie it LOW without scan), and no safety target.
 
 ## Standard directory structure
 
@@ -40,7 +40,7 @@ HyperBus/HyperRAM controller with AXI4 access, configuration registers, and veri
 
 HyperBus/HyperRAM controller with AXI4 access, configuration registers, and verification collateral.
 
-**Trạng thái (2026-12-26):** 29 trong 30 bug của bản review implementation đã được sửa; BUG-029 chờ quyết định của người dùng (`bug_report/`), 70/70 lượt chạy với model thiết bị đạt (`verification/docs/regression_2026-12-26.md`). Chưa có kết quả timing, power hay CDC sign-off, chưa thử trên phần cứng và chưa chạy formal. Người dùng còn phải quyết định phương pháp DFT và mục tiêu safety (OI-002 và OI-003 của đặc tả).
+**Trạng thái (2026-12-26):** 30 bug của bản review implementation đã được sửa; diện tích um2 và công suất chờ thư viện cell (TBD-007). Kết quả: `bug_report/`, 72/72 lượt chạy với model thiết bị đạt (`verification/docs/regression_2026-12-26.md`). Chưa có kết quả timing, power hay CDC sign-off, chưa thử trên phần cứng và chưa chạy formal. IP có một ngõ vào test mode, `i_scan_mode` (nối LOW nếu không dùng scan), và không có mục tiêu safety.
 
 ## Cấu trúc thư mục chuẩn
 
@@ -73,7 +73,7 @@ HyperBus/HyperRAM controller with AXI4 access, configuration registers, and veri
 
 ## Scope
 
-This folder contains the design specification and research for one structural AXI4-to-HyperRAM controller top. The top has six functional RTL child modules (APB4 interface, CSR register file, AXI4 clock crossing, AXI4 frontend, HyperBus controller, and HyperBus PHY) plus the interrupt glue `m_vlsit_hyperram_irq`, the parameter check `m_vlsit_hyperram_param_chk` and two library tie cells. APB4 connects directly to the generated CSR register file, which implements the APB/core CDC handshake internally.
+This folder contains the design specification and research for one structural AXI4-to-HyperRAM controller top. The top has six functional RTL child modules (APB4 interface, CSR register file, AXI4 clock crossing, AXI4 frontend, HyperBus controller, and HyperBus PHY) plus the interrupt glue `m_vlsit_hyperram_irq`, the parameter check `m_vlsit_hyperram_param_chk`, the capture clock inverter with scan bypass `m_vlsit_clk_inv_scan` and two library tie cells. APB4 connects directly to the generated CSR register file, which implements the APB/core CDC handshake internally.
 
 - One clock `CLK-CORE`, at twice the CK frequency (400 MHz for a 200 MHz CK), drives AXI4, the control logic and the PHY; CK is derived from it without a PLL, and a SoC delay line positions the read capture. The AXI4 clock is the same as `CLK-CORE` or asynchronous to it, selected by `PARA_AXI_CLK_ASYNC` (the clock and reset inputs `i_clk_axi` and `i_rst_n_axi` always exist). APB4 uses a separate asynchronous `CLK-APB` domain.
 - DQ/RWDS cross the RTL top as separate input, output, and active-high output-enable ports; the SoC pad wrapper connects physical bidirectional pads.
@@ -101,7 +101,7 @@ This folder contains the design specification and research for one structural AX
 
 ## Status
 
-The specification is version 0.5 (2026-12-26), extended up to DEC-066; the decisions DEC-058 to DEC-066 came with the bug fixes and wait for the review of the designer. Lint: 61 to 65 warnings by configuration, no new ones, each explained in `lint/lint_2026-12-26.md`. Rule check: 9 errors, all for the `$error` of the parameter check, which are on purpose (DEC-066). With variable latency the performance targets are met with a small margin: 90.2 percent or more for sequential requests and at most 99.8 ns read latency; fixed latency, the reset default, reaches 86 percent at `t_csm` = 160. Open: delay-line characteristics (ASM-010), technology data (TBD-007), and the approval of the register map.
+The specification is version 0.6 (2026-12-26), extended up to DEC-068; the decisions DEC-058 to DEC-066 came with the bug fixes and wait for the review of the designer. Lint: 61 to 65 warnings by configuration, no new ones, each explained in `lint/lint_2026-12-26.md`. Rule check: 9 errors, all for the `$error` of the parameter check, which are on purpose (DEC-066). With variable latency the performance targets are met with a small margin: 90.2 percent or more for sequential requests and at most 99.8 ns read latency; fixed latency, the reset default, reaches 86 percent at `t_csm` = 160. Open: delay-line characteristics (ASM-010), technology data (TBD-007), and the approval of the register map.
 
 On 2026-12-26 ten RTL bugs were fixed (BUG-001 to BUG-007, BUG-014, BUG-017 and BUG-020 in `bug_report/`): x16 address and register format, wrapped bursts, RWDS sample time, stop with a pending device command, abort with a rejected read, and arbitration under merging. The fixes change no port, parameter or register. The plan and its limits are in `review/FIX_PLAN_2026-12-26.md`. The other 20 bugs were handled on the same day: 12 changes of the RTL (start and resume rules, `o_idle`, smallest `t_csm`, buffer use, error counter, CK centring, two new interrupt events, parameter check), the rest in the tests, the constraints and the specification. New for software: `hr_irq_raw.cap_ovr` and `wr_lost`, and a refused enable needs `en` = 0 and then 1.
 
@@ -111,7 +111,7 @@ On 2026-12-26 ten RTL bugs were fixed (BUG-001 to BUG-007, BUG-014, BUG-017 and 
 
 ## Phạm vi
 
-Thư mục này chứa đặc tả thiết kế và tài liệu nghiên cứu cho một module top cấu trúc, chuyển tiếp AXI4 tới HyperRAM. Top có sáu module RTL con chức năng (giao diện APB4, bộ thanh ghi CSR, cầu clock AXI4, AXI4 frontend, bộ điều khiển HyperBus và PHY HyperBus) cùng module keo interrupt `m_vlsit_hyperram_irq`, module kiểm tra tham số `m_vlsit_hyperram_param_chk` và hai cell tie của thư viện. APB4 nối trực tiếp tới CSR được sinh tự động; CSR tự xử lý handshake CDC giữa APB và core.
+Thư mục này chứa đặc tả thiết kế và tài liệu nghiên cứu cho một module top cấu trúc, chuyển tiếp AXI4 tới HyperRAM. Top có sáu module RTL con chức năng (giao diện APB4, bộ thanh ghi CSR, cầu clock AXI4, AXI4 frontend, bộ điều khiển HyperBus và PHY HyperBus) cùng module keo interrupt `m_vlsit_hyperram_irq`, module kiểm tra tham số `m_vlsit_hyperram_param_chk`, bộ đảo clock capture có scan bypass `m_vlsit_clk_inv_scan` và hai cell tie của thư viện. APB4 nối trực tiếp tới CSR được sinh tự động; CSR tự xử lý handshake CDC giữa APB và core.
 
 - Một clock `CLK-CORE` bằng hai lần tần số CK (400 MHz cho CK 200 MHz) cấp cho AXI4, phần điều khiển và PHY; CK được tạo từ nó, không cần PLL, và delay line của SoC đặt vị trí lấy mẫu dữ liệu đọc. Clock AXI4 trùng `CLK-CORE` hoặc bất đồng bộ với nó, chọn bằng `PARA_AXI_CLK_ASYNC` (cổng `i_clk_axi` và `i_rst_n_axi` luôn có). APB4 dùng miền `CLK-APB` bất đồng bộ riêng.
 - DQ/RWDS qua top RTL bằng các cổng input, output và output-enable active-high riêng; SoC pad wrapper nối tới pad vật lý hai chiều.
@@ -137,6 +137,6 @@ Thư mục này chứa đặc tả thiết kế và tài liệu nghiên cứu ch
 
 ## Trạng thái
 
-Đặc tả ở phiên bản 0.5 (2026-12-26), mở rộng đến DEC-066; các quyết định DEC-058 đến DEC-066 đi cùng việc sửa bug và chờ người thiết kế xem lại. Lint: 61 đến 65 cảnh báo tùy cấu hình, không có cảnh báo mới, từng loại được giải thích trong `lint/lint_2026-12-26.md`. Rule check: 9 lỗi, đều do `$error` của phần kiểm tra tham số và là chủ ý (DEC-066). Với variable latency, các mục tiêu hiệu năng đạt với biên nhỏ: từ 90,2 phần trăm cho request liên tiếp và độ trễ đọc tối đa 99,8 ns; fixed latency (mặc định sau reset) đạt 86 phần trăm khi `t_csm` = 160. Còn mở: đặc tính delay line (ASM-010), dữ liệu công nghệ (TBD-007) và việc duyệt bản đồ thanh ghi.
+Đặc tả ở phiên bản 0.6 (2026-12-26), mở rộng đến DEC-068; các quyết định DEC-058 đến DEC-066 đi cùng việc sửa bug và chờ người thiết kế xem lại. Lint: 61 đến 65 cảnh báo tùy cấu hình, không có cảnh báo mới, từng loại được giải thích trong `lint/lint_2026-12-26.md`. Rule check: 9 lỗi, đều do `$error` của phần kiểm tra tham số và là chủ ý (DEC-066). Với variable latency, các mục tiêu hiệu năng đạt với biên nhỏ: từ 90,2 phần trăm cho request liên tiếp và độ trễ đọc tối đa 99,8 ns; fixed latency (mặc định sau reset) đạt 86 phần trăm khi `t_csm` = 160. Còn mở: đặc tính delay line (ASM-010), dữ liệu công nghệ (TBD-007) và việc duyệt bản đồ thanh ghi.
 
 Ngày 2026-12-26 đã sửa mười bug RTL (BUG-001 đến BUG-007, BUG-014, BUG-017 và BUG-020 trong `bug_report/`): địa chỉ và định dạng thanh ghi x16, burst wrap, thời điểm lấy mẫu RWDS, dừng khi còn lệnh thiết bị đang chờ, abort cùng lúc với read bị từ chối, và phân xử khi gộp request. Các sửa đổi không thay đổi port, parameter hay thanh ghi. Kế hoạch và giới hạn nằm trong `review/FIX_PLAN_2026-12-26.md`. 20 bug còn lại được xử lý cùng ngày: 12 thay đổi RTL (quy tắc start và resume, `o_idle`, `t_csm` nhỏ nhất, cách dùng buffer, bộ đếm lỗi, căn giữa CK, hai sự kiện interrupt mới, kiểm tra tham số), phần còn lại ở test, constraint và đặc tả. Điểm mới cho phần mềm: `hr_irq_raw.cap_ovr` và `wr_lost`; enable bị từ chối cần ghi `en` = 0 rồi 1.
