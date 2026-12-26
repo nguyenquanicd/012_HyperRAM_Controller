@@ -3,7 +3,7 @@ document_type: asic_ip_design_specification
 document_id: "HYPERRAM-CONTROLLER-SPEC"
 title: "HyperRAM Controller Design Specification"
 ip_name: "HyperRAM Controller"
-version: "0.5"
+version: "0.6"
 status: "Draft"
 language: "SystemVerilog IEEE 1800-2017"
 rtl_rules: "VLSIT_RTL_Design_Rule.md"
@@ -20,6 +20,7 @@ csr_spec: "VLSIT_CSR_Specification_Template.xlsx"
 
 | Version | Date | Update |
 |---|---|---|
+| 0.6 | 2026-12-26 | Test-mode input `i_scan_mode` that bypasses the inverter of the capture clock (DEC-067, Sections 6.2, 13, 16); no safety target (DEC-068, Section 18); OI-002 and OI-003 closed. |
 | 0.5 | 2026-12-26 | Corrections with the fixes of BUG-008 to BUG-013, BUG-015, BUG-016, BUG-018, BUG-019 and BUG-021 to BUG-030: start and resume rules (DEC-058, DEC-059), `o_idle` and the end of a transaction (DEC-060), smallest `t_csm` (DEC-061), segment size (DEC-062), CK centred for every `ck_div` (DEC-063), two new interrupt events (DEC-064), scope of the timeout (DEC-065), parameter check module (DEC-066), executable SDC and structure check (Section 17), measured performance and size (Sections 10.3 and 13), DFT proposal (Section 16). |
 | 0.4 | 2026-12-26 | Corrections with the RTL fixes of BUG-001 to BUG-007, BUG-014, BUG-017 and BUG-020: x16 address unit and register byte order (DEC-053), conditions of a wrapped burst and its split (DEC-054), RWDS sample time and `t_css` of the ISSI device (DEC-055), device command during a stop (DEC-056), merging while the other direction waits (DEC-057). |
 | 0.3 | 2026-11-05 | Recorded the v3.3 CSR generator refresh in the separate `rtl/` source set; retained `rtl/` as the v2.4 baseline. Functional HyperRAM behavior is unchanged. |
@@ -327,6 +328,7 @@ Port names follow the naming rule of Section 2.2. Widths use `PARA_*` and `LPARA
 | `o_hb_rwds_dly_sel` | Output | `PARA_DLY_TAP_W` | Tap select of the external delay line, from `hr_dN_rcap.tap` of the chip select being read | `CLK-CORE` | static | Tap of chip select 0 | Changes only while no read data is captured | CFG-X8-*, CFG-X16-* |
 | `o_int_hyperram` | Output | 1 | Interrupt: enabled raw interrupt status is nonzero | `CLK-CORE` | level | LOW when no enabled interrupt is pending | Asserted while the masked interrupt status is nonzero | All |
 | `o_idle` | Output | 1 | Accepted AXI work is complete (the clock crossing included), the write buffer is empty, no APB transfer and no device command is requested or runs, every CS# pin is HIGH and initialization is complete (DEC-060) | `CLK-CORE` | level | LOW during core reset and until initialization completes | Synchronous to the rising edge of `i_clk_core` | All |
+| `i_scan_mode` | Input | 1 | Scan test mode: 1 bypasses the inverter of the capture clock, so that all capture flops use the rising edge of `i_clk_cap`; 0 in function mode (DEC-067) | Asynchronous, static | static | Tie LOW when the product has no scan | Changes only while `i_clk_cap` is quiet; it is no functional control and has no synchronizer | All |
 
 ### 6.3 Protocol behavior
 
@@ -368,7 +370,7 @@ Port names follow the naming rule of Section 2.2. Widths use `PARA_*` and `LPARA
 | CDC-001 | `CLK-APB` and `CLK-CORE` | APB address, direction, write data and strobes, APB completion and error, CSR read data, core status | Reset-safe asynchronous request and response handshake; implementation by the generated CSR with the library synchronizer cell (DEC-039) | APB-only reset resets only the APB endpoint when no request is pending; core CSR state is retained | Asynchronous clock group; CDC and RDC analysis and APB-reset recovery assertions |
 | CDC-002 | Asynchronous source to `CLK-CORE` | `i_mem_pwr_good` | Dedicated synchronizer before the reset and startup control (cell of 000_Common) | Core reset behavior is defined by `i_rst_n_core` | CDC and RDC analysis; false-path synchronizer endpoints only, no broad domain exception |
 | CDC-004 | `CLK-AXI` and `CLK-CORE`, only when `PARA_AXI_CLK_ASYNC` = 1 | The five AXI4 channels (AW, W, B, AR, R) with all fields | `m_vlsit_async_axi4_bridge` of 003_AsyncAXI4Bridge (one asynchronous FIFO per channel, default depths 4 for AW, AR, B and 16 for W, R) | `i_rst_n_axi` and `i_rst_n_core` are the two bridge resets, asserted together (ASM-001 of 003) and released synchronously to their own clocks | CDC analysis of the bridge as library IP; verify that no AXI signal bypasses it |
-| CDC-003 | `CLK-CAP` to `CLK-CORE` | Captured DQ pairs and the parity of the beat count | Capture ring `m_vlsit_cap_ring`, 4 entries, width 2 x `PARA_MEM_DQ_W`; write side clocked by the inverted `i_clk_cap`, read side by `i_clk_core`; only the Gray write pointer crosses, through the library synchronizer cell, and nothing flows back to `CLK-CAP` (DEC-049) | Both sides reset by `i_rst_n_core` only, released while `CLK-CAP` is quiet; no reset between reads, the controller flushes the ring by moving its read pointer (DEC-040, DEC-049) | CDC analysis of the FIFO as a library IP; verify that the FIFO never overflows for the longest burst and that the last pair is flushed after RWDS stops. An overrun raises `hr_irq_raw.cap_ovr`; the flag is made in the `CLK-CORE` domain from the synchronized write pointer |
+| CDC-003 | `CLK-CAP` to `CLK-CORE` | Captured DQ pairs and the parity of the beat count | Capture ring `m_vlsit_cap_ring`, 4 entries, width 2 x `PARA_MEM_DQ_W`; write side clocked by the inverted `i_clk_cap` (not inverted in scan mode, DEC-067), read side by `i_clk_core`; only the Gray write pointer crosses, through the library synchronizer cell, and nothing flows back to `CLK-CAP` (DEC-049) | Both sides reset by `i_rst_n_core` only, released while `CLK-CAP` is quiet; no reset between reads, the controller flushes the ring by moving its read pointer (DEC-040, DEC-049) | CDC analysis of the FIFO as a library IP; verify that the FIFO never overflows for the longest burst and that the last pair is flushed after RWDS stops. An overrun raises `hr_irq_raw.cap_ovr`; the flag is made in the `CLK-CORE` domain from the synchronized write pointer |
 | CDC-005 | `CLK-AXI` and `CLK-APB` to `CLK-CORE` | Two busy levels for `o_idle`: accepted AXI work in the clock crossing (only when `PARA_AXI_CLK_ASYNC` = 1) and an APB transfer under way | One library synchronizer cell (two flops) for each level, driven by a flop of the source domain | The source flops are reset by `i_rst_n_axi` and `i_rst_n_apb`, the synchronizers by `i_rst_n_core` | A level is seen two to three `CLK-CORE` cycles after its cause; software and the SoC reset controller stop new requests before they use `o_idle` (REQ-RST-002) |
 
 ### 7.3 Reset domains and sequencing
@@ -631,7 +633,7 @@ When several errors apply to one AXI request, DECERR has priority over SLVERR. A
 | PERF-003 | Sustained efficiency for 32 and 64 byte requests and for long bursts | At least 50, 65 and 90 percent (DEC-036). Measured: 90.2 to 90.9 percent with merging, 50.0 and 66.7 percent for single 32 and 64 byte requests (Section 10.3); the margin of the long-request class is below 1 point | x8, 200 MHz CK, variable latency, `t_csm` = 160, idle controller | Cycle-accurate simulation with the independent device model | Hard (REQ-PERF-002) |
 | PERF-004 | Latency from the AXI read address handshake to the first read data beat for a 32-byte line fill | At most 100 ns (DEC-036). Measured: at most 99.8 ns over 40 start phases with variable latency; fixed latency adds 35 ns | x8, 200 MHz CK, variable latency, `PARA_AXI_CLK_ASYNC` = 0, idle controller | Cycle-accurate simulation | Hard (REQ-PERF-002) |
 | PPA-001 | Maximum frequency | `CLK-CORE` 400 MHz required for CK = 200 MHz; the PHY paths are the critical ones (RISK-002) | Process, voltage, temperature and RC corner not supplied (TBD-007) | STA with the approved SDC and IO timing models | Hard for the PHY at 400 MHz; other values TBD-007 |
-| PPA-002 | Area | No target (TBD-007). Trial synthesis to generic gates, no cell library: 6956 flip-flops and 24093 gates (x8, AXI 32) to 10379 flip-flops and 28162 gates (x8, AXI 64, asynchronous AXI clock), no latch; `syn/structure_2026-12-26.md` | Library, utilization and the four configurations | Synthesis cell area, then placed area | Goal |
+| PPA-002 | Area | No target (TBD-007). Trial synthesis to generic gates, no cell library: 6956 flip-flops and 24187 gates (x8, AXI 32) to 10379 flip-flops and 28137 gates (x8, AXI 64, asynchronous AXI clock), no latch; `syn/structure_2026-12-26.md` | Library, utilization and the four configurations | Synthesis cell area, then placed area | Goal |
 | PPA-003 | Dynamic and leakage power | TBD-007 | Workload, clock rates, PVT corner and memory-side IO activity | Gate-level or implementation power analysis | Goal |
 
 Timing closure is not claimed from RTL synthesis alone. The SDC (`sdc/m_vlsit_hyperram_controller.sdc`) is delivered with the RTL; no STA run exists because no cell library was supplied (TBD-007).
@@ -662,6 +664,7 @@ Use statically bounded, zero-based generate loops and declare genvar in the gene
 | `m_vlsit_hyperram_irq` | Interrupt glue (R-040): hardware set of the 11 raw interrupt bits, masked status and `o_int_hyperram`; keeps the top free of logic | `m_vlsit_hyperram_controller` / `u_vlsit_hyperram_irq` | `CLK-CORE` / `i_rst_n_core` | Cause pulses of the controller and frontend, interrupt registers of the CSR |
 | `m_vlsit_hyperram_param_chk` | Elaboration check of the nine parameters (`$error`), no port and no logic (DEC-066) | `m_vlsit_hyperram_controller` / `u_vlsit_hyperram_param_chk` | None | None |
 | `m_vlsit_cap_ring` | Capture ring of CDC-003 (DEC-049) | `m_vlsit_hyperbus_phy` / `u_vlsit_cap_ring` | Write `CLK-CAP`, read `CLK-CORE` | Pair storage and Gray write pointer |
+| `m_vlsit_clk_inv_scan` | Inverter of the capture clock with scan bypass: library inverter wrapper and library clock multiplexer cell (DEC-067) | `m_vlsit_hyperbus_phy` / `u_vlsit_clk_inv_scan` | `CLK-CAP` | None |
 
 The structural top contains the interface, the parameters, the interconnect declarations and the named instances only. Functional logic lies in the child modules.
 
@@ -764,17 +767,23 @@ The test method follows the SoC DFT methodology; unsupported methods are stated 
 
 |---|---|
 | Scan architecture and scan eligibility | TBD by SoC DFT methodology; no scan policy or eligibility list was supplied. |
-| Scan/test clocks, controls, reset behavior | TBD by SoC DFT methodology before RTL DFT sign-off. |
-| Test-mode entry/exit and safe state | TBD; define priority against reset, power-good, controller enable, and memory RESET#. |
+| Scan/test clocks, controls, reset behavior | `i_scan_mode` = 1 bypasses the inverter of the capture clock (DEC-067). The scan clock on `i_clk_cap` comes from a multiplexer of the SoC outside this IP. Resets are primary inputs without internal gating. The other controls: TBD by SoC DFT methodology. |
+| Test-mode entry/exit and safe state | Change `i_scan_mode` only in core reset with `i_clk_cap` quiet, and apply the core reset after the test. The priority against power-good and memory RESET#: TBD by SoC DFT methodology. |
 | MBIST, memory repair, LBIST | No SRAM macro selected; MBIST applicability is TBD after buffer implementation is chosen. LBIST is not specified. |
-| Test access, wrappers, test points | TBD by SoC DFT owner; no test ports are defined in the functional interface. |
+| Test access, wrappers, test points | One test port, `i_scan_mode`. Scan enable, scan data ports, wrappers and test points are added by the SoC DFT flow. |
 | Clock-gating test enable | No clock-gating cell is selected; if introduced, use the project-approved ICG with scan enable. |
 | ATPG constraints and exclusions | TBD by DFT flow; include HyperBus pads and asynchronous APB reset behavior. |
 | DFT insertion architecture and generated test artifacts | TBD by SoC DFT methodology and tool flow; not part of current functional RTL contract. |
 
-**Proposal for the capture clock (not approved, OI-002).** The capture registers use `i_clk_cap` and its inverted copy, and the CK output uses the falling edge of `i_clk_core`. A scan chain needs one controllable clock with one edge. Proposed for the SoC DFT owner: in the wrapper outside this IP, a clock multiplexer selects the scan clock instead of the delayed RWDS on `i_clk_cap` in test mode; the clock inverter of the capture ring is bypassed in test mode, which needs one test-mode input at the PHY that does not exist today; the falling-edge flops of the CK output form their own chain or are placed first in a chain. No RTL was changed for this, because the DFT method is not decided.
+**Scan of the capture clock (DEC-067).** The first beat of a pair is captured on the rising edge of `i_clk_cap` and the capture ring is written on the falling edge, through a clock inverter. A scan chain needs one controllable clock with one edge:
 
-No test port is defined in Section 6; the delay line and the pad wrapper are SoC-owned.
+- Inside this IP: with `i_scan_mode` = 1 the module `m_vlsit_clk_inv_scan` bypasses the inverter, so that all flops of `CLK-CAP` use the rising edge. The structure check (`make syn`) proves this on the netlist.
+- Outside this IP, by the SoC: a clock multiplexer selects the scan clock instead of the delayed RWDS on `i_clk_cap` in test mode.
+- The falling-edge flop of the CK output (`reg_ck_f`) stays on the falling edge of `i_clk_core`. The DFT flow puts it in a chain of its own or at the start of a chain.
+
+Scan insertion, test coverage and ATPG were not run; they belong to the DFT flow of the SoC.
+
+The only test port in Section 6 is `i_scan_mode`; the delay line and the pad wrapper are SoC-owned.
 
 ## 17. Physical design and timing integration
 
@@ -837,7 +846,7 @@ The maximum transition, maximum capacitance, maximum fanout and driving-cell ass
 | Secure clearing / zeroization | TBD; hardware reset invalidates DRAM contents but does not guarantee physical zeroization | Confirm whether sanitization is required; otherwise document that reset is not secure erase |
 | Information leakage / side channels | TBD; threat model and timing-observation constraints not supplied (DEC-038) | Security analysis after SoC threat model is available |
 | ECC/parity and fault detection | TBD; no ECC/parity architecture approved | Confirm required error detection and reporting behavior |
-| Safety goal / integrity level | TBD, decision of the user (OI-003); no safety standard or integrity target supplied, and this specification claims none | Safety assessment after product classification |
+| Safety goal / integrity level | None. This IP has no safety target: no safety standard is applied, no integrity level is claimed, and it has no safety mechanism (DEC-068) | None for this IP. A product with a safety goal needs its own safety analysis and must not rely on this IP for it |
 | Diagnostics, fail-safe state, recovery | TBD; AXI error and post-reset recovery policy remains under definition | Verify failure behavior after error/recovery requirements are approved |
 
 ## 19. Requirement-to-verification traceability
@@ -904,7 +913,7 @@ The maximum transition, maximum capacitance, maximum fanout and driving-cell ass
 | DEC-009 | Decision | Set default `PARA_AXI_DATA_W=32` and `PARA_MEM_DQ_W=8` | Default elaborated profile is CFG-X8-32; other three configurations remain legal | Approved: CFG-X8-32 |
 | DEC-010 | Decision / unresolved details | `i_mem_pwr_good` remains HIGH during operation; the SoC handles a falling indication by blocking new AXI traffic and coordinating the shared controller reset | If power-good falls while accepted AXI work remains, completion and DRAM retention are not guaranteed | High-throughout-operation policy and SoC reset ownership approved; supervisor threshold, warning interval, and unannounced-brownout behavior remain TBD |
 | DEC-011 | Decision | Provide APB4 software configuration, controller status, AXI error diagnostics, sticky W1C interrupts, enables, `RAW & ENABLE` status, raw-event injection and the device command port | The workbook has 40 registers (Section 11) | Register map written; designer approval of the map pending |
-| DEC-012 | Unresolved dependency | Provide SoC security threat model, safety classification, and data confidentiality/integrity requirements | Determines AXI protection mapping, zeroization, ECC/fault response, and security verification | TBD by SoC/product owner; no security or safety claim is made in this draft |
+| DEC-012 | Unresolved dependency | Provide SoC security threat model and data confidentiality/integrity requirements | Determines AXI protection mapping, zeroization, ECC/fault response, and security verification | TBD by SoC/product owner; no security claim is made in this draft; the safety part is closed by DEC-068 |
 | DEC-013 | Unresolved decision | Set numeric PPA targets and the technology, library, PVT and workload assumptions | Needed for area, power and timing sign-off (TBD-007) | TBD-007; the performance targets are DEC-036 |
 | DEC-014 | Decision | APB4 has an independent clock/reset domain (`CLK-APB`, `i_clk_apb`, `i_rst_n_apb`) asynchronous to `CLK-CORE` | Selects the `ASYNC_CSR` workbook sheet and requires APB/core CDC | Approved |
 | DEC-015 | Decision | APB-only reset resets only the APB interface and the APB-side CDC endpoint inside the CSR; core register state, committed configuration, controller operation, and HyperRAM continue | APB master must be idle and no APB/core CSR request or response may be pending before APB reset; retained core state is readable after release | Approved |
@@ -957,6 +966,8 @@ The maximum transition, maximum capacitance, maximum fanout and driving-cell ass
 | DEC-064 | Decision | Two interrupt events are added: `cap_ovr` (bit 9), the overrun of the capture ring, and `wr_lost` (bit 10), a posted write that was answered with OKAY and then dropped | REQ-CSR-003, ERR-009, ERR-010; BUG-019, BUG-026 | Implemented on 2026-12-26 with the bug fixes that the designer requested; the detail is open for the review of the designer |
 | DEC-065 | Decision | The timeout covers the waits for read data only. The RWDS level of the CA phase and a write have no wait; a register read that is ended by a timeout sets `err` and not `done` | REQ-MEM-016, ERR-008; BUG-025, BUG-027 | Implemented on 2026-12-26 with the bug fixes that the designer requested; the detail is open for the review of the designer |
 | DEC-066 | Decision | The module `m_vlsit_hyperram_param_chk` checks the nine parameters at elaboration and is the only module with `$error`; the rule checker reports these uses, and they are kept on purpose | Section 8; BUG-024 | Implemented on 2026-12-26 with the bug fixes that the designer requested; the detail is open for the review of the designer |
+| DEC-067 | Decision | The input `i_scan_mode` bypasses the inverter of the capture clock in scan mode, in the new module `m_vlsit_clk_inv_scan`. The multiplexer that puts the scan clock on `i_clk_cap` stays in the SoC, and the falling-edge flop of the CK output is handled by the scan chain order | Section 16, CDC-003; BUG-029 | Approved by the user on 2026-12-26; closes OI-002 for this IP |
+| DEC-068 | Decision | The IP has no safety target: no safety standard, no integrity level and no safety mechanism are claimed | Section 18; BUG-029 | Approved by the user on 2026-12-26; closes OI-003 |
 | DEC-049 | Decision | The read capture uses the new module `m_vlsit_cap_ring` instead of the library FIFO `m_vlsit_afifo_top`: a ring of four pairs written on the inverted capture clock, a Gray write pointer synchronized into the core domain, a read pointer in the core domain, no full flag and no signal from the core domain to the capture domain; the controller flushes it by moving its read pointer to the write pointer 2 CK periods before the first read data (answer 7B, 2026-10-31). Reason: the library FIFO sends the read pointer to the write domain, whose clock is quiet outside read data, so it keeps a stale full state after pairs left by writes and register commands and loses the first pairs of a short read (shown in simulation) | REQ-CLK-002, CDC-003, MEM-003, DEC-040; supersedes the reuse of 001_AsyncGrayFIFO of ASM-001 for this block | Approved by the designer on 2026-10-31 |
 | DEC-044 | Decision | Segment issue policy of the AXI frontend: a read segment is issued only when the read buffer has room for all its units (reservation), a write segment only after all its data are in the write buffer, a segment is never larger than its buffer minus one memory unit, and W beats are accepted only after the matching AW (designer answer 2A, 2026-10-31) | Replaces the mid-transaction stop of an earlier draft of Section 10.4; no HyperBus transaction ends because a buffer is full | Approved by the designer on 2026-10-31 |
 | DEC-045 | Decision | The page size where an INCR burst is split is the parameter `PARA_PAGE_BYTES` (default 1024, power of two 128 to 4096), not a CSR field (designer answer 1A, 2026-10-31) | REQ-IF-003; Section 8; `PARA_MEM_SIZE_BYTES` shall be a multiple of it | Approved by the designer on 2026-10-31 |
@@ -981,8 +992,8 @@ The maximum transition, maximum capacitance, maximum fanout and driving-cell ass
 | TBD-008 | Unresolved dependency | Target SoC and product class | Workload and integration | Open |
 | TBD-010 | Unresolved dependency | Power-good threshold and warning interval (owned by the system power management, not by this IP) | Unannounced brownout behavior | Open; not a design item of this IP (designer, 2026-10-31) |
 | TBD-011 | Unresolved dependency | Frequency of `CLK-APB` | CDC latency | Open |
-| OI-002 | Open item | DFT of the capture clock: accept or change the proposal of Section 16 | Scan coverage of the capture registers and of the CK flops; may add a test-mode input | Open; decision of the user and of the SoC DFT owner |
-| OI-003 | Open item | Safety target (standard, integrity level) or the statement that there is none | Section 18 | Open; decision of the user |
+| OI-002 | Closed item | DFT of the capture clock | Section 16 | Closed on 2026-12-26 by DEC-067. The scan clock multiplexer, scan insertion and ATPG are work of the SoC DFT owner |
+| OI-003 | Closed item | Safety target of the IP | Section 18 | Closed on 2026-12-26 by DEC-068: none |
 | OI-001 | Open item | Hardware qualification results of the five OPNs | Sign-off | Open |
 
 Confirmed project choices: the five approved 200-MHz target OPNs; one top with six children; `PARA_MEM_DQ_W` selects x8 or x16 and `PARA_AXI_DATA_W` selects 32 or 64-bit AXI; default CFG-X8-32; split DQ and RWDS ports mapped through a SoC pad wrapper; one clock at twice the CK frequency with a delay-line read capture; CSR timing, latency and ID values programmed by software before enable, in CK periods, with safe reset values; fixed and variable latency; one or two chip selects; a device register command port; AXI4 INCR and WRAP with the response codes of Section 12; core reset resets HyperRAM, APB-only reset preserves core and memory state.

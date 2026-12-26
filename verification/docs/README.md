@@ -66,4 +66,6 @@ The older models and the smoke test were removed on 2026-12-26. They repeated th
 | TEST-PWR-001 | Coverage bench (`power and reset`) | Part | Loss with accepted traffic |
 | TEST-PERF-001, TEST-PERF-002 | `perf`, `arlat` | Done | |
 
+The run `scan` has no ID in the test plan: it checks which edge of `i_clk_cap` writes the capture ring with `i_scan_mode` = 1 and 0 (DEC-067). `make syn` checks the same on the netlist. Scan insertion and ATPG were not run.
+
 There is no formal run and no functional coverage model (COV-001 to COV-003). SVA-002, SVA-003 and SVA-004 exist as simulation checkers in the bench; SVA-001, SVA-005 and SVA-006 do not exist.

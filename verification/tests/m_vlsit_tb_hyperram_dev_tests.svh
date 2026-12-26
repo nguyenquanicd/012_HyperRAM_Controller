@@ -14,6 +14,16 @@
       wrt(4,0,2,1); rdt(4,0,2,1); wrt(8,7,2,1); rdt(0,63/SB,MS,1);
       wrt(SZ-1024,1023/SB>255?255:1023/SB,MS,1); rdt(SZ-1024,31/SB,MS,1); rdt(SZ-512,31/SB,MS,1); $display("  out-of-range device accesses=%0d",dev[0].m.n_oor);
     end
+    // Scan bypass of the capture clock inverter: which edge of i_clk_cap writes the ring, then a normal read.
+    if (T=="scan") begin fill(0,256); rdt(0,63/SB,MS,1); repeat(200) @(posedge ck_c); x2=0; x3=0;
+      for (i=0;i<2;i=i+1) begin
+        scanm=(i==0); #20;
+        for (x1=0;x1<8;x1=x1+1) begin
+          n0=dut.u_vlsit_hyperbus_phy.u_vlsit_cap_ring.reg_wbin; #10 xcap=1; #1 n1=dut.u_vlsit_hyperbus_phy.u_vlsit_cap_ring.reg_wbin;
+          if (n1!=((i==0)?(n0+1)%8:n0)) x2=x2+1;
+          #10 xcap=0; #1 if (dut.u_vlsit_hyperbus_phy.u_vlsit_cap_ring.reg_wbin!=(n0+1)%8) x3=x3+1; end end
+      $display("  scan mode, then function mode, 8 pulses each: wrong after the rising edge=%0d, after the falling edge=%0d",x2,x3);
+      if (x2+x3!=0) fail("capture clock edge wrong"); rdt(0,63/SB,MS,1); end
     if (T=="rand") begin
       fill(0,4096); strbmode=1;
       for (x3=0;x3<300;x3=x3+1) begin sz=$urandom%(MS+1); x2=$urandom%3; ln=(x2==2)?((2<<($urandom%4))-1):$urandom%40; adr=$urandom%3000; if (x2==2) adr=(adr>>sz)<<sz; else x2=1;

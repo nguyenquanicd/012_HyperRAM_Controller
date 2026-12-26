@@ -154,7 +154,8 @@ module m_vlsit_tb_hyperram_cov #(
     .o_clk_hb(ck), .o_clk_hb_n(ckn),
     .i_hb_dq(dq_in), .o_hb_dq(dq_o), .o_hb_dq_oe(dq_oe),
     .i_hb_rwds(rwds_in), .o_hb_rwds(rwds_o), .o_hb_rwds_oe(rwds_oe),
-    .i_clk_cap(cap), .o_hb_rwds_dly_sel(dly_sel), .o_int_hyperram(irq), .o_idle(idle)
+    .i_clk_cap(cap), .o_hb_rwds_dly_sel(dly_sel), .o_int_hyperram(irq), .o_idle(idle),
+    .i_scan_mode(1'b0)
   );
 
   generate for (genvar g = 0; g < PARA_NCS; g++) begin : gen_dev

@@ -45,6 +45,9 @@ set_clock_uncertainty $HR_UNC [get_clocks {CLK_CORE CLK_APB CLK_CAP MEM_CK}]
 if {$HR_AXI_ASYNC} { set_clock_uncertainty $HR_UNC [get_clocks CLK_AXI] }
 
 # --- Static configuration ---------------------------------------------------------------------------
+# Function mode: the scan bypass of the capture clock inverter is off (DEC-067). The constraints of the
+# scan mode belong to the DFT flow of the SoC.
+set_case_analysis 0 [get_ports i_scan_mode]
 # These registers change only while the controller is disabled and CK is stopped (REQ-MEM-005).
 set_case_analysis 0 [get_pins u_vlsit_hyperbus_phy/i_ck_phase]
 set_case_analysis 1 [get_pins u_vlsit_hyperbus_phy/i_ck_div[1]]

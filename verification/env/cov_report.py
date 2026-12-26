@@ -20,6 +20,7 @@ DESIGN = [
     'm_vlsit_hyperbus_ctrl.sv',
     'm_vlsit_hyperbus_phy.sv',
     'm_vlsit_cap_ring.sv',
+    'm_vlsit_clk_inv_scan.sv',
     'm_vlsit_hyperram_irq.sv',
 ]
 KEY = re.compile(r"^C '(.*)' (\d+)\s*$")

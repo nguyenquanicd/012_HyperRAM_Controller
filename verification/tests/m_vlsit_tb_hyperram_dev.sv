@@ -23,6 +23,7 @@ module m_vlsit_tb_hyperram_dev;
   end else begin : g1
     assign dqi = d_oq[0]?d_dq[0]:0; assign rwi = d_or[0]?d_rw[0]:0;
   end endgenerate
+  reg scanm=0;
   reg rwq=0; always @(rwi[0]) rwq <= #1.25 rwi[0]; reg xcap=0; assign cap=rwq^xcap;
   m_vlsit_hyperram_controller #(.PARA_AXI_DATA_W(AW),.PARA_MEM_DQ_W(DQ),.PARA_MEM_SIZE_BYTES(SZ),.PARA_AXI_CLK_ASYNC(ASYNC),
     .PARA_NUM_CS(NCS),.PARA_RD_BUF_BYTES(RDB),.PARA_WR_BUF_BYTES(WRB)) dut (
@@ -35,7 +36,11 @@ module m_vlsit_tb_hyperram_dev;
     .i_axi_arid(arid),.i_axi_araddr(ara),.i_axi_arlen(arl),.i_axi_arsize(ars),.i_axi_arburst(arb),.i_axi_arvalid(arv),.o_axi_arready(arr),
     .o_axi_rid(rid),.o_axi_rdata(rda),.o_axi_rresp(rrs),.o_axi_rlast(rl),.o_axi_rvalid(rv),.i_axi_rready(rr),
     .i_mem_pwr_good(pg),.o_rst_n_mem(mrst),.o_hb_cs_n(cs_n),.o_clk_hb(ck),.o_clk_hb_n(ckn),.i_hb_dq(dqi),.o_hb_dq(dqo),.o_hb_dq_oe(dqoe),
-    .i_hb_rwds(rwi),.o_hb_rwds(rwo),.o_hb_rwds_oe(rwoe),.i_clk_cap(cap),.o_hb_rwds_dly_sel(),.o_int_hyperram(irq),.o_idle(idle));
+    .i_hb_rwds(rwi),.o_hb_rwds(rwo),.o_hb_rwds_oe(rwoe),.i_clk_cap(cap),.o_hb_rwds_dly_sel(),.o_int_hyperram(irq),.o_idle(idle)
+`ifndef HR_NO_SCAN_PORT   // set by run_dev_tests.py for RTL older than the port (BUG-029)
+    ,.i_scan_mode(scanm)
+`endif
+    );
   genvar g; generate for (g=0; g<NCS; g=g+1) begin : dev
     m_vlsit_hr_dev_model #(.DQ(DQ),.SIZE(SZ),.ID0(DQ==16?16'h0E76:16'h0E86)) m (.rst_n(mrst),.cs_n(cs_n[g]),.ck(ck),.dq_i(dqo),.dq_ie(dqoe),.rwds_i(rwo),
       .dq_o(d_dq[g]),.rwds_o(d_rw[g]),.oe_dq(d_oq[g]),.oe_rwds(d_or[g]));

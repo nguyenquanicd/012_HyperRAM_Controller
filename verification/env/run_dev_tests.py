@@ -57,6 +57,7 @@ CASES = [
     ("REGRESSION", "x8", "arlat +FIX=0", "PASS"), ("REGRESSION", "x8", "rand +POST=1", "PASS"), ("REGRESSION", "x16w64", "rand", "PASS"), ("REGRESSION", "x8", "rand +CSM=800 +FIX=0", "PASS"),
     ("REGRESSION", "x8", "basic", "PASS"), ("REGRESSION", "x8", "rand", "PASS"), ("REGRESSION", "x8w64", "rand", "PASS"),
     ("REGRESSION", "x8", "rand +FIX=0 +COL=2", "PASS"), ("REGRESSION", "x8w64b64", "rand", "FAIL"),
+    ("BUG-029", "x8", "scan", "FAIL"), ("BUG-029", "x16", "scan", "FAIL"),
     ("REGRESSION", "x8cs2", "rand", "PASS"), ("REGRESSION", "x8async", "rand", "PASS"),
     ("REGRESSION", "x16", "rand +FIX=0 +COL=2", "FAIL"), ("REGRESSION", "x16", "rand +BLEN=2 +CSM=40", "FAIL"),
 ]
@@ -85,8 +86,11 @@ def build(cfg, a):
     tests = os.path.join(IP, "verification", "tests")
     top = "m_vlsit_tb_hyperram_dev"
     par = ["-P%s.%s=%d" % (top, k, v) for k, v in zip(("DQ", "AW", "NCS", "ASYNC", "RDB", "WRB"), (dq, aw, ncs, asy, rdb, wrb))]
-    cmd = [tool("iverilog"), "-g2012", "-I", tests, "-s", top] + par + ["-o", os.path.join(a.out, cfg + ".vvp"),
-           os.path.join(IP, "verification", "models", "m_vlsit_hr_dev_model.sv"), os.path.join(tests, top + ".sv")] + sources(a.rtl)
+    src = sources(a.rtl)
+    with open(next(f for f in src if f.endswith("m_vlsit_hyperram_controller.sv")), encoding="utf-8") as fh:
+        old = [] if "i_scan_mode" in fh.read() else ["-DHR_NO_SCAN_PORT"]
+    cmd = [tool("iverilog"), "-g2012"] + old + [ "-I", tests, "-s", top] + par + ["-o", os.path.join(a.out, cfg + ".vvp"),
+           os.path.join(IP, "verification", "models", "m_vlsit_hr_dev_model.sv"), os.path.join(tests, top + ".sv")] + src
     p = subprocess.run(cmd, capture_output=True, text=True)
     with open(os.path.join(a.out, cfg + ".build.log"), "w", encoding="utf-8") as fh:
         fh.write(p.stdout + p.stderr)

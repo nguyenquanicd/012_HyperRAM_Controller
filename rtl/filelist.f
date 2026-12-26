@@ -3,6 +3,7 @@
 # Paths are relative to this file; invoke the simulator from this directory.
 # Library cells and wrappers of 000_Common (behavioral cells; a technology port replaces them).
 ../../000_Common/rtl_cells/VLSIT_CELL_CKINV.sv
+../../000_Common/rtl_cells/VLSIT_CELL_CKMUX2.sv
 ../../000_Common/rtl_cells/VLSIT_CELL_SYNC_2FF_RN.sv
 ../../000_Common/rtl_cells/VLSIT_CELL_SYNC_2FF_SN.sv
 ../../000_Common/rtl_cells/VLSIT_CELL_SYNC_3FF_RN.sv
@@ -35,6 +36,7 @@ csr/m_vlsit_csr_sync.sv
 csr/m_vlsit_csr_regfile.sv
 m_vlsit_hyperbus_ctrl.sv
 m_vlsit_cap_ring.sv
+m_vlsit_clk_inv_scan.sv
 m_vlsit_hyperbus_phy.sv
 m_vlsit_hyperram_irq.sv
 m_vlsit_hyperram_param_chk.sv
