@@ -1,0 +1,21 @@
+{
+  "max_tests": 5,
+  "runs": [
+    {
+      "run_id": "before/x16-basic",
+      "test": "basic",
+      "config": "x16",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "after_a/x16-basic",
+      "test": "basic",
+      "config": "x16",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    }
+  ]
+}

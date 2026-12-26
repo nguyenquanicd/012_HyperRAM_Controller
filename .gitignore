@@ -62,3 +62,6 @@ tmp/
 !*.wlf
 !*.vpd
 !*.ghw
+# Project sources that the patterns above would hide.
+!verification/env/cov_main.cpp
+cov_work/

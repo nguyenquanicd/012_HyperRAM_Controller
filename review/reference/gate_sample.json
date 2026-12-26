@@ -1,0 +1,34 @@
+{
+  "schema": "vlsit-gate-audit/1",
+  "ratio": 0.1,
+  "sample": [
+    {
+      "id": "F-009",
+      "severity": "Medium",
+      "root_cause": "RWDS latency indication sampled before the ISSI device guarantees it",
+      "verdict": "tp",
+      "result": "PHY line 233: one flop, output used directly at controller line 1076"
+    },
+    {
+      "id": "F-003",
+      "severity": "High",
+      "root_cause": "No verification result can be reproduced from the repository",
+      "verdict": "tp",
+      "result": "Makefile verify prints a message; run_cov.sh needs cov_main.cpp and paths that are not tracked"
+    },
+    {
+      "id": "PB-13",
+      "severity": "Medium",
+      "root_cause": "A small t_csm passes cfg_valid but cannot be kept",
+      "verdict": "tp",
+      "result": "Controller lines 1082-1083 re-read: floor of one data period"
+    },
+    {
+      "id": "PB-11",
+      "severity": "Medium",
+      "root_cause": "o_idle misses APB, CSR handshake, command and AXI bridge activity",
+      "verdict": "tp",
+      "result": "Controller lines 794-795 re-read: no APB, CSR, bridge or command term"
+    }
+  ]
+}

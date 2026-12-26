@@ -27,6 +27,7 @@ module m_vlsit_axi4_cdc #(
   parameter logic [31:0] PARA_AXI_DATA_W = 32'd32,
   localparam logic [31:0] LPARA_AXI_ADDR_W = 32'd32,
   localparam logic [31:0] LPARA_AXI_ID_W   = 32'd4,
+  localparam logic [31:0] LPARA_BUSY_CNT_W = 32'd6,
   localparam logic [31:0] LPARA_AXI_LEN_W  = 32'd8,
   localparam logic [31:0] LPARA_AXI_STRB_W = PARA_AXI_DATA_W / 32'd8
 ) (
@@ -114,11 +115,64 @@ module m_vlsit_axi4_cdc #(
   output logic [LPARA_AXI_ID_W-1:0]   o_axi_rid,
   output logic [PARA_AXI_DATA_W-1:0]  o_axi_rdata,
   output logic [1:0]                  o_axi_rresp,
-  output logic                        o_axi_rlast
+  output logic                        o_axi_rlast,
+
+  // Activity toward the idle logic: accepted work without a delivered response (CLK-AXI flop)
+  output logic                        o_axi_busy
 );
 
   // Crossing selection: the bridge when the AXI clock is asynchronous, plain wires otherwise.
   if (PARA_AXI_CLK_ASYNC == 32'd1) begin : gen_async
+    // Accepted work on the pin side: reads without their last R beat, write addresses and complete
+    // write data bursts without their B response, and a write data burst under way. The bridge
+    // holds at most 4 requests and the frontend 4 more, so 6 bits cannot overflow.
+    logic [LPARA_BUSY_CNT_W-1:0] reg_rd_cnt;
+    logic [LPARA_BUSY_CNT_W-1:0] reg_aw_cnt;
+    logic [LPARA_BUSY_CNT_W-1:0] reg_wl_cnt;
+    logic [LPARA_BUSY_CNT_W-1:0] w_rd_cnt_nxt;
+    logic [LPARA_BUSY_CNT_W-1:0] w_aw_cnt_nxt;
+    logic [LPARA_BUSY_CNT_W-1:0] w_wl_cnt_nxt;
+    logic                        reg_w_open;
+    logic                        w_w_open_nxt;
+    logic                        reg_busy;
+    logic                        w_w_acc;
+    logic                        w_b_acc;
+
+    // Accepted transfers and the next counts.
+    assign w_w_acc      = i_axi_wvalid & o_axi_wready;
+    assign w_b_acc      = o_axi_bvalid & i_axi_bready;
+    assign w_rd_cnt_nxt = reg_rd_cnt + LPARA_BUSY_CNT_W'(i_axi_arvalid & o_axi_arready) -
+                          LPARA_BUSY_CNT_W'(o_axi_rvalid & i_axi_rready & o_axi_rlast);
+    // Write addresses without a response.
+    assign w_aw_cnt_nxt = reg_aw_cnt + LPARA_BUSY_CNT_W'(i_axi_awvalid & o_axi_awready) -
+                          LPARA_BUSY_CNT_W'(w_b_acc);
+    // Complete write data bursts without a response.
+    assign w_wl_cnt_nxt = reg_wl_cnt + LPARA_BUSY_CNT_W'(w_w_acc & i_axi_wlast) -
+                          LPARA_BUSY_CNT_W'(w_b_acc);
+    // Write data burst started and not finished.
+    assign w_w_open_nxt = w_w_acc ? ~i_axi_wlast : reg_w_open;
+
+    // Counters and the registered activity level, the source of the crossing.
+    always_ff @(posedge i_clk_axi, negedge i_rst_n_axi) begin : p_ff_busy
+      if (!i_rst_n_axi) begin
+        reg_rd_cnt <= '0;
+        reg_aw_cnt <= '0;
+        reg_wl_cnt <= '0;
+        reg_w_open <= 1'b0;
+        reg_busy   <= 1'b0;
+      end else begin
+        reg_rd_cnt <= w_rd_cnt_nxt;
+        reg_aw_cnt <= w_aw_cnt_nxt;
+        reg_wl_cnt <= w_wl_cnt_nxt;
+        reg_w_open <= w_w_open_nxt;
+        reg_busy   <= (w_rd_cnt_nxt != '0) | (w_aw_cnt_nxt != '0) | (w_wl_cnt_nxt != '0) |
+                      w_w_open_nxt;
+      end
+    end
+
+    // Activity output.
+    assign o_axi_busy = reg_busy;
+
     // Asynchronous AXI clock: one FIFO per channel inside the library bridge. The pin side is
     // its subordinate side, the frontend side is its manager side; the unused sideband signals
     // are tied to zero and their outputs are left open.
@@ -261,6 +315,9 @@ module m_vlsit_axi4_cdc #(
     assign o_axi_rdata   = i_axi_rdata;
     assign o_axi_rresp   = i_axi_rresp;
     assign o_axi_rlast   = i_axi_rlast;
+
+    // The frontend sees every accepted request itself.
+    assign o_axi_busy    = 1'b0;
   end
 
 endmodule

@@ -1,0 +1,277 @@
+{
+  "report": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\012_HyperRAM_Controller\\review\\REVIEW_HyperRAM_Controller_IMPL.md",
+  "findings": [
+    {
+      "id": "F-001",
+      "severity": "Major",
+      "label": "FACT",
+      "locator": "§15; verificationm_vlsit_hr_x16_from_x8.sv",
+      "cells": [
+        "F-001",
+        "Major",
+        "verification_quality",
+        "FACT: The device models copy the controller, so x16 errors cannot be seen",
+        "Model thiết bị sao chép giả định của controller nên không thể phát hiện lỗi x16",
+        "§15; verificationm_vlsit_hr_x16_from_x8.sv"
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    },
+    {
+      "id": "F-008",
+      "severity": "Minor",
+      "label": "FACT",
+      "locator": "REQ-MEM-016; RTL line 585",
+      "cells": [
+        "F-008",
+        "Minor",
+        "REQ-MEM-016; RTL line 585",
+        "FACT: The detector runs only while read units are expected. The RWDS level in the CA phase is sampled once and never waited for, and a write has no check. A device command killed by a timeout sets err but not done, which no text describes.",
+        "Timeout không bao phủ mọi khoảng chờ mà REQ-MEM-016 liệt kê",
+        "Remove the CA-phase level from the requirement, or define what is measured; describe the end of a killed command."
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    },
+    {
+      "id": "F-002",
+      "severity": "Blocker",
+      "label": "FACT",
+      "locator": "§9 line 421; DEC-037",
+      "cells": [
+        "F-002",
+        "Blocker",
+        "§9 line 421; DEC-037",
+        "FACT: The table refers the x16 CA layout to DEC-037, and DEC-037 defines only the length of the CA. Nothing states that the x16 devices address 32-bit double words or that register data use DQ[7:0] only. The RTL follows the missing text and is wrong (PB-01, PB-02).",
+        "Đặc tả không nêu đơn vị địa chỉ x16 và thứ tự byte thanh ghi",
+        "Add an x16 CA table, the address unit, the register data format and the 4-byte alignment rule to sections 6.3 and 9, with the datasheet clause."
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    },
+    {
+      "id": "F-009",
+      "severity": "Minor",
+      "label": "FACT",
+      "locator": "§6.2 i_hb_rwds; PHY line 233",
+      "cells": [
+        "F-009",
+        "Minor",
+        "§6.2 i_hb_rwds; PHY line 233",
+        "FACT: The RWDS level comes from the device after a delay that is not related to the core clock. One flop samples it, and the value decides the latency. With 5 ns tDSV the margin is 2.5 ns before pad delays; no constraint in section 17 covers it. The simulation confirms the sample point: tDSV of 7 ns passes and 8 ns fails with t_css = 1.",
+        "RWDS được lấy mẫu bằng một flop duy nhất",
+        "Define the sample point and an input delay constraint, or use a synchronizer cell and sample one core clock later in the CA phase."
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    },
+    {
+      "id": "F-005",
+      "severity": "Major",
+      "label": "FACT",
+      "locator": "§8 Illegal configurations",
+      "cells": [
+        "F-005",
+        "Major",
+        "§8 Illegal configurations",
+        "FACT: Section 8 promises an elaboration-time $error for every parameter outside its range. A search of the whole rtl folder finds no $error. A wrong width, a buffer that is not a power of two or a size that is not a multiple of the page elaborates silently.",
+        "Giá trị tham số không hợp lệ không bị từ chối",
+        "Add a generate block with $error checks for all nine parameters and their dependencies, in the project coding style."
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    },
+    {
+      "id": "F-004",
+      "severity": "Major",
+      "label": "FACT",
+      "locator": "§17 lines 802-822; artifacts.json",
+      "cells": [
+        "F-004",
+        "Major",
+        "§17 lines 802-822; artifacts.json",
+        "FACT: The SDC in section 17 is marked as not executable and uses TBD variables. The lint folder is empty; the 61 lint and 31 rule warnings named in the README have no report. The 400 MHz PHY paths and the capture clock have no timing evidence at all. Lint was run during this review: 0 errors and 62 to 66 warnings by configuration, of which 27 are in the RTL of this IP and the others in shared modules. The count differs from the README. No CDC, RDC or timing tool was run.",
+        "Không có bằng chứng SDC, CDC, RDC, lint hay tổng hợp",
+        "Deliver an executable SDC with CLK-CORE, CLK-CAP and the generated CK, then lint, CDC, RDC and a trial synthesis with dated reports; fix warnings rather than waive them."
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    },
+    {
+      "id": "F-012",
+      "severity": "Minor",
+      "label": "FACT",
+      "locator": "§10.3 line 485; TBD-012 line 973",
+      "cells": [
+        "F-012",
+        "Minor",
+        "§10.3 line 485; TBD-012 line 973",
+        "FACT: The recorded values are exactly 50.0 percent and 100.0 ns, equal to the limits. The reset default (fixed latency) gives 41.0 percent, 58.2 percent and 135.0 ns. No value is recorded for the 90 percent target of long requests, although TBD-012 is closed; the measurement of this review misses that target (PB-15).",
+        "Hiệu năng không có dự phòng và thiếu một số đo",
+        "Record the long-request case, state in the software guide that variable latency is needed, and reopen TBD-012."
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    },
+    {
+      "id": "F-011",
+      "severity": "Major",
+      "label": "FACT",
+      "locator": "§16; §18; PPA-002, PPA-003; TBD-007",
+      "cells": [
+        "F-011",
+        "Major",
+        "§16; §18; PPA-002, PPA-003; TBD-007",
+        "FACT: Scan architecture, test clocks, area, power and the safety level are all TBD. The IP has a clock derived from an external strobe and an inverted capture clock, which need a test clock path that is not planned. A generic Yosys mapping of the default x8 configuration gives 7,115 flip-flops and 25,280 logic gates before optimization. This is a proxy without a cell library, not an area result.",
+        "DFT, diện tích, công suất và an toàn còn bỏ ngỏ",
+        "Decide the scan clock bypass for i_clk_cap and its inverted copy, and record area and power from a trial synthesis."
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    },
+    {
+      "id": "F-007",
+      "severity": "Minor",
+      "label": "FACT",
+      "locator": "§10.1 HOLD; REQ-MEM-017",
+      "cells": [
+        "F-007",
+        "Minor",
+        "§10.1 HOLD; REQ-MEM-017",
+        "FACT: With wr_posted = 1 the B response is OKAY before the data reach the RAM. An abort marks the entry as aborted and drops its data. SLVERR can no longer be returned, and the timeout log describes the read that timed out, not the lost write.",
+        "Posted write có thể mất sau khi đã trả OKAY",
+        "State the loss in the specification and add a sticky status or interrupt bit for a posted write that was dropped."
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    },
+    {
+      "id": "F-001",
+      "severity": "Major",
+      "label": "FACT",
+      "locator": "§15; verificationm_vlsit_hr_x16_from_x8.sv",
+      "cells": [
+        "F-001",
+        "Major",
+        "§15; verificationm_vlsit_hr_x16_from_x8.sv",
+        "FACT: Both x16 models use the 16-bit word address and the register format of the controller. The adapter even says that it follows what the controller sends. A passing x16 run therefore proves only that the RTL agrees with itself, which is why PB-01 and PB-02 stayed hidden.",
+        "Model thiết bị sao chép giả định của controller nên không thể phát hiện lỗi x16",
+        "Write an x8 and an x16 device model from the datasheets only, and check both with datasheet transaction examples before connecting the RTL."
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    },
+    {
+      "id": "F-003",
+      "severity": "Major",
+      "label": "FACT",
+      "locator": "§15; Makefile; .gitignore",
+      "cells": [
+        "F-003",
+        "Major",
+        "§15; Makefile; .gitignore",
+        "FACT: Test file names lost their separator, run_cov.sh expects paths and a cov_main.cpp that are not tracked, run_smoke.sh needs an untracked vendor model, and the Makefile target verify only prints a message. .gitignore excludes *.cpp, *.log and *.rpt, so neither the C++ main nor any result is committed. README names results that have no log.",
+        "Không thể tái lập kết quả kiểm chứng từ repo",
+        "Restore the file names, track the needed sources, make one command run the regression, and commit a dated result summary with the RTL commit."
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    },
+    {
+      "id": "F-013",
+      "severity": "Major",
+      "label": "FACT",
+      "locator": "§15 TEST tables; tb_hyperram_cov.sv",
+      "cells": [
+        "F-013",
+        "Major",
+        "§15 TEST tables; tb_hyperram_cov.sv",
+        "FACT: No testbench file names a TEST ID of section 15. The coverage bench keeps the default t_csm in its WRAP tests, does not overlap several requests of one direction, reads ID and command data without comparing them, and has no checker for tCSM, tCSHI or tRWR.",
+        "Bộ test không chạm tới các kịch bản lỗi",
+        "Add the directed tests of the test plan, map them to the TEST IDs, and bind timing assertions to the pins."
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    },
+    {
+      "id": "F-006",
+      "severity": "Minor",
+      "label": "FACT",
+      "locator": "§4 line 205; REQ-MEM-016; REQ-CSR-003; §5.3",
+      "cells": [
+        "F-006",
+        "Minor",
+        "§4 line 205; REQ-MEM-016; REQ-CSR-003; §5.3",
+        "FACT: REQ-MEM-016 counts a timeout in hr_err_cnt, DEC-047 says it is not counted, and the RTL follows DEC-047. Section 5.3 lets the frontend split at t_csm, DEC-046 gives this to the controller. Section 4 describes request merging as off after reset, while the CSR reset value 0x10 turns it on. PARA_MEM_SIZE_BYTES starts at 1 but must be a multiple of the page. Document paths name reference/md_doc, the files are under research/reference/md_doc.",
+        "Các mâu thuẫn trong đặc tả",
+        "Correct each sentence to the approved decision and the CSR workbook."
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    },
+    {
+      "id": "F-010",
+      "severity": "Minor",
+      "label": "FACT",
+      "locator": "§13 line 664; rtl/filelist.f",
+      "cells": [
+        "F-010",
+        "Minor",
+        "§13 line 664; rtl/filelist.f",
+        "FACT: Section 13 says that the list includes the 000_Common modules. The list has no m_vlsit_tie, m_vlsit_clk_inv or synchronizer cell. Verilator with this list alone stops with six missing-module errors; it elaborates once the library cells are added.",
+        "File list thiếu các cell của 000_Common",
+        "Add the library files, or a nested library list, and check elaboration in the regression."
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    },
+    {
+      "id": "F-014",
+      "severity": "Observation",
+      "label": "INFERENCE",
+      "locator": "§1; section 3 (no external source)",
+      "cells": [
+        "F-014",
+        "Observation",
+        "§1; section 3 (no external source)",
+        "INFERENCE: The review did not collect market data. The feature list (two chip selects, timeout recovery, merging, two widths) reads as competitive, but this is a judgement without a dated source.",
+        "So sánh thị trường không có nguồn ngoài",
+        "none"
+      ],
+      "engineer_confirmation": "Pending",
+      "engineer": "",
+      "date": "",
+      "resolution": ""
+    }
+  ],
+  "matrix_rows": 44,
+  "matrix_non_match": 21
+}

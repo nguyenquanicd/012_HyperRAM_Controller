@@ -1,0 +1,1680 @@
+{
+  "spec": "C:/HQuan/012_MyGithub/VLSIT_OPEN_IP_CORE/012_HyperRAM_Controller/spec/HyperRAM_Controller_Design_Specification.md",
+  "front_matter": {
+    "document_type": "asic_ip_design_specification",
+    "document_id": "HYPERRAM-CONTROLLER-SPEC",
+    "title": "HyperRAM Controller Design Specification",
+    "ip_name": "HyperRAM Controller",
+    "version": "0.3",
+    "status": "Draft",
+    "language": "SystemVerilog IEEE 1800-2017",
+    "rtl_rules": "VLSIT_RTL_Design_Rule.md",
+    "csr_spec": "VLSIT_CSR_Specification_Template.xlsx"
+  },
+  "sections": [
+    {
+      "level": 2,
+      "title": "Revision history",
+      "chars": 222,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 2,
+      "title": "Document map",
+      "chars": 1573,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 2,
+      "title": "1. Purpose, scope, and product context",
+      "chars": 0,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "1.1 Purpose and scope",
+      "chars": 2120,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "200 MHz",
+        "400 MHz",
+        "64 bits"
+      ]
+    },
+    {
+      "level": 3,
+      "title": "1.2 Deployment assumptions",
+      "chars": 1218,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "400 MHz",
+        "64 bytes"
+      ]
+    },
+    {
+      "level": 3,
+      "title": "1.3 Feature summary",
+      "chars": 1882,
+      "tables": 1,
+      "req_ids": [
+        "REQ-CLK-001",
+        "REQ-CLK-002",
+        "REQ-CSR-001",
+        "REQ-CSR-002",
+        "REQ-CSR-005",
+        "REQ-CSR-006",
+        "REQ-CSR-007",
+        "REQ-CSR-008",
+        "REQ-FUNC-002",
+        "REQ-FUNC-004",
+        "REQ-IF-001",
+        "REQ-IF-003",
+        "REQ-MEM-001",
+        "REQ-MEM-002",
+        "REQ-MEM-005",
+        "REQ-MEM-006",
+        "REQ-MEM-008",
+        "REQ-MEM-010",
+        "REQ-MEM-011",
+        "REQ-MEM-012",
+        "REQ-MEM-013",
+        "REQ-MEM-015",
+        "REQ-MEM-016",
+        "REQ-MEM-017"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "1.4 Real-world applications of the features",
+      "chars": 4541,
+      "tables": 1,
+      "req_ids": [
+        "REQ-CLK-001",
+        "REQ-CLK-002",
+        "REQ-CSR-001",
+        "REQ-CSR-002",
+        "REQ-CSR-005",
+        "REQ-CSR-006",
+        "REQ-CSR-007",
+        "REQ-CSR-008",
+        "REQ-FUNC-002",
+        "REQ-FUNC-004",
+        "REQ-IF-001",
+        "REQ-IF-003",
+        "REQ-MEM-001",
+        "REQ-MEM-002",
+        "REQ-MEM-005",
+        "REQ-MEM-006",
+        "REQ-MEM-008",
+        "REQ-MEM-010",
+        "REQ-MEM-011",
+        "REQ-MEM-012",
+        "REQ-MEM-013",
+        "REQ-MEM-015",
+        "REQ-MEM-016",
+        "REQ-MEM-017"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "16 bit",
+        "16 bits",
+        "166 MHz",
+        "200 MHz",
+        "50 MHz",
+        "50 ps"
+      ]
+    },
+    {
+      "level": 2,
+      "title": "2. Normative references and precedence",
+      "chars": 0,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "2.1 Normative references",
+      "chars": 3620,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "2.2 Source-of-truth and conflict handling",
+      "chars": 1337,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "2.3 Compliance declaration",
+      "chars": 1429,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "200 MHz"
+      ]
+    },
+    {
+      "level": 2,
+      "title": "3. Requirements and traceability",
+      "chars": 27225,
+      "tables": 1,
+      "req_ids": [
+        "REQ-CLK-001",
+        "REQ-CLK-002",
+        "REQ-CLK-003",
+        "REQ-CSR-001",
+        "REQ-CSR-002",
+        "REQ-CSR-003",
+        "REQ-CSR-004",
+        "REQ-CSR-005",
+        "REQ-CSR-006",
+        "REQ-CSR-007",
+        "REQ-CSR-008",
+        "REQ-FUNC-001",
+        "REQ-FUNC-002",
+        "REQ-FUNC-003",
+        "REQ-FUNC-004",
+        "REQ-IF-001",
+        "REQ-IF-002",
+        "REQ-IF-003",
+        "REQ-MEM-001",
+        "REQ-MEM-002",
+        "REQ-MEM-003",
+        "REQ-MEM-004",
+        "REQ-MEM-005",
+        "REQ-MEM-006",
+        "REQ-MEM-007",
+        "REQ-MEM-008",
+        "REQ-MEM-009",
+        "REQ-MEM-010",
+        "REQ-MEM-011",
+        "REQ-MEM-012",
+        "REQ-MEM-013",
+        "REQ-MEM-014",
+        "REQ-MEM-015",
+        "REQ-MEM-016",
+        "REQ-MEM-017",
+        "REQ-PERF-001",
+        "REQ-PERF-002",
+        "REQ-PWR-001",
+        "REQ-RST-001",
+        "REQ-RST-002",
+        "REQ-RST-003",
+        "REQ-RST-004",
+        "REQ-RST-005",
+        "REQ-RST-006"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "1 us",
+        "100 ns",
+        "200 MHz",
+        "32 byte",
+        "4 us",
+        "400 MHz",
+        "432 bytes",
+        "64 bits",
+        "64 byte",
+        "64 bytes",
+        "8 bytes"
+      ]
+    },
+    {
+      "level": 2,
+      "title": "4. Features and configurations",
+      "chars": 1819,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 2,
+      "title": "5. Architecture",
+      "chars": 0,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "5.1 Overview and block responsibilities",
+      "chars": 3374,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "5.2 Block diagram",
+      "chars": 853,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "5.3 Transaction and dataflow",
+      "chars": 1438,
+      "tables": 0,
+      "req_ids": [
+        "REQ-FUNC-002"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "5.4 Invariants",
+      "chars": 893,
+      "tables": 0,
+      "req_ids": [
+        "REQ-FUNC-003"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 2,
+      "title": "6. External interfaces and ports",
+      "chars": 0,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "6.1 Interface inventory",
+      "chars": 1933,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "6.2 Complete port list",
+      "chars": 11835,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "6.3 Protocol behavior",
+      "chars": 1837,
+      "tables": 1,
+      "req_ids": [
+        "REQ-CSR-001",
+        "REQ-CSR-004",
+        "REQ-CSR-005",
+        "REQ-IF-001",
+        "REQ-IF-003",
+        "REQ-MEM-007",
+        "REQ-MEM-013",
+        "REQ-RST-004"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "6.4 Interrupts and events",
+      "chars": 869,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 2,
+      "title": "7. Clock, reset, and power",
+      "chars": 0,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "7.1 Clock domains",
+      "chars": 2608,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "1.25 ns",
+        "2.5 ns",
+        "200 MHz",
+        "400 MHz"
+      ]
+    },
+    {
+      "level": 3,
+      "title": "7.2 CDC and RDC",
+      "chars": 2069,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "7.3 Reset domains and sequencing",
+      "chars": 2177,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "7.4 Power intent",
+      "chars": 787,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 2,
+      "title": "8. Parameters and elaboration configurations",
+      "chars": 4123,
+      "tables": 2,
+      "req_ids": [
+        "REQ-MEM-005"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "16 bits",
+        "2048 bytes",
+        "33554432 bytes",
+        "4096 bytes",
+        "64 bits",
+        "8 bits"
+      ]
+    },
+    {
+      "level": 2,
+      "title": "9. Data representation and arithmetic",
+      "chars": 2483,
+      "tables": 2,
+      "req_ids": [
+        "REQ-MEM-005",
+        "REQ-MEM-006"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "104 MHz",
+        "133 MHz",
+        "16 bits",
+        "166 MHz",
+        "200 MHz",
+        "32 bits",
+        "48 bits",
+        "85 MHz"
+      ]
+    },
+    {
+      "level": 2,
+      "title": "10. Detailed functional behavior",
+      "chars": 0,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "10.1 Modes and state transitions",
+      "chars": 2258,
+      "tables": 1,
+      "req_ids": [
+        "REQ-RST-005"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "10.2 Operations",
+      "chars": 2349,
+      "tables": 1,
+      "req_ids": [
+        "REQ-FUNC-003"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "10.3 Cycle-level behavior",
+      "chars": 7401,
+      "tables": 2,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "100.0 ns",
+        "135.0 ns",
+        "200 MHz",
+        "35 ns",
+        "50 ns",
+        "85 ns"
+      ]
+    },
+    {
+      "level": 3,
+      "title": "10.4 Arbitration, buffering, and throughput",
+      "chars": 1627,
+      "tables": 0,
+      "req_ids": [
+        "REQ-FUNC-003",
+        "REQ-PERF-001"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "10.5 Memories and storage",
+      "chars": 1077,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "10.6 Recommended device values and reset values",
+      "chars": 1872,
+      "tables": 1,
+      "req_ids": [
+        "REQ-MEM-003"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "1 us",
+        "150 us",
+        "200 MHz",
+        "200 ns",
+        "35 ns",
+        "4 ns",
+        "4 us",
+        "400 ns",
+        "5 ns",
+        "6 ns"
+      ]
+    },
+    {
+      "level": 2,
+      "title": "11. Register and programming model",
+      "chars": 282,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "11.1 CSR specification source",
+      "chars": 1569,
+      "tables": 1,
+      "req_ids": [
+        "REQ-CSR-007",
+        "REQ-MEM-013"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "11.2 Software sequences",
+      "chars": 1518,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "200 MHz",
+        "4 us"
+      ]
+    },
+    {
+      "level": 3,
+      "title": "11.3 CSR connection to the design",
+      "chars": 5242,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "11.4 APB access behavior of the CSR",
+      "chars": 1185,
+      "tables": 1,
+      "req_ids": [
+        "REQ-CSR-005"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "10 ns",
+        "14 ns"
+      ]
+    },
+    {
+      "level": 2,
+      "title": "12. Error handling and recovery",
+      "chars": 2665,
+      "tables": 1,
+      "req_ids": [
+        "REQ-PWR-001"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 2,
+      "title": "13. Performance, power, and area",
+      "chars": 2163,
+      "tables": 1,
+      "req_ids": [
+        "REQ-PERF-001",
+        "REQ-PERF-002"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "10 ns",
+        "100 ns",
+        "115 ns",
+        "15 ns",
+        "20 ns",
+        "200 MHz",
+        "35 ns",
+        "400 MHz",
+        "64 byte",
+        "80 ns"
+      ]
+    },
+    {
+      "level": 2,
+      "title": "14. RTL implementation contract",
+      "chars": 0,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "14.1 Required coding baseline",
+      "chars": 2599,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "14.2 RTL hierarchy",
+      "chars": 2847,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "14.3 Synthesis assumptions",
+      "chars": 1221,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 2,
+      "title": "15. Verification specification",
+      "chars": 0,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "15.1 Scope and strategy",
+      "chars": 641,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "15.2 Requirement-based test plan",
+      "chars": 14258,
+      "tables": 1,
+      "req_ids": [
+        "REQ-CLK-001",
+        "REQ-CLK-002",
+        "REQ-CLK-003",
+        "REQ-CSR-001",
+        "REQ-CSR-002",
+        "REQ-CSR-003",
+        "REQ-CSR-004",
+        "REQ-CSR-005",
+        "REQ-CSR-006",
+        "REQ-CSR-007",
+        "REQ-CSR-008",
+        "REQ-FUNC-001",
+        "REQ-FUNC-002",
+        "REQ-FUNC-003",
+        "REQ-FUNC-004",
+        "REQ-IF-001",
+        "REQ-IF-002",
+        "REQ-IF-003",
+        "REQ-MEM-001",
+        "REQ-MEM-002",
+        "REQ-MEM-003",
+        "REQ-MEM-004",
+        "REQ-MEM-005",
+        "REQ-MEM-006",
+        "REQ-MEM-007",
+        "REQ-MEM-008",
+        "REQ-MEM-009",
+        "REQ-MEM-010",
+        "REQ-MEM-011",
+        "REQ-MEM-012",
+        "REQ-MEM-013",
+        "REQ-MEM-014",
+        "REQ-MEM-015",
+        "REQ-MEM-016",
+        "REQ-MEM-017",
+        "REQ-PERF-001",
+        "REQ-PERF-002",
+        "REQ-PWR-001",
+        "REQ-RST-001",
+        "REQ-RST-002",
+        "REQ-RST-003",
+        "REQ-RST-004",
+        "REQ-RST-005",
+        "REQ-RST-006"
+      ],
+      "tests": [],
+      "properties": [
+        "SVA-001",
+        "SVA-002",
+        "SVA-003",
+        "SVA-004",
+        "SVA-005",
+        "SVA-006"
+      ],
+      "quantified": [
+        "200 MHz",
+        "400 MHz",
+        "64 byte"
+      ]
+    },
+    {
+      "level": 3,
+      "title": "15.3 Assertions and coverage",
+      "chars": 1941,
+      "tables": 1,
+      "req_ids": [
+        "REQ-CSR-004",
+        "REQ-CSR-006",
+        "REQ-FUNC-003",
+        "REQ-FUNC-004",
+        "REQ-IF-001",
+        "REQ-IF-002",
+        "REQ-IF-003",
+        "REQ-MEM-003",
+        "REQ-MEM-004",
+        "REQ-MEM-006",
+        "REQ-MEM-007",
+        "REQ-MEM-009",
+        "REQ-MEM-010",
+        "REQ-MEM-012",
+        "REQ-MEM-013"
+      ],
+      "tests": [],
+      "properties": [
+        "COV-001",
+        "COV-002",
+        "COV-003",
+        "SVA-001",
+        "SVA-002",
+        "SVA-003",
+        "SVA-004",
+        "SVA-005",
+        "SVA-006"
+      ],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "15.4 Formal, CDC, and RDC",
+      "chars": 930,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 2,
+      "title": "16. DFT and testability",
+      "chars": 1195,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 2,
+      "title": "17. Physical design and timing integration",
+      "chars": 0,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 3,
+      "title": "17.1 Timing constraints and budgets",
+      "chars": 5066,
+      "tables": 3,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "1.25 ns",
+        "2.5 ns",
+        "200 MHz",
+        "400 MHz",
+        "5 ns"
+      ]
+    },
+    {
+      "level": 3,
+      "title": "17.2 Physical assumptions",
+      "chars": 986,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "400 MHz"
+      ]
+    },
+    {
+      "level": 2,
+      "title": "18. Security, safety, and reliability",
+      "chars": 1338,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 2,
+      "title": "19. Requirement-to-verification traceability",
+      "chars": 8970,
+      "tables": 1,
+      "req_ids": [
+        "REQ-CLK-001",
+        "REQ-CLK-002",
+        "REQ-CLK-003",
+        "REQ-CSR-001",
+        "REQ-CSR-002",
+        "REQ-CSR-003",
+        "REQ-CSR-004",
+        "REQ-CSR-005",
+        "REQ-CSR-006",
+        "REQ-CSR-007",
+        "REQ-CSR-008",
+        "REQ-FUNC-001",
+        "REQ-FUNC-002",
+        "REQ-FUNC-003",
+        "REQ-FUNC-004",
+        "REQ-IF-001",
+        "REQ-IF-002",
+        "REQ-IF-003",
+        "REQ-MEM-001",
+        "REQ-MEM-002",
+        "REQ-MEM-003",
+        "REQ-MEM-004",
+        "REQ-MEM-005",
+        "REQ-MEM-006",
+        "REQ-MEM-007",
+        "REQ-MEM-008",
+        "REQ-MEM-009",
+        "REQ-MEM-010",
+        "REQ-MEM-011",
+        "REQ-MEM-012",
+        "REQ-MEM-013",
+        "REQ-MEM-014",
+        "REQ-MEM-015",
+        "REQ-MEM-016",
+        "REQ-MEM-017",
+        "REQ-PERF-001",
+        "REQ-PERF-002",
+        "REQ-PWR-001",
+        "REQ-RST-001",
+        "REQ-RST-002",
+        "REQ-RST-003",
+        "REQ-RST-004",
+        "REQ-RST-005",
+        "REQ-RST-006"
+      ],
+      "tests": [],
+      "properties": [
+        "SVA-001",
+        "SVA-002",
+        "SVA-003",
+        "SVA-004",
+        "SVA-005",
+        "SVA-006"
+      ],
+      "quantified": [
+        "200 MHz",
+        "400 MHz",
+        "64 byte"
+      ]
+    },
+    {
+      "level": 2,
+      "title": "20. Assumptions, dependencies, and decisions",
+      "chars": 27109,
+      "tables": 1,
+      "req_ids": [
+        "REQ-CLK-002",
+        "REQ-CLK-003",
+        "REQ-CSR-005",
+        "REQ-CSR-006",
+        "REQ-CSR-007",
+        "REQ-CSR-008",
+        "REQ-IF-002",
+        "REQ-IF-003",
+        "REQ-MEM-004",
+        "REQ-MEM-006",
+        "REQ-MEM-013",
+        "REQ-MEM-014",
+        "REQ-MEM-015",
+        "REQ-MEM-016",
+        "REQ-MEM-017",
+        "REQ-PERF-002"
+      ],
+      "tests": [],
+      "properties": [],
+      "quantified": [
+        "0.1 ns",
+        "0.4 ns",
+        "1.25 ns",
+        "1.6 ns",
+        "100 ns",
+        "100 ps",
+        "100.0 ns",
+        "115 ns",
+        "135.0 ns",
+        "150 us",
+        "2 ns",
+        "2.0 ns",
+        "20 ns",
+        "200 MHz",
+        "200 ns",
+        "256 bytes",
+        "32 bits",
+        "32 byte",
+        "35 ns",
+        "4 ns",
+        "4 us",
+        "400 MHz",
+        "400 ns",
+        "432 bytes",
+        "5 ns",
+        "6 ns",
+        "64 bits",
+        "64 byte",
+        "64 bytes"
+      ]
+    },
+    {
+      "level": 2,
+      "title": "21. Glossary",
+      "chars": 1781,
+      "tables": 1,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    },
+    {
+      "level": 2,
+      "title": "22. References used to shape this template",
+      "chars": 1681,
+      "tables": 0,
+      "req_ids": [],
+      "tests": [],
+      "properties": [],
+      "quantified": []
+    }
+  ],
+  "requirements": {
+    "REQ-FUNC-001": {
+      "statement": "The controller shall service accepted AXI4 read and write transactions by accessing the external HyperRAM through the single elaborated memory-width profile and shall return the corresponding AXI completion, data and status.",
+      "source": "User-approved IP function",
+      "verification": "Transaction-level scoreboard across both memory profiles and both AXI widths"
+    },
+    "REQ-FUNC-002": {
+      "statement": "The write response mode shall be selected by `hr_ctrl.wr_posted`. When it is 0 (default), the B response shall be returned only after the last write data of the request has been transferred to the RAM and the transaction has ended with CS# HIGH. When it is 1, the B response may be returned when the last W beat has been accepted into the write buffer, and `o_idle` shall stay LOW until the buffer is empty and the RAM transaction has ended.",
+      "source": "DEC-026 (question 5A)",
+      "verification": "Scoreboard check of B timing against the RAM transaction end in both modes; idle check with posted writes pending"
+    },
+    "REQ-FUNC-003": {
+      "statement": "The controller shall arbitrate between pending reads and writes according to `hr_ctrl.arb_mode` (0 round robin, 1 read priority, 2 write priority). A read whose byte range overlaps the byte range of an accepted, not yet completed write shall wait until that write has reached the RAM (read-after-write hazard); a read that overlaps no pending write may be issued before an older write. Responses of one direction shall return in request order for equal IDs.",
+      "source": "DEC-026 (question 5A)",
+      "verification": "Constrained-random read/write mix against a byte-accurate memory model: no stale read, no starvation in each arbitration mode"
+    },
+    "REQ-FUNC-004": {
+      "statement": "When `hr_ctrl.merge_en` = 1 and the next accepted request of the same direction and chip select starts at the next linear address of the previous request, the controller shall continue the open HyperBus transaction without a new CA and a new initial latency as long as the next beat fits within the CS#-low limit; otherwise it shall end the transaction and start a new one.",
+      "source": "Performance goal, DEC-026",
+      "verification": "Back-to-back sequential bursts: count of CA phases equals the count of transactions; data and order unchanged; limit boundary case"
+    },
+    "REQ-IF-001": {
+      "statement": "The IP shall implement an AXI4 subordinate interface conforming to Arm IHI 0022 Issue H.c, Part A, with `PARA_AXI_DATA_W` set to 32 or 64 bits. Optional AXI signals that this IP omits (AxLOCK, AxCACHE, AxPROT, AxQOS, AxREGION and all USER signals) shall be treated as having their default values of REF-011.",
+      "source": "User-approved AXI4 interface; REF-011",
+      "verification": "AXI protocol checker and elaboration checks"
+    },
+    "REQ-IF-002": {
+      "statement": "The AXI4 profile shall use 32-bit byte addresses, 4-bit transaction IDs, INCR and WRAP bursts (FIXED bursts are not supported), per-byte `WSTRB` including partial writes, narrow transfers and unaligned start addresses, and no more than four accepted outstanding reads and four accepted outstanding writes. `PARA_MEM_SIZE_BYTES` defines the aperture of each chip select, defaults to 33,554,432 bytes and shall not exceed the device capacity. A request whose complete addressed byte range exceeds the total aperture shall complete with DECERR. A request with `AxBURST` = FIXED shall complete with SLVERR. Neither case shall cause a HyperBus transaction. The SoC interconnect maps the base address; the controller uses the window-relative address.",
+      "source": "DEC-016, DEC-019, DEC-027 (question 7A); REF-011 A3.4, A5.1, A6",
+      "verification": "AXI protocol checker; aperture-boundary decode, DECERR and SLVERR, no HyperBus issue on rejected requests, ID association, partial strobes, narrow and unaligned transfers, outstanding limits"
+    },
+    "REQ-IF-003": {
+      "statement": "The controller shall map an AXI INCR burst to a linear HyperBus burst and split it at the end of the device page (`PARA_PAGE_BYTES`), at the chip select boundary, at the size of the buffer and, for a WRAP burst that does not match, at the wrap point; the controller splits further at the CS#-low limit. It shall map an AXI WRAP burst to a wrapped HyperBus burst when the wrap length in bytes equals the wrapped group selected by `hr_dN_cfg.blen`; otherwise it shall execute the WRAP burst as two linear HyperBus bursts (from the start address to the end of the wrap region, then from the region start to the byte before the start address). Data, byte lanes and AXI order shall be unchanged by splitting.",
+      "source": "DEC-027; REF-001 burst types; REF-011 A3.4.1",
+      "verification": "Address and data sequence check for INCR across page and limit boundaries and for WRAP of 2, 4, 8 and 16 beats at every `blen`"
+    },
+    "REQ-CSR-001": {
+      "statement": "The IP shall provide an APB4 subordinate interface for software-visible controller configuration and status registers, using 32-bit data, 16-bit address and four byte strobes, as defined by the VLSIT CSR workbook. APB4 signals shall exclude APB5-only user, wake-up and parity signals.",
+      "source": "User-approved APB4 CSR requirement; REF-005, REF-010",
+      "verification": "APB4 protocol checker; CSR workbook and elaboration checks"
+    },
+    "REQ-CSR-002": {
+      "statement": "Every wait and limit that the HyperBus protocol or the selected device defines in time shall be a software-programmable count of HyperBus CK periods in a CSR field of its chip select: `t_rp`, `t_rh`, `t_rph`, `t_vcs`, `t_cshi`, `t_rwr`, `t_css`, `t_csm` and `init_lat`. Counts shall be ticked once per CK period. The CK period shall be programmable through `hr_clk.ck_div`. No timing value shall be fixed in RTL. Software shall rescale every count when it changes `hr_clk.ck_div`.",
+      "source": "DEC-023 (question 1)",
+      "verification": "Program minimum and maximum values and measure the waits at the pins for several `ck_div` values"
+    },
+    "REQ-CSR-003": {
+      "statement": "The CSR block shall provide sticky raw interrupt status, per-event enables, masked status equal to `RAW & ENABLE` and software injection of raw events. Raw events shall clear by writing one to the matching raw-status bit. The interrupt output shall assert when masked status is nonzero. The events are: initialization complete, configuration error, AXI DECERR, AXI SLVERR, power-good loss, ID mismatch, CR0 latency mismatch, device command done and device timeout.",
+      "source": "User-approved interrupt-register semantics; DEC-029",
+      "verification": "Check raw, enable, masked status, injection, W1C and the interrupt output"
+    },
+    "REQ-CSR-004": {
+      "statement": "The controller shall remain disabled, hold `o_rst_n_mem` LOW and not accept AXI memory requests until software has programmed all valid timing counts and set `hr_ctrl.en`. Reset shall clear `hr_ctrl.en`. Setting `hr_ctrl.en` with an illegal field shall not start the sequence and shall set `hr_irq_raw.cfg_err`. Setting `hr_ctrl.en` shall start the programmed RESET#-low wait followed by the programmed startup wait.",
+      "source": "User-approved requirement to program timing before enable; DEC-018",
+      "verification": "Reset, timing programming, enable with legal and illegal fields, RESET# sequencing and startup gating"
+    },
+    "REQ-CSR-005": {
+      "statement": "An APB access to an address that is not a register of the workbook shall complete with `PREADY` = 1 and `PSLVERR` = 1 and shall not change CSR or controller state. `m_vlsit_apb4_if` shall decode the register address ranges of the workbook and complete such an access itself, because the generated CSR module answers an unmapped word-aligned address with OKAY (Section 11.4, DEC-033).",
+      "source": "User-approved APB error policy; DEC-033",
+      "verification": "Access every unmapped word-aligned address range: PSLVERR = 1 and no state change; access mapped addresses: no error"
+    },
+    "REQ-CSR-006": {
+      "statement": "The controller shall have no hardware preset logic. Before it sets `hr_ctrl.en`, software shall program the timing, latency and ID fields of every used chip select with the values of its device; Section 10.6 lists the recommended values of the five target OPNs. Writing a timing field while `hr_ctrl.en` = 1 is outside the supported sequence and its effect is not defined.",
+      "source": "DEC-024 (question 4A)",
+      "verification": "Program the recommended values of every column of Section 10.6 through the CSRs and run the start-up against the matching device model"
+    },
+    "REQ-CSR-007": {
+      "statement": "After reset every timing field shall hold the default value of the workbook, which meets the minimum of every target OPN at `ck_div` = 2 (CK = 200 MHz for a 400 MHz `CLK-CORE`): `t_rp` 80, `t_rh` 80, `t_rph` 160, `t_vcs` 40000, `t_cshi` 2, `t_rwr` 7, `t_css` 1, `t_csm` 160, `init_lat` 7 and fixed latency. Software shall need only to set `hr_ctrl.en` for a 200 MHz CK with a target OPN.",
+      "source": "DEC-023, DEC-024; Section 10.6",
+      "verification": "Read reset values; run the startup sequence with no software programming except `hr_ctrl.en` against all device models"
+    },
+    "REQ-MEM-001": {
+      "statement": "With `PARA_MEM_DQ_W` = 8, the HyperBus host shall target S80KS2562GABHB020, W958D8NBYA5I and IS66WVH32M8DALL-200B1LI at no more than 200 MHz CK.",
+      "source": "Approved project target matrix; REF-001, REF-006, REF-008, REF-009",
+      "verification": "Device-model simulation and hardware qualification"
+    },
+    "REQ-MEM-002": {
+      "statement": "With `PARA_MEM_DQ_W` = 16, the Extended-I/O host shall target S80KS2564GACHI040 and W958D6NBKX5I at no more than 200 MHz CK.",
+      "source": "Approved project target matrix; REF-007, REF-008",
+      "verification": "Device-model simulation and hardware qualification"
+    },
+    "REQ-MEM-003": {
+      "statement": "Every interval from CS# falling to its next rising edge, including CA, latency, data and clock stalls, shall not exceed `hr_dN_tcsm.t_csm` CK periods of the addressed chip select N. The controller shall segment longer transfers before the limit and preserve AXI order and data. The limit has no default dependence on the memory width. Software shall set it to the tCSM of the device at its operating temperature (1 us or 4 us).",
+      "source": "DEC-008 updated by DEC-023; REF-006 Table 13, REF-008, REF-009",
+      "verification": "Boundary checks across the CS#-low interval at `t_csm` = 1, 160 and 800, clock-stall cases, AXI segmentation and order"
+    },
+    "REQ-MEM-004": {
+      "statement": "Between consecutive HyperBus transactions to the same device, CS# shall remain HIGH for at least `hr_dN_tmin.t_cshi` CK periods. The controller shall also start CS# LOW only at a time when the CA1 transfer of the new transaction completes at least `hr_dN_tmin.t_rwr` CK periods after the CS# rising edge of the previous transaction to the same device (read-write recovery, REF-001); this applies to every pair of transactions, and the CA1 transfer ends at the falling CK edge of the second CA period, which is 1.5 to 1.75 CK periods after the start of CA0 in the x8 and x16 profiles (DEC-037); with the pin granularity of one CK period the CS# high time is therefore at least `t_cshi` and `t_rwr` minus `t_css` minus 1 CK periods, whichever is larger (DEC-050). The CS# low to first CK edge time shall be at least `hr_dN_tmin.t_css` CK periods.",
+      "source": "REF-001 (tRWR); REF-006 through REF-009 (tCSHI, tRWR, tCSS); DEC-023",
+      "verification": "Device-model timing checks at the minimum programmed values and at the defaults"
+    },
+    "REQ-MEM-005": {
+      "statement": "The legal range of `hr_dN_tcsm.t_csm` shall be 1 to 800 CK periods. `status.cfg_valid` shall be 0 and `hr_ctrl.en` shall be refused when any field is outside its legal range: `t_csm` = 0 or above 800, `init_lat` outside 3 to 8, `ck_div` odd, 0 or 1, or `t_cshi`, `t_rp`, `t_rh`, `t_rph`, `t_vcs` = 0, or `t_tmo` between 1 and 15.",
+      "source": "DEC-023 (question 1); legal ranges of the workbook",
+      "verification": "Write every illegal value and boundary values; check `cfg_valid`, `cfg_err` and refusal of enable"
+    },
+    "REQ-MEM-006": {
+      "statement": "The controller shall support fixed latency (default, `hr_dN_cfg.fixed_lat` = 1, latency of 2 x `init_lat` CK periods) and variable latency (`fixed_lat` = 0: 1 x or 2 x `init_lat` according to RWDS sampled in the CA phase). The initial latency shall be `hr_dN_cfg.init_lat` CK periods. The controller shall compose CR0 from `init_lat`, `fixed_lat`, `drive`, `hybrid` and `blen` and write it to the device during initialization, so that the latency programmed in the device equals the latency used by the controller.",
+      "source": "DEC-025 (question 2A); REF-001 latency; REF-006 CR0",
+      "verification": "Simulate both modes with every device model; compare CR0 with the fields; check latency count at the pins"
+    },
+    "REQ-MEM-007": {
+      "statement": "The top-level RTL shall expose HyperBus DQ and RWDS as separate input, output and active-high output-enable ports named `i_hb_dq`, `o_hb_dq`, `o_hb_dq_oe`, `i_hb_rwds`, `o_hb_rwds` and `o_hb_rwds_oe`. DQ widths shall be `PARA_MEM_DQ_W`; RWDS widths shall be `PARA_MEM_DQ_W/8`. The SoC pad wrapper connects these logical ports to physical bidirectional pads; this IP shall not declare DQ or RWDS as `inout`.",
+      "source": "User-approved split port boundary; DEC-021",
+      "verification": "Elaborate x8 and x16 widths; verify drive-enable ownership, read capture, write mask, reset-idle OE and pad-wrapper mapping"
+    },
+    "REQ-MEM-008": {
+      "statement": "The PHY shall generate CK as a flop output from `i_clk_core` with a period of `hr_clk.ck_div` CLK-CORE cycles, drive CK# as its complement when `hr_clk.ck_diff` = 1 and otherwise hold CK# HIGH, and keep CK LOW while no CS# is asserted. The CK frequency shall not exceed 200 MHz.",
+      "source": "DEC-022 (question 3B)",
+      "verification": "Measure CK period for several `ck_div` values; check CK# modes, idle level and glitch-free start and stop"
+    },
+    "REQ-MEM-009": {
+      "statement": "The PHY shall launch DQ and RWDS outputs on the rising edge of `i_clk_core`. With `hr_clk.ck_phase` = 0 it shall toggle CK on the falling edge of `i_clk_core`, so that CK edges are centered in the write data of every DDR half period. With `hr_clk.ck_phase` = 1 it shall toggle CK on the rising edge.",
+      "source": "DEC-022; ASM-002",
+      "verification": "Waveform check of the offset between CK edges and DQ changes in both phase settings; device-model setup and hold checks at 200 MHz"
+    },
+    "REQ-MEM-010": {
+      "statement": "During read data the PHY shall capture DQ on both edges of the delayed RWDS received on `i_clk_cap`, and shall transfer the captured data to `CLK-CORE` through the capture ring of CDC-003. The delay shall be set by the `hr_dN_rcap.tap` field through `o_hb_rwds_dly_sel` of the chip select that is being read. The delay line is outside this IP.",
+      "source": "DEC-030 (question 3B); ASM-001",
+      "verification": "Device-model read with RWDS to DQ skew sweeps over all taps; data integrity for the full tap range; FIFO never overflows for the longest burst"
+    },
+    "REQ-MEM-011": {
+      "statement": "In variable-latency mode the controller shall sample RWDS during the CA phase on the CK edge defined by the device and wait `init_lat` CK periods when RWDS is LOW and 2 x `init_lat` when it is HIGH. In fixed-latency mode it shall always wait 2 x `init_lat`.",
+      "source": "REF-001 latency; DEC-025",
+      "verification": "Device models that raise RWDS during CA (refresh collision) and that do not: latency count at the pins"
+    },
+    "REQ-MEM-012": {
+      "statement": "`PARA_NUM_CS` shall select 1 or 2 chip selects. The chip select of a request shall be selected by the address: addresses 0 to `PARA_MEM_SIZE_BYTES` - 1 go to CS#0 and, when `PARA_NUM_CS` = 2, the next `PARA_MEM_SIZE_BYTES` bytes go to CS#1. At most one bit of `o_hb_cs_n` shall be LOW at any time. Each chip select shall use its own register group (`hr_d0_*`, `hr_d1_*`). A dual-die package with two chip selects shall be treated as two devices.",
+      "source": "DEC-028 (question 8A)",
+      "verification": "Accesses over both apertures with different timing values; mutual exclusion of the chip selects; boundary between apertures"
+    },
+    "REQ-MEM-013": {
+      "statement": "Software shall be able to read and write any device register through `hr_cmd`, `hr_cmd_addr`, `hr_cmd_wdata` and `hr_cmd_rdata`. A command shall start only when no HyperBus transaction is active, shall block new AXI requests (backpressure on AW, W and AR) until it completes, and shall set `hr_cmd_rdata.done` and `hr_irq_raw.cmd_done` at completion. A write command shall use zero latency; a read command shall use the programmed latency and capture one 16-bit word. A command issued before initialization is complete shall be rejected with `hr_cmd_rdata.err`.",
+      "source": "DEC-029 (questions 9a, 9b)",
+      "verification": "Read ID0 again on demand, ID1, CR0, CR1; write CR0 and CR1; command during AXI traffic; command before initialization"
+    },
+    "REQ-MEM-014": {
+      "statement": "After the startup sequence of a chip select the controller shall read ID0 of that device and keep the value in `hr_dN_idr.id0_act`. When `hr_dN_id.id_chk_en` = 1 and ID0 differs from `hr_dN_id.id0_exp`, it shall set `hr_irq_raw.id_mis`. The mismatch shall not block AXI access.",
+      "source": "DEC-029 (question 9c)",
+      "verification": "Matching and non-matching ID0 on every device model; AXI traffic continues after a mismatch"
+    },
+    "REQ-MEM-015": {
+      "statement": "When a device register write command changes CR0[7:4] so that the latency it selects differs from `hr_dN_cfg.init_lat` of that chip select, the controller shall set `hr_irq_raw.lat_mis`. It shall not change its own latency.",
+      "source": "DEC-029 (question 9a); ASM-004",
+      "verification": "Write CR0 with the same and with a different latency code through `hr_cmd`; check the flag and the pin timing"
+    },
+    "REQ-MEM-016": {
+      "statement": "The controller shall measure, for every wait for the device (RWDS level in the CA phase, the first read data strobe edge after the initial latency, each following strobe edge of a read burst, and the capture ring data), the number of CK periods that have passed, and when it exceeds `hr_dN_tmo.t_tmo` of the addressed chip select it shall declare a device timeout. With `t_tmo` = 0 the check shall be disabled. A timeout shall end the transaction (CS# HIGH, CK stopped), complete the AXI request that owns the transaction with SLVERR (reads return the beats already received followed by error beats up to RLAST; a write returns B), set `hr_irq_raw.tmo`, count in `hr_err_cnt` and capture the log of REQ-CSR-008.",
+      "source": "DEC-042 (question 4A, 2026-10-31)",
+      "verification": "Device model that stops RWDS after the latency, in the CA phase and in the middle of a burst; AXI responses; log content; `t_tmo` = 0; no timeout on healthy accesses with the longest legal latency"
+    },
+    "REQ-MEM-017": {
+      "statement": "After a timeout the controller shall act as `hr_ctrl.tmo_act` selects. With 0 it shall enter the hold state (`hr_sts.hold` = 1): it shall complete the queued AXI requests with SLVERR, keep new AXI requests waiting with backpressure, keep the device command port working, and leave the state only when software writes `hr_ctrl.resume` = 1 or clears `hr_ctrl.en`. With 1 it shall complete every queued AXI request with SLVERR and run the start-up sequence again (RESET# low for `t_rp`, the waits, CR0, CR1 and ID0) without software, after which it shall accept AXI requests; the RAM content is lost as for a core reset (REQ-RST-005). A second timeout during the start-up sequence shall enter the hold state whatever `tmo_act` is.",
+      "source": "DEC-042 (question 4A, 2026-10-31)",
+      "verification": "Timeout in each of the two modes: AXI completion, hold state, resume, re-initialization, a second timeout during start-up, device command in the hold state"
+    },
+    "REQ-CSR-008": {
+      "statement": "The timeout log shall hold, for the first timeout after `hr_tmo_log.valid` was cleared, the chip select, the direction, the number of completed 16-bit words, the command in progress and the event waited for (`hr_tmo_log`) and the byte address of the transaction (`hr_tmo_addr`). The log shall not change while `valid` = 1, a later timeout shall not overwrite it, and software shall clear it by writing 1 to `valid`.",
+      "source": "DEC-042 (question 4A, 2026-10-31)",
+      "verification": "Two timeouts in a row with and without clearing `valid`; every command and wait code; read of the log while a new access runs"
+    },
+    "REQ-CLK-001": {
+      "statement": "HyperBus control and the PHY shall share the single `CLK-CORE` clock `i_clk_core`, whose frequency shall be 2 x the maximum CK frequency (400 MHz for CK = 200 MHz). APB4 shall use the independent asynchronous `CLK-APB` domain. The AXI4 interface shall use the clock input `i_clk_axi`; with `PARA_AXI_CLK_ASYNC` = 0 it is the same clock as `i_clk_core`, with 1 it is unrelated to it (REQ-CLK-003). Crossings between the APB, AXI and core logic shall use an approved CDC structure.",
+      "source": "DEC-006 updated by DEC-022 and DEC-035",
+      "verification": "CDC and RDC analysis, asynchronous-clock simulation and a 400 MHz timing review of the PHY"
+    },
+    "REQ-CLK-002": {
+      "statement": "The RWDS-clocked capture of REQ-MEM-010 shall be the only other clock domain of the IP and shall cross to `CLK-CORE` only through the capture ring `m_vlsit_cap_ring` (DEC-049).",
+      "source": "DEC-030; ASM-001",
+      "verification": "CDC analysis; check that no signal other than the FIFO outputs crosses"
+    },
+    "REQ-CLK-003": {
+      "statement": "`PARA_AXI_CLK_ASYNC` shall select the clock relation of the AXI4 interface. With 0 (default) `i_clk_axi` shall be the same clock as `i_clk_core` (same source and balanced tree) and the AXI4 channels shall connect to the frontend without a crossing. With 1 `i_clk_axi` shall be unrelated to `i_clk_core` and the module `m_vlsit_axi4_cdc` shall cross the five AXI4 channels with the asynchronous AXI4 bridge `m_vlsit_async_axi4_bridge` of 003_AsyncAXI4Bridge, whose subordinate side runs on `i_clk_axi` and manager side on `i_clk_core`. The ports `i_clk_axi` and `i_rst_n_axi` shall exist in both cases; with 0 they are not used inside the IP.",
+      "source": "DEC-035 (designer answer to the AXI clock assumption, 2026-10-30)",
+      "verification": "Elaborate both values; AXI traffic with equal and with unrelated clock ratios; CDC analysis of the bridge; no crossing in the value 0"
+    },
+    "REQ-RST-001": {
+      "statement": "The top-level interface shall provide three active-low reset inputs: `i_rst_n_core` for HyperBus control, PHY and core CSR logic, `i_rst_n_axi` for the AXI4 interface domain and `i_rst_n_apb` for the independent APB4 interface domain. All three exist for every value of `PARA_AXI_CLK_ASYNC`.",
+      "source": "User-approved project choice",
+      "verification": "Port and elaboration checks; reset assertions in both domains"
+    },
+    "REQ-RST-002": {
+      "statement": "The controller shall assert `o_idle` only when all accepted AXI transactions have completed and their responses have handshaken, the write buffer is empty, the APB bus is idle, the APB/core CSR handshake and the AXI/core bridge (when present) have no pending request or response and are empty, no device register command is running, no HyperBus transaction is active, every CS# is HIGH, the PHY is idle and memory reset and startup are complete. `o_idle` shall be synchronous to `CLK-CORE`. External logic shall block new AXI requests and pause APB accesses before using `o_idle` to sequence a core reset.",
+      "source": "User-approved project choice",
+      "verification": "Idle against AXI responses, posted writes, APB activity, CSR CDC state, device commands, active HyperBus transaction, CS#, PHY idle and startup completion"
+    },
+    "REQ-RST-003": {
+      "statement": "External reset logic shall assert `i_rst_n_core` only after `o_idle` = 1 and shall deassert it synchronously to `CLK-CORE`. It shall assert `i_rst_n_axi` together with `i_rst_n_core` and deassert it synchronously to `CLK-AXI`; with `PARA_AXI_CLK_ASYNC` = 0 the two resets are the same signal. `i_rst_n_apb` may be asserted independently only when the APB interface is idle and no APB/core CDC transaction is pending; its deassertion shall be synchronous to `CLK-APB`.",
+      "source": "User-approved project choice; APB-only reset behavior",
+      "verification": "Reset sequencing assertions with asynchronous clock phase variation and APB-only reset cases"
+    },
+    "REQ-RST-004": {
+      "statement": "While `i_rst_n_core` is asserted or the synchronized `i_mem_pwr_good` is LOW, the controller shall hold `o_rst_n_mem` LOW and block AXI memory access. After core reset is released and power-good is HIGH, software shall program the timing fields while the controller is disabled. When software sets `hr_ctrl.en`, the controller shall hold RESET# LOW for `t_rp` CK periods, release RESET#, keep CS# inactive for `t_rh` and `t_rph` as the device requires, wait `t_vcs`, write CR0 and CR1, read ID0 and only then accept AXI requests. Programmed counts shall satisfy the `tRP`, `tRH`, `tRPH` and `tVCS` minima of the selected OPN at the configured CK rate. With two chip selects the sequence shall run once for each.",
+      "source": "User-approved reset/enable sequence; REF-006 through REF-009",
+      "verification": "Programming before enable, RESET# low duration, post-release waits, CS# inactivity, CR0 and CR1 writes, ID0 read and AXI admission at the minimum legal settings"
+    },
+    "REQ-RST-005": {
+      "statement": "Every assertion of `i_rst_n_core` shall reset the external HyperRAM through `o_rst_n_mem`. The controller shall repeat the reset and startup sequence before accepting AXI memory accesses; system software shall treat the RAM contents as invalid and reload required data. An APB-only reset shall not reset HyperRAM, core control state or committed configuration.",
+      "source": "User-approved project choice; APB-only reset policy",
+      "verification": "Core-reset and APB-only-reset tests; data invalidation only on core reset"
+    },
+    "REQ-RST-006": {
+      "statement": "An APB-only reset shall reset only the APB interface and its APB-side CDC endpoint. It shall preserve the core-domain register state, committed timing and configuration, active controller operation and HyperRAM state. After APB reset release, software shall be able to read the current core-domain status and configuration.",
+      "source": "User-approved APB-only reset behavior",
+      "verification": "Assert APB reset while the controller is active with APB idle; core state and memory operation persist and CSR reads recover"
+    },
+    "REQ-PWR-001": {
+      "statement": "`i_mem_pwr_good` shall remain HIGH during normal controller operation. If the SoC power supervisor reports that power-good will deassert, the SoC reset controller shall block new AXI requests, wait for `o_idle`, then assert `i_rst_n_core`. If power-good falls before accepted work drains, AXI completion and RAM contents are not guaranteed.",
+      "source": "User-approved power-good policy; SoC integration contract",
+      "verification": "System reset and power-sequencing test; inject controlled power-good loss with and without accepted traffic"
+    },
+    "REQ-PERF-001": {
+      "statement": "The theoretical peak bandwidth of the memory interface shall be 2 x `PARA_MEM_DQ_W` / 8 bytes per CK period (400 MB/s for x8 and 800 MB/s for x16 at 200 MHz CK). The AXI side at `CLK-CORE` = 400 MHz with 32-bit data (1600 MB/s) shall not limit the sequential bandwidth.",
+      "source": "Datasheet arithmetic (REF-006); DEC-032 (question 6)",
+      "verification": "Cycle-accurate simulation of long sequential reads and writes; compare the transferred bytes per CK period with the formula"
+    },
+    "REQ-PERF-002": {
+      "statement": "For the typical request sizes of 32 and 64 bytes (cache-line fills and write-backs) the controller shall issue one HyperBus transaction per AXI request, shall start the next transaction as soon as `t_cshi` and, where required, `t_rwr` have elapsed, and shall start a critical-word-first WRAP read as a wrapped burst when the wrap length equals `blen`. With a x8 device at 200 MHz CK, variable latency enabled, `t_csm` = 160 and an otherwise idle controller, the sustained efficiency (data CK periods divided by all CK periods between the starts of two transactions) shall be at least 50 percent for 32 byte requests, at least 65 percent for 64 byte requests and at least 90 percent for long sequential requests, and the time from the AXI read address handshake to the first read data beat of a 32 byte line fill shall be at most 100 ns with `PARA_AXI_CLK_ASYNC` = 0.",
+      "source": "DEC-032, DEC-036 (designer answers, 2026-10-30)",
+      "verification": "Cycle-accurate simulation of 32 and 64 byte reads and writes against a device model: efficiency of the three request classes, idle CK periods between transactions against `t_cshi` and `t_rwr`, and the AR to first R latency"
+    }
+  },
+  "traceability": {
+    "REQ-FUNC-001": {
+      "module": "`m_vlsit_hyperram_controller`, `m_vlsit_axi4_frontend`, `m_vlsit_hyperbus_ctrl`",
+      "test": "TEST-FUNC-001",
+      "method": "Transaction-level scoreboard across both memory profiles and both AXI widths"
+    },
+    "REQ-FUNC-002": {
+      "module": "`m_vlsit_axi4_frontend`, `m_vlsit_hyperbus_ctrl`",
+      "test": "TEST-FUNC-002",
+      "method": "Scoreboard check of B timing against the RAM transaction end in both modes; idle check with posted writes pending"
+    },
+    "REQ-FUNC-003": {
+      "module": "`m_vlsit_hyperbus_ctrl`",
+      "test": "TEST-FUNC-003",
+      "method": "Constrained-random read/write mix against a byte-accurate memory model: no stale read, no starvation in each arbitration mode"
+    },
+    "REQ-FUNC-004": {
+      "module": "`m_vlsit_hyperbus_ctrl`",
+      "test": "TEST-FUNC-004",
+      "method": "Back-to-back sequential bursts: count of CA phases equals the count of transactions; data and order unchanged; limit boundary case"
+    },
+    "REQ-IF-001": {
+      "module": "`m_vlsit_axi4_frontend`",
+      "test": "TEST-IF-001",
+      "method": "AXI protocol checker and elaboration checks"
+    },
+    "REQ-IF-002": {
+      "module": "`m_vlsit_axi4_frontend`, `m_vlsit_hyperbus_ctrl`",
+      "test": "TEST-IF-002, SVA-001",
+      "method": "AXI protocol checker; aperture-boundary decode, DECERR and SLVERR, no HyperBus issue on rejected requests, ID association, partial strobes, narrow and unaligned transfers, outstanding limits"
+    },
+    "REQ-IF-003": {
+      "module": "`m_vlsit_axi4_frontend`, `m_vlsit_hyperbus_ctrl`",
+      "test": "TEST-IF-003",
+      "method": "Address and data sequence check for INCR across page and limit boundaries and for WRAP of 2, 4, 8 and 16 beats at every `blen`"
+    },
+    "REQ-CSR-001": {
+      "module": "`m_vlsit_apb4_if`, `m_vlsit_csr_regfile`",
+      "test": "TEST-CSR-001",
+      "method": "APB4 protocol checker; CSR workbook and elaboration checks"
+    },
+    "REQ-CSR-002": {
+      "module": "`m_vlsit_csr_regfile`, `m_vlsit_hyperbus_ctrl`, `m_vlsit_hyperbus_phy`",
+      "test": "TEST-CSR-002",
+      "method": "Program minimum and maximum values and measure the waits at the pins for several `ck_div` values"
+    },
+    "REQ-CSR-003": {
+      "module": "`m_vlsit_csr_regfile`",
+      "test": "TEST-CSR-003",
+      "method": "Check raw, enable, masked status, injection, W1C and the interrupt output"
+    },
+    "REQ-CSR-004": {
+      "module": "`m_vlsit_csr_regfile`, `m_vlsit_hyperbus_ctrl`",
+      "test": "TEST-CSR-004, SVA-006",
+      "method": "Reset, timing programming, enable with legal and illegal fields, RESET# sequencing and startup gating"
+    },
+    "REQ-CSR-005": {
+      "module": "`m_vlsit_apb4_if`, `m_vlsit_csr_regfile`",
+      "test": "TEST-CSR-005",
+      "method": "Access every unmapped word-aligned address range: PSLVERR = 1 and no state change; access mapped addresses: no error"
+    },
+    "REQ-CSR-006": {
+      "module": "`m_vlsit_csr_regfile`, `m_vlsit_hyperbus_ctrl`",
+      "test": "TEST-CSR-006",
+      "method": "Program the recommended values of every column of Section 10.6 through the CSRs and run the start-up against the matching device model"
+    },
+    "REQ-CSR-007": {
+      "module": "`m_vlsit_csr_regfile`",
+      "test": "TEST-CSR-007",
+      "method": "Read reset values; run the startup sequence with no software programming except `hr_ctrl.en` against all device models"
+    },
+    "REQ-MEM-001": {
+      "module": "`m_vlsit_hyperbus_ctrl`, `m_vlsit_hyperbus_phy`",
+      "test": "TEST-MEM-001",
+      "method": "Device-model simulation and hardware qualification"
+    },
+    "REQ-MEM-002": {
+      "module": "`m_vlsit_hyperbus_ctrl`, `m_vlsit_hyperbus_phy`",
+      "test": "TEST-MEM-002",
+      "method": "Device-model simulation and hardware qualification"
+    },
+    "REQ-MEM-003": {
+      "module": "`m_vlsit_hyperbus_ctrl`, `m_vlsit_hyperbus_phy`",
+      "test": "TEST-MEM-003, SVA-003",
+      "method": "Boundary checks across the CS#-low interval at `t_csm` = 1, 160 and 800, clock-stall cases, AXI segmentation and order"
+    },
+    "REQ-MEM-004": {
+      "module": "`m_vlsit_hyperbus_ctrl`, `m_vlsit_hyperbus_phy`",
+      "test": "TEST-MEM-004, SVA-004",
+      "method": "Device-model timing checks at the minimum programmed values and at the defaults"
+    },
+    "REQ-MEM-005": {
+      "module": "`m_vlsit_csr_regfile`, `m_vlsit_hyperbus_ctrl`",
+      "test": "TEST-MEM-005",
+      "method": "Write every illegal value and boundary values; check `cfg_valid`, `cfg_err` and refusal of enable"
+    },
+    "REQ-MEM-006": {
+      "module": "`m_vlsit_hyperbus_ctrl`",
+      "test": "TEST-MEM-006",
+      "method": "Simulate both modes with every device model; compare CR0 with the fields; check latency count at the pins"
+    },
+    "REQ-MEM-007": {
+      "module": "`m_vlsit_hyperram_controller`, `m_vlsit_hyperbus_phy`",
+      "test": "TEST-MEM-007, SVA-005",
+      "method": "Elaborate x8 and x16 widths; verify drive-enable ownership, read capture, write mask, reset-idle OE and pad-wrapper mapping"
+    },
+    "REQ-MEM-008": {
+      "module": "`m_vlsit_hyperbus_phy`",
+      "test": "TEST-MEM-008",
+      "method": "Measure CK period for several `ck_div` values; check CK# modes, idle level and glitch-free start and stop"
+    },
+    "REQ-MEM-009": {
+      "module": "`m_vlsit_hyperbus_phy`",
+      "test": "TEST-MEM-009",
+      "method": "Waveform check of the offset between CK edges and DQ changes in both phase settings; device-model setup and hold checks at 200 MHz"
+    },
+    "REQ-MEM-010": {
+      "module": "`m_vlsit_hyperbus_phy`",
+      "test": "TEST-MEM-010",
+      "method": "Device-model read with RWDS to DQ skew sweeps over all taps; data integrity for the full tap range; FIFO never overflows for the longest burst"
+    },
+    "REQ-MEM-011": {
+      "module": "`m_vlsit_hyperbus_ctrl`, `m_vlsit_hyperbus_phy`",
+      "test": "TEST-MEM-011",
+      "method": "Device models that raise RWDS during CA (refresh collision) and that do not: latency count at the pins"
+    },
+    "REQ-MEM-012": {
+      "module": "`m_vlsit_hyperbus_ctrl`, `m_vlsit_hyperbus_phy`",
+      "test": "TEST-MEM-012, SVA-002",
+      "method": "Accesses over both apertures with different timing values; mutual exclusion of the chip selects; boundary between apertures"
+    },
+    "REQ-MEM-013": {
+      "module": "`m_vlsit_csr_regfile`, `m_vlsit_hyperbus_ctrl`",
+      "test": "TEST-MEM-013",
+      "method": "Read ID0 again on demand, ID1, CR0, CR1; write CR0 and CR1; command during AXI traffic; command before initialization"
+    },
+    "REQ-MEM-014": {
+      "module": "`m_vlsit_hyperbus_ctrl`",
+      "test": "TEST-MEM-014",
+      "method": "Matching and non-matching ID0 on every device model; AXI traffic continues after a mismatch"
+    },
+    "REQ-MEM-015": {
+      "module": "`m_vlsit_hyperbus_ctrl`",
+      "test": "TEST-MEM-015",
+      "method": "Write CR0 with the same and with a different latency code through `hr_cmd`; check the flag and the pin timing"
+    },
+    "REQ-MEM-016": {
+      "module": "`m_vlsit_hyperbus_ctrl`, `m_vlsit_hyperbus_phy`, `m_vlsit_axi4_frontend`",
+      "test": "TEST-MEM-016",
+      "method": "Device model that stops RWDS after the latency, in the CA phase and in the middle of a burst; AXI responses; log content; `t_tmo` = 0; no timeout on healthy accesses with the longest legal latency"
+    },
+    "REQ-MEM-017": {
+      "module": "`m_vlsit_hyperbus_ctrl`, `m_vlsit_axi4_frontend`, `m_vlsit_csr_regfile`",
+      "test": "TEST-MEM-017",
+      "method": "Timeout in each of the two modes: AXI completion, hold state, resume, re-initialization, a second timeout during start-up, device command in the hold state"
+    },
+    "REQ-CSR-008": {
+      "module": "`m_vlsit_csr_regfile`, `m_vlsit_hyperbus_ctrl`",
+      "test": "TEST-CSR-008",
+      "method": "Two timeouts in a row with and without clearing `valid`; every command and wait code; read of the log while a new access runs"
+    },
+    "REQ-CLK-001": {
+      "module": "`m_vlsit_csr_regfile`, `m_vlsit_hyperbus_phy`",
+      "test": "TEST-CLK-001",
+      "method": "CDC and RDC analysis, asynchronous-clock simulation and a 400 MHz timing review of the PHY"
+    },
+    "REQ-CLK-002": {
+      "module": "`m_vlsit_hyperbus_phy`",
+      "test": "TEST-CLK-002",
+      "method": "CDC analysis; check that no signal other than the FIFO outputs crosses"
+    },
+    "REQ-CLK-003": {
+      "module": "`m_vlsit_axi4_cdc`, `m_vlsit_hyperram_controller`",
+      "test": "TEST-CLK-003",
+      "method": "Elaborate both values; AXI traffic with equal and with unrelated clock ratios; CDC analysis of the bridge; no crossing in the value 0"
+    },
+    "REQ-RST-001": {
+      "module": "`m_vlsit_hyperram_controller`",
+      "test": "TEST-RST-001",
+      "method": "Port and elaboration checks; reset assertions in both domains"
+    },
+    "REQ-RST-002": {
+      "module": "`m_vlsit_hyperram_controller`, `m_vlsit_apb4_if`, `m_vlsit_csr_regfile`",
+      "test": "TEST-RST-002",
+      "method": "Idle against AXI responses, posted writes, APB activity, CSR CDC state, device commands, active HyperBus transaction, CS#, PHY idle and startup completion"
+    },
+    "REQ-RST-003": {
+      "module": "SoC reset controller; top-level reset inputs",
+      "test": "TEST-RST-003",
+      "method": "Reset sequencing assertions with asynchronous clock phase variation and APB-only reset cases"
+    },
+    "REQ-RST-004": {
+      "module": "`m_vlsit_hyperram_controller`, `m_vlsit_hyperbus_ctrl`, `m_vlsit_hyperbus_phy`",
+      "test": "TEST-RST-004",
+      "method": "Programming before enable, RESET# low duration, post-release waits, CS# inactivity, CR0 and CR1 writes, ID0 read and AXI admission at the minimum legal settings"
+    },
+    "REQ-RST-005": {
+      "module": "`m_vlsit_hyperram_controller`, `m_vlsit_hyperbus_ctrl`, `m_vlsit_hyperbus_phy`",
+      "test": "TEST-RST-005",
+      "method": "Core-reset and APB-only-reset tests; data invalidation only on core reset"
+    },
+    "REQ-RST-006": {
+      "module": "`m_vlsit_apb4_if`, `m_vlsit_csr_regfile`",
+      "test": "TEST-RST-006",
+      "method": "Assert APB reset while the controller is active with APB idle; core state and memory operation persist and CSR reads recover"
+    },
+    "REQ-PWR-001": {
+      "module": "SoC power supervisor and reset controller; `m_vlsit_hyperram_controller`",
+      "test": "TEST-PWR-001",
+      "method": "System reset and power-sequencing test; inject controlled power-good loss with and without accepted traffic"
+    },
+    "REQ-PERF-001": {
+      "module": "`m_vlsit_hyperbus_ctrl`, `m_vlsit_hyperbus_phy`",
+      "test": "TEST-PERF-001",
+      "method": "Cycle-accurate simulation of long sequential reads and writes; compare the transferred bytes per CK period with the formula"
+    },
+    "REQ-PERF-002": {
+      "module": "`m_vlsit_hyperbus_ctrl`",
+      "test": "TEST-PERF-002",
+      "method": "Cycle-accurate simulation of 32 and 64 byte reads and writes against a device model: efficiency of the three request classes, idle CK periods between transactions against `t_cshi` and `t_rwr`, and the AR to first R latency"
+    }
+  },
+  "requirement_areas": {
+    "FUNC": 4,
+    "IF": 3,
+    "CSR": 8,
+    "MEM": 17,
+    "CLK": 3,
+    "RST": 6,
+    "PWR": 1,
+    "PERF": 2
+  },
+  "open_items": [
+    "ASM-001",
+    "ASM-002",
+    "ASM-003",
+    "ASM-004",
+    "ASM-005",
+    "ASM-006",
+    "ASM-007",
+    "ASM-009",
+    "ASM-010",
+    "ASM-011",
+    "DEP-001",
+    "DEP-002",
+    "DEP-003",
+    "DEP-004",
+    "DEP-005",
+    "OI-001",
+    "TBD-007",
+    "TBD-008",
+    "TBD-010",
+    "TBD-011",
+    "TBD-012"
+  ],
+  "decisions": [
+    "DEC-001",
+    "DEC-002",
+    "DEC-003",
+    "DEC-004",
+    "DEC-005",
+    "DEC-006",
+    "DEC-007",
+    "DEC-008",
+    "DEC-009",
+    "DEC-010",
+    "DEC-011",
+    "DEC-012",
+    "DEC-013",
+    "DEC-014",
+    "DEC-015",
+    "DEC-016",
+    "DEC-017",
+    "DEC-018",
+    "DEC-019",
+    "DEC-020",
+    "DEC-021",
+    "DEC-022",
+    "DEC-023",
+    "DEC-024",
+    "DEC-025",
+    "DEC-026",
+    "DEC-027",
+    "DEC-028",
+    "DEC-029",
+    "DEC-030",
+    "DEC-031",
+    "DEC-032",
+    "DEC-033",
+    "DEC-034",
+    "DEC-035",
+    "DEC-036",
+    "DEC-037",
+    "DEC-038",
+    "DEC-039",
+    "DEC-040",
+    "DEC-041",
+    "DEC-042",
+    "DEC-043",
+    "DEC-044",
+    "DEC-045",
+    "DEC-046",
+    "DEC-047",
+    "DEC-048",
+    "DEC-049",
+    "DEC-050",
+    "DEC-051",
+    "DEC-052"
+  ],
+  "tests": [],
+  "properties": [
+    "COV-001",
+    "COV-002",
+    "COV-003",
+    "SVA-001",
+    "SVA-002",
+    "SVA-003",
+    "SVA-004",
+    "SVA-005",
+    "SVA-006"
+  ],
+  "quantified_claims": [
+    "0.1 ns",
+    "0.4 ns",
+    "1 us",
+    "1.25 ns",
+    "1.6 ns",
+    "10 ns",
+    "10.3 Cycle",
+    "100 ns",
+    "100 ps",
+    "100.0 ns",
+    "104 MHz",
+    "115 ns",
+    "133 MHz",
+    "135.0 ns",
+    "14 ns",
+    "15 ns",
+    "150 us",
+    "16 bit",
+    "16 bits",
+    "166 MHz",
+    "2 ns",
+    "2.0 ns",
+    "2.5 ns",
+    "20 ns",
+    "200 MHz",
+    "200 ns",
+    "2048 bytes",
+    "256 bytes",
+    "32 bits",
+    "32 byte",
+    "33554432 bytes",
+    "35 ns",
+    "4 ns",
+    "4 us",
+    "400 MHz",
+    "400 ns",
+    "4096 bytes",
+    "432 bytes",
+    "48 bits",
+    "5 ns",
+    "50 MHz",
+    "50 ns",
+    "50 ps",
+    "6 ns",
+    "64 bits",
+    "64 byte",
+    "64 bytes",
+    "8 bits",
+    "8 bytes",
+    "80 ns",
+    "85 MHz",
+    "85 ns"
+  ],
+  "coverage": {
+    "requirements": 44,
+    "tests": 0,
+    "properties": 9,
+    "requirements_without_test": [
+      "REQ-FUNC-001",
+      "REQ-FUNC-003",
+      "REQ-FUNC-004",
+      "REQ-CSR-002",
+      "REQ-CSR-005",
+      "REQ-CSR-006",
+      "REQ-CSR-007",
+      "REQ-MEM-001",
+      "REQ-MEM-002",
+      "REQ-MEM-010",
+      "REQ-MEM-011",
+      "REQ-MEM-013",
+      "REQ-MEM-014",
+      "REQ-MEM-016",
+      "REQ-MEM-017",
+      "REQ-CSR-008",
+      "REQ-RST-002",
+      "REQ-RST-003",
+      "REQ-RST-004",
+      "REQ-RST-005",
+      "REQ-RST-006",
+      "REQ-PWR-001",
+      "REQ-PERF-001",
+      "REQ-PERF-002"
+    ],
+    "requirements_without_verification": []
+  },
+  "counts": {
+    "sections": 62,
+    "tables": 45,
+    "open_items": 21,
+    "decisions": 52
+  }
+}

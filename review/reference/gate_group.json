@@ -1,0 +1,382 @@
+{
+  "schema": "vlsit-gate-groups/1",
+  "groups": [
+    {
+      "id": "G-01",
+      "root_cause": "A 128-byte wrap hangs with 64-byte buffers",
+      "members": [
+        "PB-06"
+      ],
+      "severities": [
+        "High"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-02",
+      "root_cause": "A posted write can be lost after OKAY",
+      "members": [
+        "F-007"
+      ],
+      "severities": [
+        "Medium"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-03",
+      "root_cause": "A small t_csm passes cfg_valid but cannot be kept",
+      "members": [
+        "PB-13"
+      ],
+      "severities": [
+        "Medium"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-04",
+      "root_cause": "B response and o_idle can come before CS# is high",
+      "members": [
+        "PB-12"
+      ],
+      "severities": [
+        "Low"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-05",
+      "root_cause": "CK is not centred in the data for ck_div above 2",
+      "members": [
+        "PB-18"
+      ],
+      "severities": [
+        "Low"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-06",
+      "root_cause": "Capture overrun flag is not connected",
+      "members": [
+        "PB-19"
+      ],
+      "severities": [
+        "Low"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-07",
+      "root_cause": "Contradictions inside the specification",
+      "members": [
+        "F-006"
+      ],
+      "severities": [
+        "Medium"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-08",
+      "root_cause": "DFT, area, power and safety are open",
+      "members": [
+        "F-011"
+      ],
+      "severities": [
+        "High"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-09",
+      "root_cause": "Deadlock when a device command is pending while the controller stops",
+      "members": [
+        "PB-04"
+      ],
+      "severities": [
+        "High"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-10",
+      "root_cause": "First timeout of the first start-up is treated as the second one",
+      "members": [
+        "PB-08"
+      ],
+      "severities": [
+        "Medium"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-11",
+      "root_cause": "Illegal parameter values are not rejected",
+      "members": [
+        "F-005"
+      ],
+      "severities": [
+        "High"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-12",
+      "root_cause": "Long sequential bursts miss the 90 percent target, writes by up to 20 points",
+      "members": [
+        "PB-15",
+        "F-012"
+      ],
+      "severities": [
+        "Medium"
+      ],
+      "count": 2,
+      "merged": true
+    },
+    {
+      "id": "G-13",
+      "root_cause": "Market comparison has no external source",
+      "members": [
+        "F-014"
+      ],
+      "severities": [
+        "Low"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-14",
+      "root_cause": "Merged traffic of one direction starves the other direction",
+      "members": [
+        "PB-17"
+      ],
+      "severities": [
+        "High"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-15",
+      "root_cause": "No SDC, CDC, RDC, lint or synthesis evidence",
+      "members": [
+        "F-004"
+      ],
+      "severities": [
+        "High"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-16",
+      "root_cause": "No verification result can be reproduced from the repository",
+      "members": [
+        "F-003"
+      ],
+      "severities": [
+        "High"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-17",
+      "root_cause": "Odd-start byte WRAP crosses the group in hybrid mode",
+      "members": [
+        "PB-14"
+      ],
+      "severities": [
+        "Medium"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-18",
+      "root_cause": "RWDS latency indication sampled before the ISSI device guarantees it",
+      "members": [
+        "PB-07",
+        "F-009"
+      ],
+      "severities": [
+        "High",
+        "Medium"
+      ],
+      "count": 2,
+      "merged": true
+    },
+    {
+      "id": "G-19",
+      "root_cause": "Read splitter pointer is lost when an abort meets a rejected read",
+      "members": [
+        "PB-05"
+      ],
+      "severities": [
+        "High"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-20",
+      "root_cause": "Refused enable starts later by itself",
+      "members": [
+        "PB-09"
+      ],
+      "severities": [
+        "Medium"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-21",
+      "root_cause": "Resume after a failed start-up marks the device as initialized",
+      "members": [
+        "PB-10"
+      ],
+      "severities": [
+        "Medium"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-22",
+      "root_cause": "Tests do not reach the failing scenarios",
+      "members": [
+        "F-013"
+      ],
+      "severities": [
+        "High"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-23",
+      "root_cause": "The device models copy the controller, so x16 errors cannot be seen",
+      "members": [
+        "F-001"
+      ],
+      "severities": [
+        "High"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-24",
+      "root_cause": "The file list omits the 000_Common cells",
+      "members": [
+        "F-010"
+      ],
+      "severities": [
+        "Medium"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-25",
+      "root_cause": "The timeout does not cover all waits that REQ-MEM-016 lists",
+      "members": [
+        "F-008"
+      ],
+      "severities": [
+        "Medium"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-26",
+      "root_cause": "Two rejects in one clock count once",
+      "members": [
+        "PB-16"
+      ],
+      "severities": [
+        "Low"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-27",
+      "root_cause": "Wrapped segment continues at a linear address after a t_csm split",
+      "members": [
+        "PB-03"
+      ],
+      "severities": [
+        "High"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-28",
+      "root_cause": "o_idle misses APB, CSR handshake, command and AXI bridge activity",
+      "members": [
+        "PB-11"
+      ],
+      "severities": [
+        "Medium"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-29",
+      "root_cause": "x16 memory address sent in 16-bit words instead of 32-bit double words",
+      "members": [
+        "PB-01",
+        "F-002"
+      ],
+      "severities": [
+        "Critical"
+      ],
+      "count": 2,
+      "merged": true
+    },
+    {
+      "id": "G-30",
+      "root_cause": "x16 register writes and reads use the wrong byte format",
+      "members": [
+        "PB-02"
+      ],
+      "severities": [
+        "Critical"
+      ],
+      "count": 1,
+      "merged": false
+    },
+    {
+      "id": "G-31",
+      "root_cause": "x16 wrap group is twice as long as the RTL assumes",
+      "members": [
+        "PB-20"
+      ],
+      "severities": [
+        "High"
+      ],
+      "count": 1,
+      "merged": false
+    }
+  ],
+  "count": 31
+}

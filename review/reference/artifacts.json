@@ -1,0 +1,31 @@
+{
+  "folder": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\012_HyperRAM_Controller",
+  "newest_code": "2026-12-21T07:03:26",
+  "artefacts": [
+    {
+      "path": "spec\\csr\\debug.json",
+      "kind": "timing",
+      "tool": "unknown",
+      "version": "unknown",
+      "date": "2026-12-21",
+      "mtime": "2026-12-21T07:03:26",
+      "stale": false,
+      "counts": {
+        "errors": 0,
+        "warnings": 0,
+        "violations": 0
+      }
+    }
+  ],
+  "kinds": {
+    "timing": 1
+  },
+  "missing": [
+    "lint",
+    "cdc",
+    "rdc",
+    "sdc",
+    "synthesis",
+    "verification"
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "max_tests": 5,
+  "runs": [
+    {
+      "run_id": "before/x8-stop_MERGE_0",
+      "test": "stop",
+      "config": "x8 +MERGE=0",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "after_b/x8-stop_MERGE_0",
+      "test": "stop",
+      "config": "x8 +MERGE=0",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "before/x8-stop",
+      "test": "stop",
+      "config": "x8",
+      "seed": "default",
+      "rtl": "before",
+      "result": "PASS"
+    },
+    {
+      "run_id": "after_b/x8-stop",
+      "test": "stop",
+      "config": "x8",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "before/x8-stop_MERGE_0_NOCMD",
+      "test": "stop",
+      "config": "x8 +MERGE=0 +NOCMD",
+      "seed": "default",
+      "rtl": "before",
+      "result": "PASS"
+    },
+    {
+      "run_id": "after_b/x8-stop_MERGE_0_NOCMD",
+      "test": "stop",
+      "config": "x8 +MERGE=0 +NOCMD",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    }
+  ]
+}

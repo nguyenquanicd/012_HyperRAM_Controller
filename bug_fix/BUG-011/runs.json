@@ -1,0 +1,37 @@
+{
+  "max_tests": 5,
+  "runs": [
+    {
+      "run_id": "before2/x8async-idasync",
+      "test": "idasync",
+      "config": "x8async",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "final/x8async-idasync",
+      "test": "idasync",
+      "config": "x8async",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "before2/x8-idapb",
+      "test": "idapb",
+      "config": "x8",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "final/x8-idapb",
+      "test": "idapb",
+      "config": "x8",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    }
+  ]
+}

@@ -11,12 +11,12 @@
  *                of the software injection bit), the masked status (raw AND enable), and the
  *                interrupt output (OR of the masked status). The cause order of every vector
  *                is bit 0 init_ok, 1 cfg_err, 2 decerr, 3 slverr, 4 pwr_lost, 5 id_mis,
- *                6 lat_mis, 7 cmd_done, 8 tmo.
+ *                6 lat_mis, 7 cmd_done, 8 tmo, 9 cap_ovr, 10 wr_lost.
  */
 `timescale 1ns/1ps
 
 module m_vlsit_hyperram_irq #(
-  localparam logic [31:0] LPARA_IRQ_W = 32'd9
+  localparam logic [31:0] LPARA_IRQ_W = 32'd11
 ) (
   // Clock and reset
   input  wire                    i_clk_core,

@@ -1,0 +1,69 @@
+{
+  "max_tests": 5,
+  "runs": [
+    {
+      "run_id": "before1/x8-csbad_CSM_19",
+      "test": "csbad",
+      "config": "x8 +CSM=19",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "final/x8-csbad_CSM_19",
+      "test": "csbad",
+      "config": "x8 +CSM=19",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "before1/x8-csbad_CSM_17_LAT_5_CSS_3",
+      "test": "csbad",
+      "config": "x8 +CSM=17 +LAT=5 +CSS=3",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "final/x8-csbad_CSM_17_LAT_5_CSS_3",
+      "test": "csbad",
+      "config": "x8 +CSM=17 +LAT=5 +CSS=3",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "before1/x8-csmin_CSM_20",
+      "test": "csmin",
+      "config": "x8 +CSM=20",
+      "seed": "default",
+      "rtl": "before",
+      "result": "PASS"
+    },
+    {
+      "run_id": "final/x8-csmin_CSM_20",
+      "test": "csmin",
+      "config": "x8 +CSM=20",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "before1/x16-csmin_CSM_20",
+      "test": "csmin",
+      "config": "x16 +CSM=20",
+      "seed": "default",
+      "rtl": "before",
+      "result": "PASS"
+    },
+    {
+      "run_id": "final/x16-csmin_CSM_20",
+      "test": "csmin",
+      "config": "x16 +CSM=20",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    }
+  ]
+}

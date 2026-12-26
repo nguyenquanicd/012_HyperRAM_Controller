@@ -1,0 +1,85 @@
+{
+  "max_tests": 5,
+  "runs": [
+    {
+      "run_id": "before2/x8-perf_BYTES_256_FIX_0_MIN_90",
+      "test": "perf",
+      "config": "x8 +BYTES=256 +FIX=0 +MIN=90",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "final/x8-perf_BYTES_256_FIX_0_MIN_90",
+      "test": "perf",
+      "config": "x8 +BYTES=256 +FIX=0 +MIN=90",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "before2/x8-perf_BYTES_1024_NQ_40_FIX_0_MIN_90",
+      "test": "perf",
+      "config": "x8 +BYTES=1024 +NQ=40 +FIX=0 +MIN=90",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "final/x8-perf_BYTES_1024_NQ_40_FIX_0_MIN_90",
+      "test": "perf",
+      "config": "x8 +BYTES=1024 +NQ=40 +FIX=0 +MIN=90",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "before2/x8w64-perf_BYTES_1024_NQ_40_FIX_0_MIN_90",
+      "test": "perf",
+      "config": "x8w64 +BYTES=1024 +NQ=40 +FIX=0 +MIN=90",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "final/x8w64-perf_BYTES_1024_NQ_40_FIX_0_MIN_90",
+      "test": "perf",
+      "config": "x8w64 +BYTES=1024 +NQ=40 +FIX=0 +MIN=90",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "before3/x16-perf_BYTES_1024_NQ_160_FIX_0_MIN_90",
+      "test": "perf",
+      "config": "x16 +BYTES=1024 +NQ=160 +FIX=0 +MIN=90",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "final/x16-perf_BYTES_1024_NQ_160_FIX_0_MIN_90",
+      "test": "perf",
+      "config": "x16 +BYTES=1024 +NQ=160 +FIX=0 +MIN=90",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "before2/x8-perf_BYTES_32_FIX_0_MIN_50",
+      "test": "perf",
+      "config": "x8 +BYTES=32 +FIX=0 +MIN=50",
+      "seed": "default",
+      "rtl": "before",
+      "result": "PASS"
+    },
+    {
+      "run_id": "final/x8-perf_BYTES_32_FIX_0_MIN_50",
+      "test": "perf",
+      "config": "x8 +BYTES=32 +FIX=0 +MIN=50",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    }
+  ]
+}

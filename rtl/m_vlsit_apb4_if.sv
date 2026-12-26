@@ -42,6 +42,9 @@ module m_vlsit_apb4_if #(
   output logic                        o_apb_pslverr,
   output logic [LPARA_APB_DATA_W-1:0] o_apb_prdata,
 
+  // Activity toward the idle logic (CLK-APB flop output)
+  output logic                        o_apb_busy,
+
   // APB4 requester interface (register file side)
   output logic                        o_apb_psel,
   output logic                        o_apb_penable,
@@ -61,6 +64,7 @@ module m_vlsit_apb4_if #(
   logic w_unmapped;
   logic w_unmap_rsp_nxt;
   logic reg_unmap_rsp;
+  logic reg_apb_busy;
 
   // Alignment check: a word register sits at an address whose two low bits are zero.
   assign w_aligned = (i_apb_paddr[1:0] == 2'b00);
@@ -103,6 +107,19 @@ module m_vlsit_apb4_if #(
 
   // Response to the SoC. The CSR keeps its last PSLVERR and PRDATA outside a transfer, so the
   // error is qualified with the CSR PREADY and the data of an unmapped read is zero.
+  // Busy level: high while a transfer is selected and one clock longer. The register handshake of
+  // the CSR runs inside a transfer, because PREADY waits for its acknowledge.
+  always_ff @(posedge i_clk_apb, negedge i_rst_n_apb) begin : p_ff_apb_busy
+    if (!i_rst_n_apb)
+      reg_apb_busy <= 1'b0;
+    else
+      reg_apb_busy <= i_apb_psel;
+  end
+
+  // Activity output.
+  assign o_apb_busy    = reg_apb_busy;
+
+  // Response of an unmapped address, otherwise the response of the register file.
   assign o_apb_pready  = reg_unmap_rsp | i_apb_pready;
   assign o_apb_pslverr = reg_unmap_rsp | (i_apb_pslverr & i_apb_pready);
   assign o_apb_prdata  = reg_unmap_rsp ? {LPARA_APB_DATA_W{1'b0}} : i_apb_prdata;
