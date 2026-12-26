@@ -72,6 +72,7 @@ module m_vlsit_hyperbus_phy #(
   input  wire                       i_cap_flush,
   output logic [LPARA_UNIT_W-1:0]   o_cap_data,
   output logic                      o_cap_empty,
+  output logic                      o_cap_overrun,
 
   // Memory power good (asynchronous)
   input  wire                       i_mem_pwr_good,
@@ -108,7 +109,12 @@ module m_vlsit_hyperbus_phy #(
   logic [LPARA_UNIT_W-1:0]    reg_unit;
   logic [LPARA_UNIT_B-1:0]    reg_rwds_unit;
   logic                       reg_ck_r;
+  logic                       reg_ck_d;
   logic                       reg_ck_f;
+  logic                       w_ck_r_nxt;
+  logic [7:0]                 w_ck_dly;
+  logic                       w_ck_hit;
+  logic                       w_ck_odd;
   logic                       w_ck_o;
   logic                       reg_dq_oe;
   logic                       reg_rwds_oe;
@@ -205,27 +211,46 @@ module m_vlsit_hyperbus_phy #(
   assign o_hb_rwds_dly_sel = reg_dly_sel;
   assign o_rst_n_mem       = reg_rst_mem_n;
 
-  // CK level: high in the first half of a running period, low otherwise. The rising-edge flop is
-  // used for i_ck_phase = 1; the falling-edge flop copies it half a core cycle later.
+  // CK level: high in the first half of a running period, low otherwise. This flop changes together
+  // with the data and is the output for i_ck_phase = 1.
   always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_ck_r
     if (!i_rst_n_core)
       reg_ck_r <= 1'b0;
-    else if (w_edge_e)
-      reg_ck_r <= i_cmd_ck_run;
-    else if (w_edge_m)
-      reg_ck_r <= 1'b0;
+    else
+      reg_ck_r <= w_ck_r_nxt;
   end
 
-  // Falling-edge copy of the CK level: CK delayed by half a core cycle.
+  // Next CK level.
+  assign w_ck_r_nxt = w_edge_e ? i_cmd_ck_run : (reg_ck_r & ~w_edge_m);
+
+  // Centred CK (REQ-MEM-009): CK is delayed by a quarter of its period, that is half of a data
+  // interval of H = i_ck_div / 2 core cycles. The whole cycles of the delay, H / 2 rounded down,
+  // come from the period counter; an odd H needs half a cycle more from the falling-edge flop.
+  assign w_ck_dly = {2'b00, i_ck_div[7:2]};
+  assign w_ck_hit = (reg_cnt == (w_ck_dly - 8'd1));
+  assign w_ck_odd = i_ck_div[1];
+
+  // CK level delayed by the whole cycles of the delay.
+  always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_ck_d
+    if (!i_rst_n_core)
+      reg_ck_d <= 1'b0;
+    else if (w_ck_dly == 8'd0)
+      reg_ck_d <= w_ck_r_nxt;
+    else if (w_ck_hit)
+      reg_ck_d <= reg_ck_r;
+  end
+
+  // Falling-edge copy: half a core cycle later.
   always_ff @(negedge i_clk_core, negedge i_rst_n_core) begin : p_ff_ck_f
     if (!i_rst_n_core)
       reg_ck_f <= 1'b0;
     else
-      reg_ck_f <= reg_ck_r;
+      reg_ck_f <= reg_ck_d;
   end
 
-  // CK and CK# outputs. CK# is the complement of CK when differential, otherwise held high.
-  assign w_ck_o     = i_ck_phase ? reg_ck_r : reg_ck_f;
+  // CK and CK# outputs. The selects come from registers that change only while the controller is
+  // disabled and CK is stopped. CK# is the complement of CK when differential, otherwise high.
+  assign w_ck_o     = i_ck_phase ? reg_ck_r : (w_ck_odd ? reg_ck_f : reg_ck_d);
   assign o_clk_hb   = w_ck_o;
   assign o_clk_hb_n = ~w_ck_o | ~i_ck_diff;
 
@@ -279,7 +304,8 @@ module m_vlsit_hyperbus_phy #(
 
   // Capture ring: four pairs, write side on the capture clock, read side on the core clock. Both
   // sides are reset by the core reset only, which is released while the capture clock is quiet.
-  // The overrun flag is not used here (the controller reads faster than the device writes).
+  // The controller reads faster than the device writes, so an overrun means extra RWDS edges; the
+  // controller turns the flag into the interrupt hr_irq_raw.cap_ovr.
   m_vlsit_cap_ring #(
     .PARA_CAP_DATA_W (LPARA_UNIT_W)
   ) u_vlsit_cap_ring (
@@ -292,7 +318,7 @@ module m_vlsit_hyperbus_phy #(
     .i_flush    (i_cap_flush),
     .o_rd_data  (o_cap_data),
     .o_empty    (o_cap_empty),
-    .o_overrun  ()
+    .o_overrun  (o_cap_overrun)
   );
 
 endmodule

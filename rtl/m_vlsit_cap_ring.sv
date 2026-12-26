@@ -60,6 +60,7 @@ module m_vlsit_cap_ring #(
   // pointer moves after the entry is stored, so a reader that sees the new pointer sees the data.
   assign w_wbin_nxt = reg_wbin + 3'd1;
 
+  // Write pointer, binary and Gray coded; the Gray value crosses to the read clock.
   always_ff @(posedge i_clk_wr, negedge i_rst_n_wr) begin : p_ff_wptr
     if (!i_rst_n_wr) begin
       reg_wbin  <= '0;

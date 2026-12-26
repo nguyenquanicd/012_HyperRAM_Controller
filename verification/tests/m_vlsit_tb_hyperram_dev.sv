@@ -23,7 +23,7 @@ module m_vlsit_tb_hyperram_dev;
   end else begin : g1
     assign dqi = d_oq[0]?d_dq[0]:0; assign rwi = d_or[0]?d_rw[0]:0;
   end endgenerate
-  reg rwq=0; always @(rwi[0]) rwq <= #1.25 rwi[0]; assign cap=rwq;
+  reg rwq=0; always @(rwi[0]) rwq <= #1.25 rwi[0]; reg xcap=0; assign cap=rwq^xcap;
   m_vlsit_hyperram_controller #(.PARA_AXI_DATA_W(AW),.PARA_MEM_DQ_W(DQ),.PARA_MEM_SIZE_BYTES(SZ),.PARA_AXI_CLK_ASYNC(ASYNC),
     .PARA_NUM_CS(NCS),.PARA_RD_BUF_BYTES(RDB),.PARA_WR_BUF_BYTES(WRB)) dut (
     .i_clk_core(ck_c),.i_clk_axi(ck_a),.i_clk_apb(ck_p),.i_rst_n_core(rc),.i_rst_n_axi(ra),.i_rst_n_apb(rp),
@@ -44,7 +44,20 @@ module m_vlsit_tb_hyperram_dev;
   reg [7:0] refm [0:REF-1];
   integer err=0, i, j, k, rcnt=0, bcnt=0, rlc=0, shown=0; reg [1:0] rrsp [0:65535], brsp [0:65535]; reg [AW-1:0] rdat [0:65535]; reg [3:0] rids[0:65535], bids[0:65535];
   integer cslow=0, csmax=0; real tck; integer div=2; integer b_early=0, idle_early=0; real t_dq, su_min, hd_min, t_ck; reg meas=0; integer rst_falls=0, rst_rises=0;
+  integer fixedl=1, lat=7, blen=0, hyb=1, csm=160, css=1, tmo=512, tact=0, merge=1, arbm=0, post=0, dlyen=1;
   integer rdburst=0;
+  // Pin checkers in CK periods of the programmed divider: CS# low limit, CS# high time and the time
+  // from the end of the CA to the next CA (tRWR); one device per chip select, one CS# low at a time.
+  integer cshigh [0:NCS-1]; integer n_csm=0, n_cshi=0, n_multi=0, n_trwr=0, q0, q1; reg [NCS-1:0] csq='1; integer nce=0; real t_ca3=-1.0e9, tr; integer last_cs=0; reg pinchk=0;
+  integer pinadj=0; initial if ($value$plusargs("PINADJ=%d",pinadj)); // stricter limits by this many CK: shows that the checkers can fail
+  always @(posedge ck_c) begin
+    q1=0; for (q0=0;q0<NCS;q0=q0+1) begin
+      if (cs_n[q0]===1'b0) begin q1=q1+1; if (csq[q0] && pinchk && cshigh[q0]<(2+pinadj)*div) n_cshi=n_cshi+1; cshigh[q0]=0; end else cshigh[q0]=cshigh[q0]+1; end
+    if (q1>1) n_multi=n_multi+1; csq=cs_n; if (pinchk && cslow==(csm-pinadj)*div+1) n_csm=n_csm+1; end
+  always @(cs_n) nce=0;
+  always @(posedge ck) if (!(&cs_n)) begin nce=nce+1;
+    if (nce==1) begin tr=$realtime-t_ca3; if (pinchk && last_cs==((cs_n[0]===1'b0) ? 0 : 1) && tr<(7+pinadj)*div*2.5-0.01) n_trwr=n_trwr+1; end
+    if (nce==3) begin t_ca3=$realtime-div*1.25; last_cs=(cs_n[0]===1'b0) ? 0 : 1; end end
   always @(posedge ck_a) begin
     if (rv && rr) begin rdat[rcnt]=rda; rrsp[rcnt]=rrs; rids[rcnt]=rid; rcnt=rcnt+1; if (rl) rlc=rlc+1; end
     if (bv && br) begin brsp[bcnt]=brs; bids[bcnt]=bid; bcnt=bcnt+1; if (&cs_n!==1'b1) b_early=b_early+1; end
@@ -60,7 +73,6 @@ module m_vlsit_tb_hyperram_dev;
   task aw32(input [15:0] a,input [31:0] d); begin @(posedge ck_p); #0.2 psel=1;pwr=1;pa=a;pd=d;pen=0; @(posedge ck_p); #0.2 pen=1; @(posedge ck_p); while(!prdy) @(posedge ck_p); #0.2 psel=0;pen=0; end endtask
   reg [31:0] v; reg [8*12:1] T;
   task ar32(input [15:0] a); begin @(posedge ck_p); #0.2 psel=1;pwr=0;pa=a;pen=0; @(posedge ck_p); #0.2 pen=1; @(posedge ck_p); while(!prdy) @(posedge ck_p); v=prd; #0.2 psel=0;pen=0; end endtask
-  integer fixedl=1, lat=7, blen=0, hyb=1, csm=160, css=1, tmo=512, tact=0, merge=1, arbm=0, post=0, dlyen=1;
   task cfg; integer d; begin
     for (d=0; d<NCS; d=d+1) begin
       aw32(16'h100+d*256, (blen<<15)|(hyb<<14)|(fixedl<<10)|(lat<<5)); aw32(16'h104+d*256,32'h00040004); aw32(16'h108+d*256,8); aw32(16'h10c+d*256,20);

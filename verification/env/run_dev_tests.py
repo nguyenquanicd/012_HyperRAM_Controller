@@ -14,16 +14,11 @@ import argparse, concurrent.futures as cf, json, os, re, subprocess, sys
 
 IP = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 RTL = os.path.join(IP, "rtl")
-COMMON = os.path.join(IP, "..", "000_Common")
-LIB = ["rtl_lib/m_vlsit_afifo_cell_sync.sv", "rtl_lib/m_vlsit_clk_inv.sv", "rtl_lib/m_vlsit_tie.sv",
-       "rtl_cells/VLSIT_CELL_CKINV.sv", "rtl_cells/VLSIT_CELL_TIEH.sv", "rtl_cells/VLSIT_CELL_TIEL.sv"] + [
-       "rtl_cells/VLSIT_CELL_SYNC_%s_%s.sv" % (d, r) for d in ("2FF", "3FF", "4FF", "DFF") for r in ("RN", "SN")]
-
 # name: (DQ width, AXI width, chip selects, asynchronous AXI clock, read buffer, write buffer)
 CONFIGS = {
     "x8": (8, 32, 1, 0, 256, 256), "x8w64": (8, 64, 1, 0, 256, 256), "x8w64b64": (8, 64, 1, 0, 64, 64),
     "x8cs2": (8, 32, 2, 0, 256, 256), "x8async": (8, 32, 1, 1, 256, 256), "x16": (16, 32, 1, 0, 256, 256),
-    "x16w64b64": (16, 64, 1, 0, 64, 64), "x16cs2": (16, 32, 2, 0, 256, 256),
+    "x16w64": (16, 64, 1, 0, 256, 256), "x16w64b64": (16, 64, 1, 0, 64, 64), "x16cs2": (16, 32, 2, 0, 256, 256),
 }
 # (bug, configuration, test and options, result on the RTL before the fixes)
 CASES = [
@@ -45,6 +40,21 @@ CASES = [
     ("BUG-005", "x8", "abort +TMO=32 +FROM=18 +TO=22", "FAIL"), ("BUG-005", "x8", "abort +TMO=32 +FROM=22 +TO=27", "PASS"),
     ("BUG-017", "x8", "arb +ARB=0", "FAIL"), ("BUG-017", "x8", "arb +ARB=1", "FAIL"), ("BUG-017", "x8", "arb +ARB=2", "FAIL"),
     ("BUG-017", "x8", "arbw +ARB=0 +NR=300", "PASS"), ("BUG-017", "x8", "cmdmrg +NR=300", "PASS"),
+    ("BUG-008", "x8", "ftmo", "FAIL"),
+    ("BUG-009", "x8", "refen", "FAIL"), ("BUG-009", "x8", "stopen", "FAIL"),
+    ("BUG-010", "x8cs2", "resume", "FAIL"),
+    ("BUG-011", "x8async", "idasync", "FAIL"), ("BUG-011", "x8", "idapb", "FAIL"),
+    ("BUG-012", "x8", "idle", "FAIL"), ("BUG-012", "x8", "idle +DIV=8", "FAIL"),
+    ("BUG-013", "x8", "csbad +CSM=19", "FAIL"), ("BUG-013", "x8", "csbad +CSM=17 +LAT=5 +CSS=3", "FAIL"),
+    ("BUG-013", "x8", "csmin +CSM=20", "PASS"), ("BUG-013", "x16", "csmin +CSM=20", "PASS"),
+    ("BUG-015", "x8", "perf +BYTES=32 +FIX=0 +MIN=50", "PASS"), ("BUG-015", "x8", "perf +BYTES=64 +FIX=0 +MIN=65", "PASS"),
+    ("BUG-015", "x8", "perf +BYTES=256 +FIX=0 +MIN=90", "FAIL"), ("BUG-015", "x8", "perf +BYTES=1024 +NQ=40 +FIX=0 +MIN=90", "FAIL"),
+    ("BUG-015", "x8w64", "perf +BYTES=1024 +NQ=40 +FIX=0 +MIN=90", "FAIL"), ("BUG-015", "x16", "perf +BYTES=1024 +NQ=160 +FIX=0 +MIN=90", "FAIL"),
+    ("BUG-016", "x8", "errcnt", "FAIL"),
+    ("BUG-018", "x8", "ckctr +DIV=2", "PASS"), ("BUG-018", "x8", "ckctr +DIV=4", "FAIL"), ("BUG-018", "x8", "ckctr +DIV=6", "FAIL"),
+    ("BUG-018", "x8", "ckctr +DIV=8", "FAIL"), ("BUG-018", "x8", "rand +DIV=6", "PASS"),
+    ("BUG-019", "x8", "capovr", "FAIL"), ("BUG-026", "x8", "wrlost", "FAIL"),
+    ("REGRESSION", "x8", "arlat +FIX=0", "PASS"), ("REGRESSION", "x8", "rand +POST=1", "PASS"), ("REGRESSION", "x16w64", "rand", "PASS"), ("REGRESSION", "x8", "rand +CSM=800 +FIX=0", "PASS"),
     ("REGRESSION", "x8", "basic", "PASS"), ("REGRESSION", "x8", "rand", "PASS"), ("REGRESSION", "x8w64", "rand", "PASS"),
     ("REGRESSION", "x8", "rand +FIX=0 +COL=2", "PASS"), ("REGRESSION", "x8w64b64", "rand", "FAIL"),
     ("REGRESSION", "x8cs2", "rand", "PASS"), ("REGRESSION", "x8async", "rand", "PASS"),
@@ -58,12 +68,14 @@ def tool(name):
 
 
 def sources(override):
-    out = [os.path.join(COMMON, f) for f in LIB]
+    out = []
     with open(os.path.join(RTL, "filelist.f"), encoding="utf-8") as fh:
         for line in fh:
             line = line.strip()
             if line and not line.startswith("#"):
-                copy = os.path.join(override, os.path.basename(line)) if override else ""
+                copy = os.path.join(override, line) if override else ""
+                if copy and not os.path.isfile(copy):
+                    copy = os.path.join(override, os.path.basename(line))
                 out.append(copy if copy and os.path.isfile(copy) else os.path.join(RTL, line))
     return out
 
@@ -114,6 +126,7 @@ def main():
     if not a.out:
         ap.error("--out is required")
     a.out = os.path.abspath(a.out); os.makedirs(a.out, exist_ok=True)
+    os.environ["TMP"] = os.environ["TEMP"] = a.out   # make of MSYS2 removes both, Icarus Verilog needs one
     root = os.environ.get("OSSCAD")
     if root:
         os.environ["PATH"] = os.pathsep.join([os.path.join(root, "bin"), os.path.join(root, "lib"), os.environ["PATH"]])

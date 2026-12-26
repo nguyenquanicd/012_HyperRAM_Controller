@@ -30,7 +30,7 @@ module m_vlsit_hyperram_controller #(
   parameter logic [31:0] PARA_MEM_DQ_W = 32'd8,
   // Parameter Description: Byte capacity of one chip select in the AXI window; it shall not
   // exceed the device capacity and shall be a multiple of PARA_PAGE_BYTES.
-  // Parameter values: 1 to 33554432; default is 33554432 (256 Mbit).
+  // Parameter values: Multiple of PARA_PAGE_BYTES up to 33554432; default is 33554432 (256 Mbit).
   // Parameter unit: byte
   parameter logic [31:0] PARA_MEM_SIZE_BYTES = 32'd33554432,
   // Parameter Description: Clock relation of the AXI4 interface: 0 wires the AXI4 channels
@@ -73,7 +73,7 @@ module m_vlsit_hyperram_controller #(
   localparam logic [31:0] LPARA_APB_ADDR_W = 32'd16,
   localparam logic [31:0] LPARA_APB_DATA_W = 32'd32,
   localparam logic [31:0] LPARA_APB_STRB_W = 32'd4,
-  localparam logic [31:0] LPARA_IRQ_W = 32'd9,
+  localparam logic [31:0] LPARA_IRQ_W = 32'd11,
   localparam logic [31:0] LPARA_DQ_W_X16 = 32'd16,
   localparam logic [31:0] LPARA_AXI_W_64 = 32'd64
 ) (
@@ -232,6 +232,10 @@ module m_vlsit_hyperram_controller #(
   logic                         w_cap_flush;
   logic [LPARA_UNIT_W-1:0]      w_cap_data;
   logic                         w_cap_empty;
+  logic                         w_cap_overrun;
+  logic                         w_sts_idle;
+  logic                         w_axi_busy;
+  logic                         w_apb_busy;
   logic                         w_init_busy;
   logic                         w_init_done;
   logic                         w_cfg_valid;
@@ -341,6 +345,19 @@ module m_vlsit_hyperram_controller #(
     .o_tie (w_slverr_en)
   );
 
+  // Elaboration checks of the parameters (section 8); empty for legal values.
+  m_vlsit_hyperram_param_chk #(
+    .PARA_AXI_DATA_W     (PARA_AXI_DATA_W),
+    .PARA_MEM_DQ_W       (PARA_MEM_DQ_W),
+    .PARA_MEM_SIZE_BYTES (PARA_MEM_SIZE_BYTES),
+    .PARA_AXI_CLK_ASYNC  (PARA_AXI_CLK_ASYNC),
+    .PARA_NUM_CS         (PARA_NUM_CS),
+    .PARA_DLY_TAP_W      (PARA_DLY_TAP_W),
+    .PARA_WR_BUF_BYTES   (PARA_WR_BUF_BYTES),
+    .PARA_RD_BUF_BYTES   (PARA_RD_BUF_BYTES),
+    .PARA_PAGE_BYTES     (PARA_PAGE_BYTES)
+  ) u_vlsit_hyperram_param_chk ();
+
   // APB4 transfer capture, decode of an unmapped address to PSLVERR, and the response toward the
   // SoC.
   m_vlsit_apb4_if u_vlsit_apb4_if (
@@ -359,6 +376,9 @@ module m_vlsit_hyperram_controller #(
     .o_apb_pready  (o_apb_pready),
     .o_apb_pslverr (o_apb_pslverr),
     .o_apb_prdata  (o_apb_prdata),
+
+    // Activity toward the idle logic of the controller
+    .o_apb_busy    (w_apb_busy),
 
     // APB4 requester interface (toward the generated CSR register file)
     .o_apb_psel    (w_aif_psel),
@@ -414,7 +434,7 @@ module m_vlsit_hyperram_controller #(
     // Status
     .i_hr_sts_init_busy             (w_init_busy),
     .i_hr_sts_init_done             (w_init_done),
-    .i_hr_sts_idle                  (o_idle),
+    .i_hr_sts_idle                  (w_sts_idle),
     .i_hr_sts_cfg_valid             (w_cfg_valid),
     .i_hr_sts_memrst_n              (w_memrst_n),
     .i_hr_sts_pwr_good              (w_pwr_good),
@@ -501,6 +521,18 @@ module m_vlsit_hyperram_controller #(
     .o_hr_irq_en_tmo                (w_irq_en[8]),
     .o_hr_irq_inj_tmo               (w_irq_inj[8]),
     .i_hr_irq_sts_tmo               (w_irq_sts[8]),
+    .o_hr_irq_raw_cap_ovr           (w_irq_raw[9]),
+    .i_hw_wdata_hr_irq_raw_cap_ovr  (1'b1),
+    .i_hw_we_hr_irq_raw_cap_ovr     (w_raw_set[9]),
+    .o_hr_irq_raw_wr_lost           (w_irq_raw[10]),
+    .i_hw_wdata_hr_irq_raw_wr_lost  (1'b1),
+    .i_hw_we_hr_irq_raw_wr_lost     (w_raw_set[10]),
+    .o_hr_irq_en_cap_ovr            (w_irq_en[9]),
+    .o_hr_irq_inj_cap_ovr           (w_irq_inj[9]),
+    .i_hr_irq_sts_cap_ovr           (w_irq_sts[9]),
+    .o_hr_irq_en_wr_lost            (w_irq_en[10]),
+    .o_hr_irq_inj_wr_lost           (w_irq_inj[10]),
+    .i_hr_irq_sts_wr_lost           (w_irq_sts[10]),
 
     // AXI error counters and logs
     .i_hr_err_cnt_slverr_cnt        (w_err_cnt_slverr),
@@ -591,6 +623,9 @@ module m_vlsit_hyperram_controller #(
     .PARA_AXI_CLK_ASYNC (PARA_AXI_CLK_ASYNC),
     .PARA_AXI_DATA_W    (PARA_AXI_DATA_W)
   ) u_vlsit_axi4_cdc (
+    // Activity of the AXI side toward the idle logic of the controller
+    .o_axi_busy    (w_axi_busy),
+
     // AXI clock and reset (pin side)
     .i_clk_axi     (i_clk_axi),
     .i_rst_n_axi   (i_rst_n_axi),
@@ -767,6 +802,7 @@ module m_vlsit_hyperram_controller #(
     .o_fe_idle        (w_fe_idle),
     .o_evt_decerr     (w_irq_evt[2]),
     .o_evt_slverr     (w_irq_evt[3]),
+    .o_evt_wr_lost    (w_irq_evt[10]),
     .o_err_cnt_decerr (w_err_cnt_decerr),
     .o_err_cnt_slverr (w_err_cnt_slverr),
     .o_err_ra_addr    (w_err_ra_addr),
@@ -808,6 +844,7 @@ module m_vlsit_hyperram_controller #(
     .o_init_busy     (w_init_busy),
     .o_init_done     (w_init_done),
     .o_idle          (o_idle),
+    .o_sts_idle      (w_sts_idle),
     .o_cfg_valid     (w_cfg_valid),
     .o_memrst_n      (w_memrst_n),
     .o_hold          (w_hold),
@@ -821,6 +858,7 @@ module m_vlsit_hyperram_controller #(
     .o_evt_lat_mis   (w_irq_evt[6]),
     .o_evt_cmd_done  (w_irq_evt[7]),
     .o_evt_tmo       (w_irq_evt[8]),
+    .o_evt_cap_ovr   (w_irq_evt[9]),
     .o_cmd_go_clr    (w_cmd_go_clr),
     .o_cmd_done_set  (w_cmd_done_set),
     .o_cmd_err_set   (w_cmd_err_set),
@@ -880,6 +918,8 @@ module m_vlsit_hyperram_controller #(
     .o_accept_en     (w_accept_en),
     .o_abort         (w_abort),
     .i_fe_idle       (w_fe_idle),
+    .i_axi_busy      (w_axi_busy),
+    .i_apb_busy      (w_apb_busy),
     .i_rd_seg_valid  (w_rd_seg_valid),
     .o_rd_seg_ready  (w_rd_seg_ready),
     .i_rd_seg_cs     (w_rd_seg_cs),
@@ -914,7 +954,8 @@ module m_vlsit_hyperram_controller #(
     .o_cap_pop       (w_cap_pop),
     .o_cap_flush     (w_cap_flush),
     .i_cap_data      (w_cap_data),
-    .i_cap_empty     (w_cap_empty)
+    .i_cap_empty     (w_cap_empty),
+    .i_cap_overrun   (w_cap_overrun)
   );
 
   // HyperBus pin engine: CK generation, DDR launch, delayed-RWDS capture, and the pad side
@@ -951,6 +992,7 @@ module m_vlsit_hyperram_controller #(
     .i_cap_flush       (w_cap_flush),
     .o_cap_data        (w_cap_data),
     .o_cap_empty       (w_cap_empty),
+    .o_cap_overrun     (w_cap_overrun),
 
     // HyperBus pins
     .i_mem_pwr_good    (i_mem_pwr_good),
