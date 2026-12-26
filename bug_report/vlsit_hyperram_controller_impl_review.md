@@ -50,7 +50,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | BUG-026 | A posted write can be lost after OKAY | Medium | Specification ambiguity | Update document | Fix RTL | Closed |
 | BUG-027 | The timeout does not cover all waits that REQ-MEM-016 lists | Medium | Specification ambiguity | Update document | Update document | Closed |
 | BUG-028 | The file list omits the 000_Common cells | Medium | Tool or flow issue | Fix setup | Fix setup | Closed |
-| BUG-029 | DFT, area, power and safety are open | High | Specification ambiguity | Update document | Fix RTL | Fixed - awaiting regression |
+| BUG-029 | DFT, area, power and safety are open | High | Specification ambiguity | Update document | Fix RTL | Closed |
 | BUG-030 | Tests do not reach the failing scenarios | High | Testbench defect | Fix setup | Fix setup | Closed |
 
 ## 2. Summary
@@ -64,7 +64,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Low | 4 |
 | Pending confirmation | 0 |
 | Engineer confirmed | 30 |
-| Closed | 29 |
+| Closed | 30 |
 
 ## 3. Bugs
 
@@ -906,8 +906,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | New input `i_scan_mode` bypasses the inverter of the capture clock (`m_vlsit_clk_inv_scan`, DEC-067); no safety target (DEC-068); size from a trial synthesis (PPA-002). The scan clock multiplexer, scan insertion and ATPG belong to the SoC. Area in um2 and power stay open under TBD-007 until a cell library is given. Runs: before `scan_before/x8-scan` FAIL, after `scan_make/x8-scan` PASS. Not committed yet. |
-| Status | Fixed - awaiting regression |
+| Resolution | New input `i_scan_mode` bypasses the inverter of the capture clock (`m_vlsit_clk_inv_scan`, DEC-067); no safety target (DEC-068); size from a trial synthesis (PPA-002). The scan clock multiplexer, scan insertion and ATPG belong to the SoC. Area in um2 and power stay open under TBD-007 until a cell library is given. Runs: before `scan_before/x8-scan` FAIL, after `scan_make/x8-scan` PASS. Committed on branch `fix/hyperram-critical-high`. Commit `9ed339b`. |
+| Status | Closed |
 
 ### BUG-030 Tests do not reach the failing scenarios
 
