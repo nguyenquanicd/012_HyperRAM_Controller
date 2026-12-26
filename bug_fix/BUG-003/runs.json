@@ -1,0 +1,101 @@
+{
+  "max_tests": 5,
+  "runs": [
+    {
+      "run_id": "before/x8-wrap_BLEN_1_CSM_50",
+      "test": "wrap",
+      "config": "x8 +BLEN=1 +CSM=50",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "after_a/x8-wrap_BLEN_1_CSM_50",
+      "test": "wrap",
+      "config": "x8 +BLEN=1 +CSM=50",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "before/x8-wrap_BLEN_1_CSM_50_HYB_0",
+      "test": "wrap",
+      "config": "x8 +BLEN=1 +CSM=50 +HYB=0",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "after_a/x8-wrap_BLEN_1_CSM_50_HYB_0",
+      "test": "wrap",
+      "config": "x8 +BLEN=1 +CSM=50 +HYB=0",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "before/x8-wrap_BLEN_1_CSM_30",
+      "test": "wrap",
+      "config": "x8 +BLEN=1 +CSM=30",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "after_a/x8-wrap_BLEN_1_CSM_30",
+      "test": "wrap",
+      "config": "x8 +BLEN=1 +CSM=30",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "before/x8w64-wrap_BLEN_0_CSM_60",
+      "test": "wrap",
+      "config": "x8w64 +BLEN=0 +CSM=60",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "after_a/x8w64-wrap_BLEN_0_CSM_60",
+      "test": "wrap",
+      "config": "x8w64 +BLEN=0 +CSM=60",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "pre003/x16-wrap_BLEN_3_GRP_64_CSM_30",
+      "test": "wrap",
+      "config": "x16 +BLEN=3 +GRP=64 +CSM=30",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "after_a/x16-wrap_BLEN_3_GRP_64_CSM_30",
+      "test": "wrap",
+      "config": "x16 +BLEN=3 +GRP=64 +CSM=30",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "before/x8-wrap_BLEN_1",
+      "test": "wrap",
+      "config": "x8 +BLEN=1",
+      "seed": "default",
+      "rtl": "before",
+      "result": "PASS"
+    },
+    {
+      "run_id": "after_a/x8-wrap_BLEN_1",
+      "test": "wrap",
+      "config": "x8 +BLEN=1",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "max_tests": 5,
+  "runs": [
+    {
+      "run_id": "before/x8w64b64-wrap_BLEN_0",
+      "test": "wrap",
+      "config": "x8w64b64 +BLEN=0",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "after_a/x8w64b64-wrap_BLEN_0",
+      "test": "wrap",
+      "config": "x8w64b64 +BLEN=0",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "before/x8w64b64-wrwrap_BLEN_0",
+      "test": "wrwrap",
+      "config": "x8w64b64 +BLEN=0",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "after_a/x8w64b64-wrwrap_BLEN_0",
+      "test": "wrwrap",
+      "config": "x8w64b64 +BLEN=0",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    }
+  ]
+}

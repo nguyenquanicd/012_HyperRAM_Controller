@@ -1,0 +1,21 @@
+{
+  "max_tests": 5,
+  "runs": [
+    {
+      "run_id": "before/x8-oddwr_BLEN_2_HYB_0",
+      "test": "oddwr",
+      "config": "x8 +BLEN=2 +HYB=0",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "after_a/x8-oddwr_BLEN_2_HYB_0",
+      "test": "oddwr",
+      "config": "x8 +BLEN=2 +HYB=0",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    }
+  ]
+}

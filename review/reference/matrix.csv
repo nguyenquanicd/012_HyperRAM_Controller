@@ -1,0 +1,45 @@
+requirement,rql_module,rtl_location,test_or_property,status,comment
+REQ-FUNC-001,m_vlsit_hyperbus_ctrl,rtl/m_vlsit_hyperbus_ctrl.sv:1223,"TEST-FUNC-001 (planned); review test basic, rand",mismatch,PB-01: x16 data are not addressed correctly; x8 agrees
+REQ-FUNC-002,m_vlsit_hyperbus_ctrl,rtl/m_vlsit_hyperbus_ctrl.sv:1473,TEST-FUNC-002 (planned); review test idle,mismatch,PB-12: B can precede CS# high for ck_div of 4 or more
+REQ-FUNC-003,m_vlsit_hyperbus_ctrl,rtl/m_vlsit_hyperbus_ctrl.sv:1125,TEST-FUNC-003 (planned); review test arb,mismatch,PB-17: hazard check agrees; a merged stream starves the other direction
+REQ-FUNC-004,m_vlsit_hyperbus_ctrl,rtl/m_vlsit_hyperbus_ctrl.sv:974,TEST-FUNC-004 (planned),match,static reading
+REQ-IF-001,m_vlsit_axi4_frontend,rtl/m_vlsit_axi4_frontend.sv:564,TEST-IF-001; SVA-001 (planned); review test rand,match,static reading
+REQ-IF-002,m_vlsit_axi4_frontend,rtl/m_vlsit_axi4_frontend.sv:776,"TEST-IF-002; SVA-001 (planned); review test abort, errcnt",mismatch,PB-05: pointer lost on abort; see also PB-16
+REQ-IF-003,m_vlsit_hyperbus_ctrl,rtl/m_vlsit_hyperbus_ctrl.sv:887,"TEST-IF-003 (planned); review test wrap, oddwr, wrwrap",mismatch,"PB-03: see also PB-06, PB-14 and PB-20"
+REQ-CSR-001,m_vlsit_apb4_if,rtl/m_vlsit_apb4_if.sv:17,TEST-CSR-001 (planned),match,static reading
+REQ-CSR-002,m_vlsit_hyperbus_ctrl,rtl/m_vlsit_hyperbus_ctrl.sv:624,TEST-CSR-002 (planned),match,static reading
+REQ-CSR-003,m_vlsit_hyperram_irq,rtl/m_vlsit_hyperram_irq.sv:18,TEST-CSR-003 (planned),match,static reading
+REQ-CSR-004,m_vlsit_hyperbus_ctrl,rtl/m_vlsit_hyperbus_ctrl.sv:708,TEST-CSR-004; SVA-006 (planned); review test refen,mismatch,PB-09: start by level after a refusal
+REQ-CSR-005,m_vlsit_apb4_if,rtl/m_vlsit_apb4_if.sv:17,TEST-CSR-005 (planned),match,static reading
+REQ-CSR-006,m_vlsit_hyperbus_ctrl,rtl/m_vlsit_hyperbus_ctrl.sv:461,TEST-CSR-006 (planned),match,no preset logic exists
+REQ-CSR-007,m_vlsit_hyperbus_ctrl,rtl/m_vlsit_hyperbus_ctrl.sv:1255,TEST-CSR-007 (planned); review test basic,mismatch,PB-02: start-up with defaults puts an x16 device into Deep Power Down
+REQ-CSR-008,m_vlsit_hyperbus_ctrl,rtl/m_vlsit_hyperbus_ctrl.sv:1557,TEST-CSR-008 (planned),match,static reading
+REQ-MEM-001,m_vlsit_hyperbus_ctrl,rtl/m_vlsit_hyperbus_ctrl.sv:1218,"TEST-MEM-001 (planned); review test basic, rand",match,agrees with an independent x8 model; PB-07 for ISSI
+REQ-MEM-002,m_vlsit_hyperbus_ctrl,rtl/m_vlsit_hyperbus_ctrl.sv:932,TEST-MEM-002 (planned); review test basic,mismatch,PB-01: see also PB-02 and F-002
+REQ-MEM-003,m_vlsit_hyperbus_ctrl,rtl/m_vlsit_hyperbus_ctrl.sv:1083,TEST-MEM-003; SVA-003 (planned); review test csmin,mismatch,PB-13: minimum of one data period can exceed t_csm
+REQ-MEM-004,m_vlsit_hyperbus_ctrl,rtl/m_vlsit_hyperbus_ctrl.sv:1079,TEST-MEM-004; SVA-004 (planned),match,static reading of the gap counters
+REQ-MEM-005,m_vlsit_hyperbus_ctrl,rtl/m_vlsit_hyperbus_ctrl.sv:465,TEST-MEM-005 (planned),match,implemented as written; the range itself conflicts with REQ-MEM-003 (PB-13)
+REQ-MEM-006,m_vlsit_hyperbus_ctrl,rtl/m_vlsit_hyperbus_ctrl.sv:1076,TEST-MEM-006 (planned),match,static reading
+REQ-MEM-007,m_vlsit_hyperram_controller,rtl/m_vlsit_hyperram_controller.sv:21,TEST-MEM-007; SVA-005 (planned),match,60 of 60 ports agree
+REQ-MEM-008,m_vlsit_hyperbus_phy,rtl/m_vlsit_hyperbus_phy.sv:230,TEST-MEM-008 (planned),match,static reading
+REQ-MEM-009,m_vlsit_hyperbus_phy,rtl/m_vlsit_hyperbus_phy.sv:220,TEST-MEM-009 (planned); review test ckctr,mismatch,PB-18: centred only for ck_div = 2
+REQ-MEM-010,m_vlsit_cap_ring,rtl/m_vlsit_cap_ring.sv:59,TEST-MEM-010 (planned),match,static reading; overrun flag is PB-19
+REQ-MEM-011,m_vlsit_hyperbus_phy,rtl/m_vlsit_hyperbus_phy.sv:238,TEST-MEM-011 (planned); review test latersv,mismatch,PB-07: sample at 7.5 ns against tDSV of 12 ns; see F-009
+REQ-MEM-012,m_vlsit_hyperbus_ctrl,rtl/m_vlsit_hyperbus_ctrl.sv:1269,TEST-MEM-012; SVA-002 (planned),match,static reading
+REQ-MEM-013,m_vlsit_hyperbus_ctrl,rtl/m_vlsit_hyperbus_ctrl.sv:1256,"TEST-MEM-013 (planned); review test stop, resume",mismatch,PB-02: see also PB-04 and PB-10
+REQ-MEM-014,m_vlsit_hyperbus_ctrl,rtl/m_vlsit_hyperbus_ctrl.sv:1256,TEST-MEM-014 (planned); review test basic,mismatch,PB-02: ID0 is read wrongly on x16; x8 agrees
+REQ-MEM-015,m_vlsit_hyperbus_ctrl,rtl/m_vlsit_hyperbus_ctrl.sv:1552,TEST-MEM-015 (planned),match,static reading
+REQ-MEM-016,m_vlsit_hyperbus_ctrl,rtl/m_vlsit_hyperbus_ctrl.sv:585,TEST-MEM-016 (planned),mismatch,F-008: CA-phase level is not covered
+REQ-MEM-017,m_vlsit_hyperbus_ctrl,rtl/m_vlsit_hyperbus_ctrl.sv:773,"TEST-MEM-017 (planned); review test ftmo, resume, abort",mismatch,PB-08: see also PB-05 and PB-10
+REQ-CLK-001,m_vlsit_hyperram_controller,rtl/m_vlsit_hyperram_controller.sv:590,TEST-CLK-001 (planned),match,static reading
+REQ-CLK-002,m_vlsit_cap_ring,rtl/m_vlsit_cap_ring.sv:63,TEST-CLK-002 (planned),not verified,F-004: structure reads as sound; no CDC run
+REQ-CLK-003,m_vlsit_hyperram_controller,rtl/m_vlsit_hyperram_controller.sv:590,TEST-CLK-003 (planned),not verified,F-004: structure reads as sound; no CDC run
+REQ-RST-001,m_vlsit_hyperram_controller,rtl/m_vlsit_hyperram_controller.sv:21,TEST-RST-001 (planned),match,static reading
+REQ-RST-002,m_vlsit_hyperbus_ctrl,rtl/m_vlsit_hyperbus_ctrl.sv:794,"TEST-RST-002 (planned); review test idle, idasync",mismatch,PB-11: see also PB-12
+REQ-RST-003,m_vlsit_hyperbus_phy,rtl/m_vlsit_hyperbus_phy.sv:248,TEST-RST-003 (planned),not verified,F-004: duty of the external reset logic; no RDC run
+REQ-RST-004,m_vlsit_hyperbus_ctrl,rtl/m_vlsit_hyperbus_ctrl.sv:624,TEST-RST-004 (planned),match,static reading
+REQ-RST-005,m_vlsit_hyperbus_ctrl,rtl/m_vlsit_hyperbus_ctrl.sv:624,TEST-RST-005 (planned),match,static reading
+REQ-RST-006,m_vlsit_csr_regfile,rtl/csr/m_vlsit_csr_regfile.sv:679,TEST-RST-006 (planned),not verified,F-004: handshake reads as sound; no RDC run
+REQ-PWR-001,m_vlsit_hyperbus_ctrl,rtl/m_vlsit_hyperbus_ctrl.sv:699,TEST-PWR-001 (planned),match,static reading
+REQ-PERF-001,m_vlsit_hyperbus_ctrl,rtl/m_vlsit_hyperbus_ctrl.sv:1160,TEST-PERF-001 (planned),match,arithmetic; one unit per CK period
+REQ-PERF-002,m_vlsit_axi4_frontend,rtl/m_vlsit_axi4_frontend.sv:753,TEST-PERF-002 (planned); review test perf,mismatch,PB-15: measured below 90 percent; see F-012
