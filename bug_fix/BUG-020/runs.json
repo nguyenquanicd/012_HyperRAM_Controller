@@ -1,0 +1,53 @@
+{
+  "max_tests": 5,
+  "runs": [
+    {
+      "run_id": "pre020/x16-wrap_BLEN_3",
+      "test": "wrap",
+      "config": "x16 +BLEN=3",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "after_a/x16-wrap_BLEN_3",
+      "test": "wrap",
+      "config": "x16 +BLEN=3",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "pre020/x16-wrap_BLEN_2",
+      "test": "wrap",
+      "config": "x16 +BLEN=2",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "after_a/x16-wrap_BLEN_2",
+      "test": "wrap",
+      "config": "x16 +BLEN=2",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "pre020/x16-wrap_BLEN_2_GRP_32",
+      "test": "wrap",
+      "config": "x16 +BLEN=2 +GRP=32",
+      "seed": "default",
+      "rtl": "before",
+      "result": "PASS"
+    },
+    {
+      "run_id": "after_a/x16-wrap_BLEN_2_GRP_32",
+      "test": "wrap",
+      "config": "x16 +BLEN=2 +GRP=32",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    }
+  ]
+}

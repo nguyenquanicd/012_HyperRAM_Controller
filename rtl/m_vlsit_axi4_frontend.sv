@@ -76,6 +76,7 @@ module m_vlsit_axi4_frontend #(
   localparam logic [31:0] LPARA_BLEN_64      = 32'd64,
   localparam logic [31:0] LPARA_BLEN_16      = 32'd16,
   localparam logic [31:0] LPARA_BLEN_32      = 32'd32,
+  localparam logic [31:0] LPARA_GRP_SCALE    = PARA_MEM_DQ_W / 32'd8,
   localparam logic [31:0] LPARA_WLEN_2       = 32'd1,
   localparam logic [31:0] LPARA_WLEN_4       = 32'd3,
   localparam logic [31:0] LPARA_WLEN_8       = 32'd7,
@@ -277,7 +278,7 @@ module m_vlsit_axi4_frontend #(
   logic                        w_rs_match;
   logic                        w_rs_cs0;
   logic [LPARA_BYTES_W-1:0]    w_rs_n;
-  logic                        w_rs_lead;
+  logic [1:0]                  w_rs_lead;
   logic [LPARA_BYTES_W-1:0]    w_rs_units;
   logic                        w_rs_cs;
   logic [LPARA_AXI_ADDR_W-1:0] w_rs_dev;
@@ -296,7 +297,7 @@ module m_vlsit_axi4_frontend #(
   logic [LPARA_AXI_ADDR_W-1:0] reg_rd_slot_addr;
   logic [LPARA_BYTES_W-1:0]    reg_rd_slot_units;
   logic                        reg_rd_slot_wrap;
-  logic                        reg_if_lead  [3:0];
+  logic [1:0]                  reg_if_lead  [3:0];
   logic [LPARA_BYTES_W-1:0]    reg_if_bytes [3:0];
   logic [1:0]                  reg_if_wp;
   logic [1:0]                  reg_if_rp;
@@ -347,7 +348,7 @@ module m_vlsit_axi4_frontend #(
   logic [PARA_AXI_DATA_W-1:0]  w_rg_merge;
   logic [LPARA_BYTES_W-1:0]    w_rg_segrem_nxt;
   logic [2:0]                  w_rg_uoff_nxt;
-  logic                        w_rg_hd_lead;
+  logic [1:0]                  w_rg_hd_lead;
   logic [LPARA_BYTES_W-1:0]    w_rg_hd_bytes;
   logic                        w_rg_out_free;
   logic                        w_rg_errm;
@@ -402,7 +403,7 @@ module m_vlsit_axi4_frontend #(
   logic [LPARA_BYTES_W-1:0]    w_wd_ld_rem;
   logic                        w_wd_cs0;
   logic [LPARA_BYTES_W-1:0]    w_wd_n;
-  logic                        w_wd_lead;
+  logic [1:0]                  w_wd_lead;
   logic [LPARA_BYTES_W-1:0]    w_wd_units;
   logic                        w_wd_cs;
   logic [LPARA_AXI_ADDR_W-1:0] w_wd_dev;
@@ -522,19 +523,20 @@ module m_vlsit_axi4_frontend #(
   endfunction
 
   // f_blen_bytes: bytes of the wrap group selected by the CR0 burst length code of a device.
+  // The device counts the group in bus words, so an x16 group has twice the bytes of an x8 group.
   function automatic logic [11:0] f_blen_bytes(input logic [1:0] a_code);
     case (a_code)
       2'b00: begin
-        f_blen_bytes = 12'(LPARA_BLEN_128);
+        f_blen_bytes = 12'(LPARA_BLEN_128 * LPARA_GRP_SCALE);
       end
       2'b01: begin
-        f_blen_bytes = 12'(LPARA_BLEN_64);
+        f_blen_bytes = 12'(LPARA_BLEN_64 * LPARA_GRP_SCALE);
       end
       2'b10: begin
-        f_blen_bytes = 12'(LPARA_BLEN_16);
+        f_blen_bytes = 12'(LPARA_BLEN_16 * LPARA_GRP_SCALE);
       end
       default: begin
-        f_blen_bytes = 12'(LPARA_BLEN_32);
+        f_blen_bytes = 12'(LPARA_BLEN_32 * LPARA_GRP_SCALE);
       end
     endcase
   endfunction
@@ -684,7 +686,8 @@ module m_vlsit_axi4_frontend #(
   // Read splitter: cuts every accepted read into segments and issues them one at a time
   // ---------------------------------------------------------------------------------------------
 
-  // Views of the entry at the split pointer, its geometry and the wrap match with the device.
+  // Views of the entry at the split pointer, its geometry and the wrap match with the device: same
+  // length as the wrap group, not larger than the buffer, and a start on a memory unit.
   always_comb begin : p_com_rs_view
     w_rs_addr   = reg_rq_addr[reg_rq_sp];
     w_rs_len    = reg_rq_len[reg_rq_sp];
@@ -697,7 +700,9 @@ module m_vlsit_axi4_frontend #(
     w_rs_nbm    = (12'd1 << w_rs_size) - 12'd1;
     w_rs_off    = 12'(w_rs_addr) & (w_rs_tot - 12'd1);
     w_rs_cs0    = ~((PARA_NUM_CS == LPARA_TWO_CS) & (w_rs_addr >= PARA_MEM_SIZE_BYTES));
-    w_rs_match  = w_rs_wrap & (w_rs_tot == f_blen_bytes(w_rs_cs0 ? i_blen_cs0 : i_blen_cs1));
+    w_rs_match  = w_rs_wrap & (w_rs_tot == f_blen_bytes(w_rs_cs0 ? i_blen_cs0 : i_blen_cs1)) &
+                  (32'(w_rs_tot) <= PARA_RD_BUF_BYTES) &
+                  ((w_rs_addr & (LPARA_UNIT_BYTES - 32'd1)) == 32'd0);
   end
 
   // Piece to load: a matching wrap is one wrapped segment, a non-matching wrap is two linear
@@ -726,11 +731,11 @@ module m_vlsit_axi4_frontend #(
     endcase
   end
 
-  // The segment under computation: size, the lead pad byte of an odd start, the number of memory
-  // units, the chip select and the device byte address.
+  // The segment under computation: size, the lead pad bytes of a start inside a memory unit,
+  // the number of memory units, the chip select and the device byte address.
   always_comb begin : p_com_rs_seg
     w_rs_n     = f_seg_bytes(reg_rs_a, reg_rs_rem, reg_rs_wseg, LPARA_MAXSEG_RD);
-    w_rs_lead  = reg_rs_a[0];
+    w_rs_lead  = reg_rs_a[1:0] & 2'(LPARA_UNIT_BYTES - 32'd1);
     w_rs_units = (12'(w_rs_lead) + w_rs_n + 12'(LPARA_UNIT_BYTES - 32'd1)) >> LPARA_UNIT_LOG2;
     w_rs_cs    = (PARA_NUM_CS == LPARA_TWO_CS) & (reg_rs_a >= PARA_MEM_SIZE_BYTES);
     w_rs_dev   = w_rs_cs ? (reg_rs_a - PARA_MEM_SIZE_BYTES) : reg_rs_a;
@@ -776,6 +781,8 @@ module m_vlsit_axi4_frontend #(
         4'b1???: begin
           reg_rs_ld <= 1'b0;
           reg_rs_ph <= 1'b0;
+          // An entry that is skipped in the clock of the abort still moves the split pointer.
+          reg_rq_sp <= reg_rq_sp + 2'(w_rs_skip);
         end
         4'b01??: begin
           reg_rs_ld <= 1'b0;
@@ -840,7 +847,7 @@ module m_vlsit_axi4_frontend #(
   always_ff @(posedge i_clk_core) begin : p_ff_rd_slot_pl
     if (w_rs_issue) begin
       reg_rd_slot_cs    <= w_rs_cs;
-      reg_rd_slot_addr  <= w_rs_dev & ~32'd1;
+      reg_rd_slot_addr  <= w_rs_dev & ~(LPARA_UNIT_BYTES - 32'd1);
       reg_rd_slot_units <= w_rs_units;
       reg_rd_slot_wrap  <= reg_rs_wseg;
     end
@@ -1211,7 +1218,8 @@ module m_vlsit_axi4_frontend #(
   // Write data engine: splits the request, takes the W beats and fills the write buffer
   // ---------------------------------------------------------------------------------------------
 
-  // Views of the entry at the data pointer, its geometry and the wrap match with the device.
+  // Views of the entry at the data pointer, its geometry and the wrap match with the device: same
+  // length as the wrap group, not larger than the buffer, and a start on a memory unit.
   always_comb begin : p_com_wd_view
     w_wd_addr  = reg_wq_addr[reg_wq_dp];
     w_wd_len   = reg_wq_len[reg_wq_dp];
@@ -1224,7 +1232,9 @@ module m_vlsit_axi4_frontend #(
     w_wd_nbm   = (12'd1 << w_wd_size) - 12'd1;
     w_wd_off   = 12'(w_wd_addr) & (w_wd_tot - 12'd1);
     w_wd_cs0   = ~((PARA_NUM_CS == LPARA_TWO_CS) & (w_wd_addr >= PARA_MEM_SIZE_BYTES));
-    w_wd_match = w_wd_wrap & (w_wd_tot == f_blen_bytes(w_wd_cs0 ? i_blen_cs0 : i_blen_cs1));
+    w_wd_match = w_wd_wrap & (w_wd_tot == f_blen_bytes(w_wd_cs0 ? i_blen_cs0 : i_blen_cs1)) &
+                 (32'(w_wd_tot) <= PARA_WR_BUF_BYTES) &
+                 ((w_wd_addr & (LPARA_UNIT_BYTES - 32'd1)) == 32'd0);
   end
 
   // Piece to load, same rules as the read splitter.
@@ -1251,10 +1261,10 @@ module m_vlsit_axi4_frontend #(
     endcase
   end
 
-  // The segment under computation: size, lead pad, memory units, chip select, device address.
+  // The segment under computation: size, lead pad bytes, memory units, chip select, device address.
   always_comb begin : p_com_wd_seg
     w_wd_n     = f_seg_bytes(reg_wg_a, reg_wg_rem, reg_wg_wseg, LPARA_MAXSEG_WR);
-    w_wd_lead  = reg_wg_a[0];
+    w_wd_lead  = reg_wg_a[1:0] & 2'(LPARA_UNIT_BYTES - 32'd1);
     w_wd_units = (12'(w_wd_lead) + w_wd_n + 12'(LPARA_UNIT_BYTES - 32'd1)) >> LPARA_UNIT_LOG2;
     w_wd_cs    = (PARA_NUM_CS == LPARA_TWO_CS) & (reg_wg_a >= PARA_MEM_SIZE_BYTES);
     w_wd_dev   = w_wd_cs ? (reg_wg_a - PARA_MEM_SIZE_BYTES) : reg_wg_a;
@@ -1387,7 +1397,7 @@ module m_vlsit_axi4_frontend #(
           reg_wg_segact   <= 1'b1;
           reg_wg_segrem   <= w_wd_n;
           reg_wg_segunits <= w_wd_units;
-          reg_wg_segaddr  <= w_wd_dev & ~32'd1;
+          reg_wg_segaddr  <= w_wd_dev & ~(LPARA_UNIT_BYTES - 32'd1);
           reg_wg_segcs    <= w_wd_cs;
           reg_wg_segwrap  <= reg_wg_wseg;
           reg_wg_woff     <= 3'(w_wd_lead);

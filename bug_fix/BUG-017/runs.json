@@ -1,0 +1,85 @@
+{
+  "max_tests": 5,
+  "runs": [
+    {
+      "run_id": "before/x8-arb_ARB_0",
+      "test": "arb",
+      "config": "x8 +ARB=0",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "after_b/x8-arb_ARB_0",
+      "test": "arb",
+      "config": "x8 +ARB=0",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "before/x8-arb_ARB_1",
+      "test": "arb",
+      "config": "x8 +ARB=1",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "after_b/x8-arb_ARB_1",
+      "test": "arb",
+      "config": "x8 +ARB=1",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "before/x8-arb_ARB_2",
+      "test": "arb",
+      "config": "x8 +ARB=2",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "after_b/x8-arb_ARB_2",
+      "test": "arb",
+      "config": "x8 +ARB=2",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "before/x8-arbw_ARB_0_NR_300",
+      "test": "arbw",
+      "config": "x8 +ARB=0 +NR=300",
+      "seed": "default",
+      "rtl": "before",
+      "result": "PASS"
+    },
+    {
+      "run_id": "after_b/x8-arbw_ARB_0_NR_300",
+      "test": "arbw",
+      "config": "x8 +ARB=0 +NR=300",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "before/x8-cmdmrg_NR_300",
+      "test": "cmdmrg",
+      "config": "x8 +NR=300",
+      "seed": "default",
+      "rtl": "before",
+      "result": "PASS"
+    },
+    {
+      "run_id": "after_b/x8-cmdmrg_NR_300",
+      "test": "cmdmrg",
+      "config": "x8 +NR=300",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    }
+  ]
+}

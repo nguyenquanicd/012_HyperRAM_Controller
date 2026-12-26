@@ -49,6 +49,7 @@ module m_vlsit_hyperbus_ctrl #(
   localparam logic [31:0] LPARA_UNIT_W     = PARA_MEM_DQ_W * 32'd2,
   localparam logic [31:0] LPARA_UNIT_B     = PARA_MEM_DQ_W / 32'd4,
   localparam logic [31:0] LPARA_WORDS_UNIT = LPARA_UNIT_B / 32'd2,
+  localparam logic [31:0] LPARA_UNIT_LOG2  = $clog2(LPARA_UNIT_B),
   localparam logic [31:0] LPARA_UNITS_W    = 32'd12,
   localparam logic [31:0] LPARA_TWO_CS     = 32'd2,
   localparam logic [31:0] LPARA_ARB_RD     = 32'd1,
@@ -62,6 +63,7 @@ module m_vlsit_hyperbus_ctrl #(
   localparam logic [31:0] LPARA_LAT_5      = 32'd5,
   localparam logic [31:0] LPARA_LAT_6      = 32'd6,
   localparam logic [31:0] LPARA_LAT_8      = 32'd8,
+  localparam logic [31:0] LPARA_LAT_DONE   = 32'd3,
   localparam logic [31:0] LPARA_GAP_START  = 32'd2,
   localparam logic [31:0] LPARA_TMO_MIN    = 32'd16,
   localparam logic [31:0] LPARA_CR0_ADDR   = 32'h0000_0800,
@@ -311,7 +313,11 @@ module m_vlsit_hyperbus_ctrl #(
   logic [31:0]                reg_waddr;
   logic [LPARA_UNITS_W-1:0]   reg_units_left;
   logic                       reg_wrap;
+  logic [6:0]                 reg_wmask;
+  logic [31:0]                w_waddr_inc;
+  logic [31:0]                w_waddr_nxt;
   logic [9:0]                 reg_cnt;
+  logic                       reg_lat_first;
   logic [9:0]                 reg_dmax;
   logic [9:0]                 reg_dcap;
   logic [15:0]                reg_wdata;
@@ -356,6 +362,8 @@ module m_vlsit_hyperbus_ctrl #(
   logic [16:0]                w_dmax_nxt;
   logic [9:0]                 w_d;
   logic                       w_kind_wr;
+  logic                       w_oth_wait;
+  logic                       w_dir_yield;
   logic                       w_kind_rd;
   logic [PARA_NUM_CS-1:0]     w_cmd_cs_n_nxt;
   logic                       w_cmd_ck_run_nxt;
@@ -836,8 +844,10 @@ module m_vlsit_hyperbus_ctrl #(
   assign w_cmd_ok     = i_cmd_go & (reg_cmd_hold == 3'd0) & ~reg_op_active & reg_init_done &
                         ((reg_fsm_mode_current_state == ENUM_ST_MODE_READY) |
                          (reg_fsm_mode_current_state == ENUM_ST_MODE_HOLD));
-  // A command before the initialization is rejected.
-  assign w_cmd_reject = i_ck_tick & i_cmd_go & (reg_cmd_hold == 3'd0) & ~reg_op_active & ~reg_init_done &
+  // A command before the initialization is rejected, and so is a command that waits when the
+  // controller stops: it would block the accepted segments, and the stop would never end.
+  assign w_cmd_reject = i_ck_tick & i_cmd_go & (reg_cmd_hold == 3'd0) & ~reg_op_active &
+                        (~reg_init_done | (reg_fsm_mode_current_state == ENUM_ST_MODE_STOP)) &
                         (reg_fsm_tx_current_state == ENUM_ST_TX_IDLE);
   // Chip select of the command, forced to 0 with one chip select.
   assign w_cmd_cs     = i_cmd_cs & (PARA_NUM_CS == LPARA_TWO_CS);
@@ -891,6 +901,7 @@ module m_vlsit_hyperbus_ctrl #(
         w_pick_cs    = reg_cs;
         w_pick_waddr = reg_waddr;
         w_pick_units = reg_units_left;
+        w_pick_wrap  = reg_wrap;
       end
       5'b01???: begin
         w_pick_cs    = reg_init_idx[0];
@@ -929,7 +940,7 @@ module m_vlsit_hyperbus_ctrl #(
         w_pick_src   = LPARA_SRC_RD;
         w_pick_kind  = 2'(LPARA_KIND_MRD);
         w_pick_cs    = i_rd_seg_cs;
-        w_pick_waddr = {1'b0, i_rd_seg_addr[31:1]};
+        w_pick_waddr = i_rd_seg_addr >> LPARA_UNIT_LOG2;
         w_pick_units = i_rd_seg_units;
         w_pick_wrap  = i_rd_seg_wrap;
       end
@@ -938,7 +949,7 @@ module m_vlsit_hyperbus_ctrl #(
         w_pick_src   = LPARA_SRC_WR;
         w_pick_kind  = 2'(LPARA_KIND_MWR);
         w_pick_cs    = i_wr_seg_cs;
-        w_pick_waddr = {1'b0, i_wr_seg_addr[31:1]};
+        w_pick_waddr = i_wr_seg_addr >> LPARA_UNIT_LOG2;
         w_pick_units = i_wr_seg_units;
         w_pick_wrap  = i_wr_seg_wrap;
       end
@@ -962,23 +973,36 @@ module m_vlsit_hyperbus_ctrl #(
   // ---------------------------------------------------------------------------------------------
 
   // Next linear byte address after the units that are still to be scheduled in this transaction.
-  assign w_nxt_baddr = {reg_waddr[30:0], 1'b0} +
+  assign w_nxt_baddr = (reg_waddr << LPARA_UNIT_LOG2) +
                         ((32'(reg_cnt[1:0]) + 32'd1) * LPARA_UNIT_B);
 
+  // The other direction waits. It gets the bus after the current segment when it has priority or
+  // when the bound of the preferred direction is reached, otherwise at the end of the transaction.
+  assign w_oth_wait  = w_kind_wr ? i_rd_seg_valid : i_wr_seg_valid;
+  assign w_dir_yield = (32'(i_arb_mode) == (w_kind_wr ? LPARA_ARB_RD : LPARA_ARB_WR)) |
+                       ((32'(i_arb_mode) == (w_kind_wr ? LPARA_ARB_WR : LPARA_ARB_RD)) &
+                        (32'(reg_consec) >= LPARA_ARB_BOUND));
+
   // A merge is tried while at most 2 data periods remain: same direction, same chip select,
-  // linear, next address, room under the CS#-low limit.
+  // linear, next address, room under the CS#-low limit, no waiting device command. While the
+  // other direction waits, only a segment that fits completely is merged, so that no remainder
+  // keeps the bus.
   always_comb begin : p_com_merge
     w_merge_rd    = 1'b0;
     w_merge_wr    = 1'b0;
     w_merge_units = '0;
     if (i_merge_en && (reg_fsm_tx_current_state == ENUM_ST_TX_DATA) && !reg_wrap &&
         (reg_cnt <= 10'd2) && (reg_dcap != 10'd0)) begin
-      if ((32'(reg_kind) == LPARA_KIND_MRD) && i_rd_seg_valid && !i_rd_seg_wrap &&
+      if ((32'(reg_kind) == LPARA_KIND_MRD) && !i_cmd_go &&
+          !(w_oth_wait && (w_dir_yield || (i_rd_seg_units > {2'b00, reg_dcap}))) &&
+          i_rd_seg_valid && !i_rd_seg_wrap &&
           (i_rd_seg_cs == reg_cs) && (i_rd_seg_addr == w_nxt_baddr)) begin
         w_merge_rd    = 1'b1;
         w_merge_units = i_rd_seg_units;
       end
-      if ((32'(reg_kind) == LPARA_KIND_MWR) && i_wr_seg_valid && !i_wr_seg_wrap &&
+      if ((32'(reg_kind) == LPARA_KIND_MWR) && !i_cmd_go &&
+          !(w_oth_wait && (w_dir_yield || (i_wr_seg_units > {2'b00, reg_dcap}))) &&
+          i_wr_seg_valid && !i_wr_seg_wrap &&
           (i_wr_seg_cs == reg_cs) && (i_wr_seg_addr == w_nxt_baddr)) begin
         w_merge_wr    = 1'b1;
         w_merge_units = i_wr_seg_units;
@@ -1073,6 +1097,8 @@ module m_vlsit_hyperbus_ctrl #(
 
   // Latency of the transaction: twice the initial latency in fixed mode or when the device
   // raised RWDS in the command and address phase, otherwise the initial latency (REQ-MEM-011).
+  // The level is used in the first LAT period. At ck_div = 2 it is sampled t_css + 1.5 CK periods
+  // after CS# falls, because a device may need up to 12 ns to drive it.
   assign w_lat_nxt = (w_c_fixed_lat | (|i_rwds_smp)) ? {w_c_init_lat, 1'b0} :
                                                        {1'b0, w_c_init_lat};
 
@@ -1081,6 +1107,14 @@ module m_vlsit_hyperbus_ctrl #(
   assign w_css      = (w_c_t_css == 8'd0) ? 9'd1 : {1'b0, w_c_t_css};
   assign w_dmax_nxt = ({1'b0, w_c_t_csm} > ({8'd0, w_css} + 17'd4 + {11'd0, w_lat_nxt})) ?
                       ({1'b0, w_c_t_csm} - ({8'd0, w_css} + 17'd4 + {11'd0, w_lat_nxt})) : 17'd1;
+
+  // Next device address: linear, or inside the wrap group for a wrapped segment. The group is a
+  // whole number of units (at most 64) and a power of two, so the units minus 1 are its mask. A
+  // wrapped segment that is split at the CS#-low limit goes on inside its group.
+  assign w_waddr_inc = reg_waddr + 32'd1;
+  assign w_waddr_nxt = reg_wrap ? {reg_waddr[31:7], ((reg_waddr[6:0] & ~reg_wmask) |
+                                                     (w_waddr_inc[6:0] & reg_wmask))} :
+                                  w_waddr_inc;
 
   // Data periods of this transaction: the units still to send, limited by the room.
   assign w_d = (reg_units_left >= {2'b00, reg_dmax}) ? reg_dmax : reg_units_left[9:0];
@@ -1093,7 +1127,9 @@ module m_vlsit_hyperbus_ctrl #(
       reg_waddr       <= 32'd0;
       reg_units_left  <= '0;
       reg_wrap        <= 1'b0;
+      reg_wmask       <= 7'd0;
       reg_cnt         <= 10'd0;
+      reg_lat_first   <= 1'b0;
       reg_dmax        <= 10'd1;
       reg_dcap        <= 10'd0;
       reg_wdata       <= 16'd0;
@@ -1119,6 +1155,7 @@ module m_vlsit_hyperbus_ctrl #(
               reg_isinit      <= (w_pick_src == LPARA_SRC_INIT);
               reg_iscmd       <= (w_pick_src == LPARA_SRC_CMD);
               reg_start_waddr <= w_pick_waddr;
+              reg_wmask       <= w_pick_wrap ? (w_pick_units[6:0] - 7'd1) : 7'd0;
               reg_segs        <= ((w_pick_src == LPARA_SRC_RD) || (w_pick_src == LPARA_SRC_WR)) ?
                                  10'd1 : 10'd0;
             end
@@ -1137,7 +1174,6 @@ module m_vlsit_hyperbus_ctrl #(
           reg_cnt <= (reg_cnt == 10'd0) ? 10'd0 : (reg_cnt - 10'd1);
         end
         ENUM_ST_TX_CA2: begin
-          reg_dmax <= w_dmax_nxt[9:0];
           if (32'(reg_kind) == LPARA_KIND_RWR) begin
             reg_cnt  <= 10'd0;
             reg_dcap <= 10'd0;
@@ -1145,11 +1181,17 @@ module m_vlsit_hyperbus_ctrl #(
             // The first CK period of the data phase is the last period of the latency count:
             // the device samples the first write byte at the rising edge that ends the count
             // (the model of the S27KS0641 starts at that edge), so the LAT state is one shorter.
-            reg_cnt <= 10'(w_lat_nxt) - 10'd2;
+            // The count starts with the initial latency; the first LAT period corrects it.
+            reg_cnt       <= 10'(w_c_init_lat) - 10'd2;
+            reg_lat_first <= 1'b1;
           end
         end
         ENUM_ST_TX_LAT: begin
-          if (reg_cnt == 10'd0) begin
+          reg_lat_first <= 1'b0;
+          if (reg_lat_first) begin
+            reg_cnt  <= 10'(w_lat_nxt) - 10'(LPARA_LAT_DONE);
+            reg_dmax <= w_dmax_nxt[9:0];
+          end else if (reg_cnt == 10'd0) begin
             reg_cnt  <= w_d - 10'd1;
             reg_dcap <= reg_dmax - w_d;
           end else begin
@@ -1157,12 +1199,14 @@ module m_vlsit_hyperbus_ctrl #(
           end
         end
         ENUM_ST_TX_DATA: begin
-          reg_waddr <= reg_waddr + LPARA_WORDS_UNIT;
+          reg_waddr <= w_waddr_nxt;
           reg_cnt   <= (reg_cnt + w_merge_add) - 10'd1;
           if (w_merge_ok) begin
             reg_units_left <= (reg_units_left + w_merge_units) - 12'd1;
             reg_dcap       <= reg_dcap - w_merge_add;
             reg_segs       <= reg_segs + 10'd1;
+            reg_consec     <= (32'(reg_consec) >= LPARA_ARB_BOUND) ? reg_consec :
+                                                                     (reg_consec + 4'd1);
           end else begin
             reg_units_left <= reg_units_left - 12'd1;
           end
@@ -1214,7 +1258,8 @@ module m_vlsit_hyperbus_ctrl #(
   // ---------------------------------------------------------------------------------------------
 
   // Command and address of the transaction: read or write, memory or register space, linear or
-  // wrapped, word address (REF-001). CA[15:3] are reserved and sent as 0.
+  // wrapped, and the address in device units: 16-bit words on x8 (REF-001), 32-bit double words on
+  // x16. CA[15:3] are reserved and sent as 0.
   always_comb begin : p_com_ca
     w_ca         = 48'd0;
     w_ca[47]     = w_kind_rd;
@@ -1246,14 +1291,14 @@ module m_vlsit_hyperbus_ctrl #(
     w_ca_unit[PARA_MEM_DQ_W +: 8] = w_ca_b;
   end
 
-  // Data of a register write: one word, big endian on x8 (byte A first), on the 16-bit beat in
-  // x16, repeated in the second beat.
+  // Data of a register access: one 16-bit word on DQ[7:0], upper byte first, in both widths. On x16
+  // the upper byte lane carries no register data.
   if (PARA_MEM_DQ_W == 32'd8) begin : gen_regw_x8
     assign w_regw_unit = {reg_wdata[7:0], reg_wdata[15:8]};
     assign w_word_in   = {i_cap_data[7:0], i_cap_data[15:8]};
   end else begin : gen_regw_x16
-    assign w_regw_unit = {reg_wdata, reg_wdata};
-    assign w_word_in   = i_cap_data[15:0];
+    assign w_regw_unit = {8'h00, reg_wdata[7:0], 8'h00, reg_wdata[15:8]};
+    assign w_word_in   = {i_cap_data[7:0], i_cap_data[23:16]};
   end
 
   // The pin state of the next CK period from the current transaction state.
@@ -1513,7 +1558,8 @@ module m_vlsit_hyperbus_ctrl #(
   // Byte address of the first byte of the transaction (the register word address for a register
   // command), including the offset of chip select 1.
   assign w_log_baddr = ((32'(reg_kind) == LPARA_KIND_MRD) || (32'(reg_kind) == LPARA_KIND_MWR)) ?
-                       ({reg_start_waddr[30:0], 1'b0} + (reg_cs ? PARA_MEM_SIZE_BYTES : 32'd0)) :
+                       ((reg_start_waddr << LPARA_UNIT_LOG2) +
+                        (reg_cs ? PARA_MEM_SIZE_BYTES : 32'd0)) :
                        reg_start_waddr;
 
   // Event pulses (one clock), the abort of the open AXI requests and the log.

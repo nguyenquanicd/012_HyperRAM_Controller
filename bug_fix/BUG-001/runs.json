@@ -1,0 +1,69 @@
+{
+  "max_tests": 5,
+  "runs": [
+    {
+      "run_id": "before/x16-basic_NODPD",
+      "test": "basic",
+      "config": "x16 +NODPD",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "after_a/x16-basic_NODPD",
+      "test": "basic",
+      "config": "x16 +NODPD",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "before/x16-rand",
+      "test": "rand",
+      "config": "x16",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "after_a/x16-rand",
+      "test": "rand",
+      "config": "x16",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "before/x16w64b64-rand",
+      "test": "rand",
+      "config": "x16w64b64",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "after_a/x16w64b64-rand",
+      "test": "rand",
+      "config": "x16w64b64",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "before/x16cs2-rand",
+      "test": "rand",
+      "config": "x16cs2",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "after_a/x16cs2-rand",
+      "test": "rand",
+      "config": "x16cs2",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    }
+  ]
+}
