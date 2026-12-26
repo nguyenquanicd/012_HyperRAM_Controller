@@ -1,0 +1,37 @@
+{
+  "max_tests": 5,
+  "runs": [
+    {
+      "run_id": "old_elab/elaboration-PARA_NUM_CS_3",
+      "test": "PARA_NUM_CS=3",
+      "config": "elaboration",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "param_check/elaboration-PARA_NUM_CS_3",
+      "test": "PARA_NUM_CS=3",
+      "config": "elaboration",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "old_elab/elaboration-PARA_WR_BUF_BYTES_96",
+      "test": "PARA_WR_BUF_BYTES=96",
+      "config": "elaboration",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "param_check/elaboration-PARA_WR_BUF_BYTES_96",
+      "test": "PARA_WR_BUF_BYTES=96",
+      "config": "elaboration",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    }
+  ]
+}

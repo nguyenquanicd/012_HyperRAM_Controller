@@ -1,0 +1,37 @@
+{
+  "max_tests": 5,
+  "runs": [
+    {
+      "run_id": "before1/x8-idle",
+      "test": "idle",
+      "config": "x8",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "final/x8-idle",
+      "test": "idle",
+      "config": "x8",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "before1/x8-idle_DIV_8",
+      "test": "idle",
+      "config": "x8 +DIV=8",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "final/x8-idle_DIV_8",
+      "test": "idle",
+      "config": "x8 +DIV=8",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    }
+  ]
+}

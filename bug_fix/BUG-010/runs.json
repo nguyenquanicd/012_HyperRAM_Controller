@@ -1,0 +1,21 @@
+{
+  "max_tests": 5,
+  "runs": [
+    {
+      "run_id": "before1/x8cs2-resume",
+      "test": "resume",
+      "config": "x8cs2",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "final/x8cs2-resume",
+      "test": "resume",
+      "config": "x8cs2",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    }
+  ]
+}

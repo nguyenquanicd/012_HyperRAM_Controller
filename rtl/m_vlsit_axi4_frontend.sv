@@ -65,9 +65,10 @@ module m_vlsit_axi4_frontend #(
   localparam logic [31:0] LPARA_RD_UNITS     = PARA_RD_BUF_BYTES / LPARA_UNIT_BYTES,
   localparam logic [31:0] LPARA_WR_PTR_W     = $clog2(LPARA_WR_UNITS),
   localparam logic [31:0] LPARA_RD_PTR_W     = $clog2(LPARA_RD_UNITS),
-  localparam logic [31:0] LPARA_MAXSEG_WR    = PARA_WR_BUF_BYTES - LPARA_UNIT_BYTES,
-  localparam logic [31:0] LPARA_MAXSEG_RD    = PARA_RD_BUF_BYTES - LPARA_UNIT_BYTES,
+  localparam logic [31:0] LPARA_MAXSEG_WR    = PARA_WR_BUF_BYTES / 32'd2,
+  localparam logic [31:0] LPARA_MAXSEG_RD    = PARA_RD_BUF_BYTES / 32'd2,
   localparam logic [31:0] LPARA_BYTES_W      = 32'd12,
+  localparam logic [31:0] LPARA_SEGCNT_W     = 32'd8,
   localparam logic [31:0] LPARA_RESP_OKAY    = 32'd0,
   localparam logic [31:0] LPARA_RESP_SLVERR  = 32'd2,
   localparam logic [31:0] LPARA_RESP_DECERR  = 32'd3,
@@ -173,6 +174,7 @@ module m_vlsit_axi4_frontend #(
   output logic                        o_fe_idle,
   output logic                        o_evt_decerr,
   output logic                        o_evt_slverr,
+  output logic                        o_evt_wr_lost,
   output logic [15:0]                 o_err_cnt_decerr,
   output logic [15:0]                 o_err_cnt_slverr,
   output logic [LPARA_AXI_ADDR_W-1:0] o_err_ra_addr,
@@ -216,8 +218,8 @@ module m_vlsit_axi4_frontend #(
   logic [1:0]                  reg_wq_rej   [3:0];
   logic [LPARA_AXI_ADDR_W-1:0] reg_wq_lo    [3:0];
   logic [LPARA_AXI_ADDR_W-1:0] reg_wq_hi    [3:0];
-  logic [4:0]                  reg_wq_niss  [3:0];
-  logic [4:0]                  reg_wq_ncmp  [3:0];
+  logic [LPARA_SEGCNT_W-1:0]   reg_wq_niss  [3:0];
+  logic [LPARA_SEGCNT_W-1:0]   reg_wq_ncmp  [3:0];
   logic [3:0]                  reg_wq_vld;
   logic [3:0]                  reg_wq_ddone;
   logic [3:0]                  reg_wq_bdone;
@@ -458,6 +460,7 @@ module m_vlsit_axi4_frontend #(
   logic [LPARA_AXI_ID_W-1:0]   reg_wi_id;
   logic                        reg_evt_decerr;
   logic                        reg_evt_slverr;
+  logic                        reg_evt_wr_lost;
 
   // ---------------------------------------------------------------------------------------------
   // Functions (shared by the read and the write side, so that both sides split alike)
@@ -469,6 +472,15 @@ module m_vlsit_axi4_frontend #(
       f_size_clip = 3'(LPARA_BUS_LOG2);
     else
       f_size_clip = a_size;
+  endfunction
+
+  // f_copy_bytes: bytes of one copy step, the smallest of the bytes the beat, the segment and the
+  // unit still have.
+  function automatic logic [3:0] f_copy_bytes(input logic [3:0] a_beat, input logic [11:0] a_seg,
+                                              input logic [3:0] a_unit);
+    logic [3:0] w_min;
+    w_min        = (a_seg < 12'(a_beat)) ? 4'(a_seg) : a_beat;
+    f_copy_bytes = (a_unit < w_min) ? a_unit : w_min;
   endfunction
 
   // f_lo33: lowest byte of the request. A wrapped burst starts at its wrap boundary.
@@ -492,16 +504,28 @@ module m_vlsit_axi4_frontend #(
       f_hi33 = ({1'b0, a_addr} & ~nbm) + 33'(a_tot) - 33'd1;
   endfunction
 
+  // f_cnt_sat: 16-bit error counter plus the events of a read and a write, saturating.
+  function automatic logic [15:0] f_cnt_sat(input logic [15:0] a_cnt, input logic a_rd,
+                                            input logic a_wr);
+    logic [16:0] sum;
+    sum       = {1'b0, a_cnt} + 17'(a_rd) + 17'(a_wr);
+    f_cnt_sat = sum[16] ? 16'hFFFF : sum[15:0];
+  endfunction
+
   // f_seg_bytes: size of the next segment, the smallest of the bytes left in the piece, the bytes
-  // left in the device page, the bytes left in the chip select and the buffer limit. A wrapped
-  // segment is never cut (its size is at most 128 bytes).
+  // left in the device page, the bytes left in the chip select and the bytes left to the next
+  // multiple of half the buffer. Half a buffer lets one segment fill while the other one drains,
+  // so that a long burst continues without a gap. A wrapped segment is never cut (its size is at
+  // most the buffer size).
   function automatic logic [11:0] f_seg_bytes(input logic [31:0] a_addr,
                                               input logic [11:0] a_rem,
                                               input logic        a_wseg,
                                               input logic [31:0] a_max);
     logic [31:0] page_rem;
     logic [31:0] cs_rem;
+    logic [31:0] max_rem;
     logic [31:0] n_seg;
+    max_rem  = a_max - (a_addr & (a_max - 32'd1));
     page_rem = PARA_PAGE_BYTES - (a_addr & (PARA_PAGE_BYTES - 32'd1));
     cs_rem   = 32'hFFFF_FFFF;
     if ((PARA_NUM_CS == LPARA_TWO_CS) && (a_addr < PARA_MEM_SIZE_BYTES))
@@ -513,8 +537,8 @@ module m_vlsit_axi4_frontend #(
     if (cs_rem < n_seg) begin
       n_seg = cs_rem;
     end
-    if (a_max < n_seg) begin
-      n_seg = a_max;
+    if (max_rem < n_seg) begin
+      n_seg = max_rem;
     end
     if (a_wseg) begin
       n_seg = {20'd0, a_rem};
@@ -572,10 +596,12 @@ module m_vlsit_axi4_frontend #(
     w_ar_lo33    = f_lo33(i_axi_araddr, w_ar_tot, w_ar_wrap_ok);
     w_ar_hi33    = f_hi33(i_axi_araddr, w_ar_tot, w_ar_szc, w_ar_wrap_ok);
     w_ar_rej     = 2'(LPARA_RESP_OKAY);
-    if ((32'(i_axi_arburst) != LPARA_BURST_INCR) && (32'(i_axi_arburst) != LPARA_BURST_WRAP))
-      w_ar_rej = 2'(LPARA_RESP_SLVERR);
-    if (w_ar_hi33 >= 33'(PARA_NUM_CS * PARA_MEM_SIZE_BYTES))
+    if (w_ar_hi33 >= 33'(PARA_NUM_CS * PARA_MEM_SIZE_BYTES)) begin
       w_ar_rej = 2'(LPARA_RESP_DECERR);
+    end else if ((32'(i_axi_arburst) != LPARA_BURST_INCR) &&
+                 (32'(i_axi_arburst) != LPARA_BURST_WRAP)) begin
+      w_ar_rej = 2'(LPARA_RESP_SLVERR);
+    end
   end
 
   // Handshake of the AR channel: a request is taken when the queue has a free entry, the
@@ -613,10 +639,12 @@ module m_vlsit_axi4_frontend #(
     w_aw_lo33    = f_lo33(i_axi_awaddr, w_aw_tot, w_aw_wrap_ok);
     w_aw_hi33    = f_hi33(i_axi_awaddr, w_aw_tot, w_aw_szc, w_aw_wrap_ok);
     w_aw_rej     = 2'(LPARA_RESP_OKAY);
-    if ((32'(i_axi_awburst) != LPARA_BURST_INCR) && (32'(i_axi_awburst) != LPARA_BURST_WRAP))
-      w_aw_rej = 2'(LPARA_RESP_SLVERR);
-    if (w_aw_hi33 >= 33'(PARA_NUM_CS * PARA_MEM_SIZE_BYTES))
+    if (w_aw_hi33 >= 33'(PARA_NUM_CS * PARA_MEM_SIZE_BYTES)) begin
       w_aw_rej = 2'(LPARA_RESP_DECERR);
+    end else if ((32'(i_axi_awburst) != LPARA_BURST_INCR) &&
+                 (32'(i_axi_awburst) != LPARA_BURST_WRAP)) begin
+      w_aw_rej = 2'(LPARA_RESP_SLVERR);
+    end
   end
 
   // Handshake of the AW channel.
@@ -974,11 +1002,8 @@ module m_vlsit_axi4_frontend #(
   // Copy step: bytes taken from the head unit into the beat, the smallest of the bytes the beat
   // still needs, the bytes the segment still has and the bytes the unit still has.
   always_comb begin : p_com_rg_copy
-    w_rg_n = w_rg_nbeat - reg_rg_have;
-    if (reg_rg_segrem < 12'(w_rg_n))
-      w_rg_n = 4'(reg_rg_segrem);
-    if ((4'(LPARA_UNIT_BYTES) - 4'(reg_rg_uoff)) < w_rg_n)
-      w_rg_n = 4'(LPARA_UNIT_BYTES) - 4'(reg_rg_uoff);
+    w_rg_n = f_copy_bytes(w_rg_nbeat - reg_rg_have, reg_rg_segrem,
+                          4'(LPARA_UNIT_BYTES) - 4'(reg_rg_uoff));
     w_rg_copy = w_rg_ent_v & reg_rg_started & ~w_rg_errm & ~reg_rg_accfull & reg_rg_segld &
                 (reg_rd_cnt != '0);
     w_rg_have_nxt   = reg_rg_have + w_rg_n;
@@ -1169,16 +1194,16 @@ module m_vlsit_axi4_frontend #(
     // Counters of entry gen_i.
     always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_wq_cnt
       if (!i_rst_n_core) begin
-        reg_wq_niss[gen_i] <= 5'd0;
-        reg_wq_ncmp[gen_i] <= 5'd0;
+        reg_wq_niss[gen_i] <= '0;
+        reg_wq_ncmp[gen_i] <= '0;
       end else if (w_wq_set[gen_i]) begin
-        reg_wq_niss[gen_i] <= 5'd0;
-        reg_wq_ncmp[gen_i] <= 5'd0;
+        reg_wq_niss[gen_i] <= '0;
+        reg_wq_ncmp[gen_i] <= '0;
       end else begin
         if (w_wd_push && (reg_wq_dp == 2'(gen_i)))
-          reg_wq_niss[gen_i] <= reg_wq_niss[gen_i] + 5'd1;
+          reg_wq_niss[gen_i] <= reg_wq_niss[gen_i] + 1'b1;
         if (i_wr_seg_done && w_cmp_hit && (w_cmp_idx == 2'(gen_i)))
-          reg_wq_ncmp[gen_i] <= reg_wq_ncmp[gen_i] + 5'd1;
+          reg_wq_ncmp[gen_i] <= reg_wq_ncmp[gen_i] + 1'b1;
       end
     end
   end
@@ -1277,9 +1302,9 @@ module m_vlsit_axi4_frontend #(
                        ~reg_wg_segend & ~i_abort;
 
   // W channel handshake. A rejected or aborted write consumes its beats; a normal write takes a
-  // beat into the beat register when it is free.
+  // beat into the beat register when it is free or when its last bytes leave it in this clock.
   assign o_axi_wready   = reg_wg_started & ~reg_wg_wdone &
-                          (w_wd_drain | (w_wd_norm & ~reg_wb_valid));
+                          (w_wd_drain | (w_wd_norm & (~reg_wb_valid | w_wd_cmpl)));
   // Accepted W beat and the position of the last beat.
   assign w_wd_wacc      = i_axi_wvalid & o_axi_wready;
   assign w_wd_wlast_now = (reg_wg_abeat == w_wd_len);
@@ -1291,11 +1316,8 @@ module m_vlsit_axi4_frontend #(
     w_wd_nb    = 4'd1 << w_wd_size;
     w_wd_nbeat = w_wd_nb - (4'(reg_wg_a7) & (w_wd_nb - 4'd1));
     w_wd_pos   = 4'(reg_wg_a7 & 7'(LPARA_AXI_STRB_W - 32'd1)) + reg_wg_have;
-    w_wd_cn    = w_wd_nbeat - reg_wg_have;
-    if (reg_wg_segrem < 12'(w_wd_cn))
-      w_wd_cn = 4'(reg_wg_segrem);
-    if ((4'(LPARA_UNIT_BYTES) - 4'(reg_wg_woff)) < w_wd_cn)
-      w_wd_cn = 4'(LPARA_UNIT_BYTES) - 4'(reg_wg_woff);
+    w_wd_cn    = f_copy_bytes(w_wd_nbeat - reg_wg_have, reg_wg_segrem,
+                              4'(LPARA_UNIT_BYTES) - 4'(reg_wg_woff));
     w_wd_open  = reg_wg_first | (reg_wg_woff == 3'd0);
     w_wd_copy  = w_wd_norm & reg_wg_started & reg_wg_segact & reg_wb_valid & ~i_abort &
                  (~w_wd_open | (32'(reg_wr_cnt) < LPARA_WR_UNITS));
@@ -1434,7 +1456,7 @@ module m_vlsit_axi4_frontend #(
             reg_wg_segend <= 1'b1;
           end
           if (w_wd_cmpl) begin
-            reg_wb_valid <= 1'b0;
+            reg_wb_valid <= w_wd_wacc;
             reg_wg_have  <= 4'd0;
             reg_wg_a7    <= w_wd_a7_nxt;
             if (reg_wb_last)
@@ -1612,21 +1634,20 @@ module m_vlsit_axi4_frontend #(
       reg_wi_id      <= '0;
       reg_evt_decerr <= 1'b0;
       reg_evt_slverr <= 1'b0;
+      reg_evt_wr_lost <= 1'b0;
     end else begin
       reg_evt_decerr <= (w_ar_acc & (w_ar_rej == 2'(LPARA_RESP_DECERR))) |
                         (w_aw_acc & (w_aw_rej == 2'(LPARA_RESP_DECERR)));
       reg_evt_slverr <= (w_ar_acc & (w_ar_rej == 2'(LPARA_RESP_SLVERR))) |
                         (w_aw_acc & (w_aw_rej == 2'(LPARA_RESP_SLVERR)));
-      if ((w_ar_acc && (w_ar_rej == 2'(LPARA_RESP_DECERR))) ||
-          (w_aw_acc && (w_aw_rej == 2'(LPARA_RESP_DECERR)))) begin
-        if (reg_cnt_decerr != 16'hFFFF)
-          reg_cnt_decerr <= reg_cnt_decerr + 16'd1;
-      end
-      if ((w_ar_acc && (w_ar_rej == 2'(LPARA_RESP_SLVERR))) ||
-          (w_aw_acc && (w_aw_rej == 2'(LPARA_RESP_SLVERR)))) begin
-        if (reg_cnt_slverr != 16'hFFFF)
-          reg_cnt_slverr <= reg_cnt_slverr + 16'd1;
-      end
+      // A read and a write can be rejected in the same clock, so a counter adds up to 2.
+      reg_cnt_decerr <= f_cnt_sat(reg_cnt_decerr, w_ar_acc & (w_ar_rej == 2'(LPARA_RESP_DECERR)),
+                                  w_aw_acc & (w_aw_rej == 2'(LPARA_RESP_DECERR)));
+      reg_cnt_slverr <= f_cnt_sat(reg_cnt_slverr, w_ar_acc & (w_ar_rej == 2'(LPARA_RESP_SLVERR)),
+                                  w_aw_acc & (w_aw_rej == 2'(LPARA_RESP_SLVERR)));
+      // An abort drops a write that was already answered with OKAY (posted), REQ-FUNC-002.
+      reg_evt_wr_lost <= |(w_wq_abtset & ~reg_wq_abt & (reg_wq_bdone |
+                           (w_b_load ? (4'b0001 << reg_wq_bp) : 4'b0000)));
       if (w_ar_acc && (w_ar_rej != 2'd0)) begin
         reg_ra_addr  <= i_axi_araddr;
         reg_ri_valid <= 1'b1;
@@ -1645,6 +1666,7 @@ module m_vlsit_axi4_frontend #(
   // Error outputs toward the register file.
   assign o_evt_decerr     = reg_evt_decerr;
   assign o_evt_slverr     = reg_evt_slverr;
+  assign o_evt_wr_lost    = reg_evt_wr_lost;
   assign o_err_cnt_decerr = reg_cnt_decerr;
   assign o_err_cnt_slverr = reg_cnt_slverr;
   assign o_err_ra_addr    = reg_ra_addr;

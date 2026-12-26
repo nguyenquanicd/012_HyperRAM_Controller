@@ -1,0 +1,85 @@
+{
+  "max_tests": 5,
+  "runs": [
+    {
+      "run_id": "before1/x8-ckctr_DIV_4",
+      "test": "ckctr",
+      "config": "x8 +DIV=4",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "final/x8-ckctr_DIV_4",
+      "test": "ckctr",
+      "config": "x8 +DIV=4",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "before1/x8-ckctr_DIV_6",
+      "test": "ckctr",
+      "config": "x8 +DIV=6",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "final/x8-ckctr_DIV_6",
+      "test": "ckctr",
+      "config": "x8 +DIV=6",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "before1/x8-ckctr_DIV_8",
+      "test": "ckctr",
+      "config": "x8 +DIV=8",
+      "seed": "default",
+      "rtl": "before",
+      "result": "FAIL"
+    },
+    {
+      "run_id": "final/x8-ckctr_DIV_8",
+      "test": "ckctr",
+      "config": "x8 +DIV=8",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "before1/x8-ckctr_DIV_2",
+      "test": "ckctr",
+      "config": "x8 +DIV=2",
+      "seed": "default",
+      "rtl": "before",
+      "result": "PASS"
+    },
+    {
+      "run_id": "final/x8-ckctr_DIV_2",
+      "test": "ckctr",
+      "config": "x8 +DIV=2",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    },
+    {
+      "run_id": "before1/x8-rand_DIV_6",
+      "test": "rand",
+      "config": "x8 +DIV=6",
+      "seed": "default",
+      "rtl": "before",
+      "result": "PASS"
+    },
+    {
+      "run_id": "final/x8-rand_DIV_6",
+      "test": "rand",
+      "config": "x8 +DIV=6",
+      "seed": "default",
+      "rtl": "after",
+      "result": "PASS"
+    }
+  ]
+}

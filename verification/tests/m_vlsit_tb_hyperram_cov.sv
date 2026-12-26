@@ -5,7 +5,7 @@
  * AI Flow Page : https://github.com/nguyenquanicd/VLSIT_RTL_Generator_AI_Model
  * Date         : 2026-11-04
  * Description  : Coverage testbench of m_vlsit_hyperram_controller with the behavioral device
- *                m_vlsit_hr_model (verification code, not synthesizable). The stimulus and the
+ *                m_vlsit_hr_dev_model (verification code, not synthesizable). The stimulus and the
  *                expected values come from the specification (AXI4 rules for beat addresses and
  *                byte lanes, response codes of Section 12, register map of Section 11); the
  *                data check compares every byte read with the byte last written to the address.
@@ -158,16 +158,18 @@ module m_vlsit_tb_hyperram_cov #(
   );
 
   generate for (genvar g = 0; g < PARA_NCS; g++) begin : gen_dev
-    m_vlsit_hr_model #(
-      .PARA_DQ_W (PARA_DQ),
-      .PARA_MEM_B(LPARA_MEM_B)
+    m_vlsit_hr_dev_model #(
+      .DQ  (PARA_DQ),
+      .SIZE(LPARA_MEM_B)
     ) u_dev (
-      .i_rst_n_mem(rst_n_mem), .i_cs_n(cs_n[g]), .i_ck(ck),
-      .i_dq(dq_o), .i_rwds(rwds_o),
-      .o_dq(m_dq[g*PARA_DQ +: PARA_DQ]), .o_dq_oe(m_dq_oe[g]),
-      .o_rwds(m_rwds[g*(PARA_DQ/8) +: PARA_DQ/8]), .o_rwds_oe(m_rwds_oe[g]),
-      .i_no_data(no_data), .i_force_collide(force_collide)
+      .rst_n(rst_n_mem), .cs_n(cs_n[g]), .ck(ck),
+      .dq_i(dq_o), .dq_ie(dq_oe), .rwds_i(rwds_o),
+      .dq_o(m_dq[g*PARA_DQ +: PARA_DQ]), .oe_dq(m_dq_oe[g]),
+      .rwds_o(m_rwds[g*(PARA_DQ/8) +: PARA_DQ/8]), .oe_rwds(m_rwds_oe[g])
     );
+    // Knobs of the model: no read data, refresh collision.
+    always @(no_data) u_dev.mute_all = no_data;
+    always @(force_collide) u_dev.collide_mode = force_collide ? 1 : 0;
   end endgenerate
 
   // ----------------------------------------------------------------------------------------
@@ -488,22 +490,22 @@ module m_vlsit_tb_hyperram_cov #(
     if (!apb_err)
       fail("no PSLVERR on an unaligned read");
     // write with PSTRB not all ones: PSLVERR and no change (Section 11.4)
-    apb_wr(16'h0028, 32'h0000_01FF, 4'h1);
+    apb_wr(16'h0028, 32'h0000_07FF, 4'h1);
     if (!apb_err)
       fail("no PSLVERR on a write with partial strobes");
-    apb_chk(16'h0028, 32'h0000_0000, 32'h0000_01FF);
+    apb_chk(16'h0028, 32'h0000_0000, 32'h0000_07FF);
     // read-only register write: no change
     apb_wr(16'h0004, 32'hFFFF_FFFF);
-    apb_wr(16'h0028, 32'h0000_01FF);
+    apb_wr(16'h0028, 32'h0000_07FF);
     if (apb_err)
       fail("PSLVERR on a normal write");
-    apb_chk(16'h0028, 32'h0000_01FF, 32'h0000_01FF);
+    apb_chk(16'h0028, 32'h0000_07FF, 32'h0000_07FF);
     // interrupt injection, mask, clear
     apb_wr(16'h0030, 32'h0000_0020);
     apb_rd(16'h0024, v);
     apb_rd(16'h002C, v);
     apb_wr(16'h0030, 32'h0);
-    apb_wr(16'h0024, 32'h0000_01FF);
+    apb_wr(16'h0024, 32'h0000_07FF);
     apb_wr(16'h0028, 32'h0);
     // error counters and logs
     apb_rd(16'h0034, v);
@@ -585,8 +587,8 @@ module m_vlsit_tb_hyperram_cov #(
   // Interrupt registers: injection of every cause, mask, status and clear (REQ-CSR-004)
   task automatic irq_walk;
     logic [31:0] v;
-    apb_wr(16'h0028, 32'h0000_01FF);
-    for (int k = 0; k < 9; k++) begin
+    apb_wr(16'h0028, 32'h0000_07FF);
+    for (int k = 0; k < 11; k++) begin
       apb_wr(16'h0030, 32'h1 << k);
       apb_rd(16'h0024, v);
       if (v[k] !== 1'b1)
@@ -602,11 +604,11 @@ module m_vlsit_tb_hyperram_cov #(
       if (v[k] !== 1'b0)
         fail($sformatf("cause %0d not cleared (%08h)", k, v));
     end
-    apb_wr(16'h0030, 32'h0000_01FF);
+    apb_wr(16'h0030, 32'h0000_07FF);
     apb_wr(16'h0028, 32'h0000_0000);
-    apb_chk(16'h002C, 32'h0, 32'h1FF);
+    apb_chk(16'h002C, 32'h0, 32'h7FF);
     apb_wr(16'h0030, 32'h0);
-    apb_wr(16'h0024, 32'h0000_01FF);
+    apb_wr(16'h0024, 32'h0000_07FF);
   endtask
 
   // Traffic over a wide address range so that every address bit changes
@@ -626,7 +628,7 @@ module m_vlsit_tb_hyperram_cov #(
   task automatic timeout_test(input int act);
     logic [31:0] v;
     ctrl_start(1'b0, 4, 1'b0, 1'b1, 0, 48, 0, act);
-    apb_wr(16'h0028, 32'h0000_01FF);
+    apb_wr(16'h0028, 32'h0000_07FF);
     no_data = 1;
     axi_rd(512, 7, 2, 1, 7, 2);
     no_data = 0;
@@ -639,7 +641,7 @@ module m_vlsit_tb_hyperram_cov #(
       fail($sformatf("no timeout cause in hr_irq_raw (%08h)", v));
     if (act == 0) begin
       apb_wr(16'h0048, 32'h1);
-      apb_wr(16'h0024, 32'h0000_01FF);
+      apb_wr(16'h0024, 32'h0000_07FF);
       apb_wr(16'h0000, 32'h0000_0051);
       repeat (400) @(posedge clk_apb);
     end else begin
@@ -652,7 +654,7 @@ module m_vlsit_tb_hyperram_cov #(
         end
         fail($sformatf("no re-initialization after the timeout hr_sts=%08h", v));
       end
-      apb_wr(16'h0024, 32'h0000_01FF);
+      apb_wr(16'h0024, 32'h0000_07FF);
     end
     // a write needs no device answer after the command phase, so it still completes with OKAY
     no_data = 1;
@@ -660,7 +662,7 @@ module m_vlsit_tb_hyperram_cov #(
     no_data = 0;
     repeat (200) @(posedge clk_apb);
     apb_wr(16'h0048, 32'h1);
-    apb_wr(16'h0024, 32'h0000_01FF);
+    apb_wr(16'h0024, 32'h0000_07FF);
     apb_wr(16'h0000, 32'h0000_0051);
     repeat (400) @(posedge clk_apb);
   endtask
@@ -691,7 +693,7 @@ module m_vlsit_tb_hyperram_cov #(
       apb_wr(16'h0020, 32'h0003_0000);
     end
     apb_rd(16'h0024, v);
-    apb_wr(16'h0024, 32'h0000_01FF);
+    apb_wr(16'h0024, 32'h0000_07FF);
   endtask
 
   // Power-good loss while enabled (REQ-PWR-001), core reset and APB reset
@@ -705,7 +707,7 @@ module m_vlsit_tb_hyperram_cov #(
     apb_rd(16'h0004, v);
     pwr_good = 1;
     repeat (100) @(posedge clk_apb);
-    apb_wr(16'h0024, 32'h0000_01FF);
+    apb_wr(16'h0024, 32'h0000_07FF);
     // core reset while idle, then the APB reset alone
     rst_n_core = 0;
     rst_n_axi = 0;
@@ -752,7 +754,7 @@ module m_vlsit_tb_hyperram_cov #(
     $display("PHASE 1 fixed latency");
     // 1: fixed latency, 7 CK, default arbitration, merge on
     ctrl_start(1'b1, 7, 1'b0, 1'b1, 0);
-    apb_wr(16'h0028, 32'h0000_01FF);
+    apb_wr(16'h0028, 32'h0000_07FF);
     traffic(PARA_NTEST, 0, 8192);
     $display("PHASE error_cases");
     error_cases();
@@ -788,12 +790,12 @@ module m_vlsit_tb_hyperram_cov #(
     apb_rd(16'h0024, v);
     if (!v[5])
       fail($sformatf("no id_mis cause (%08h)", v));
-    apb_wr(16'h0024, 32'h0000_01FF);
+    apb_wr(16'h0024, 32'h0000_07FF);
     ctrl_start(1'b0, 7, 1'b0, 1'b1, 0, 512, 1);
     apb_rd(16'h0024, v);
     if (v[5])
       fail($sformatf("id_mis with a matching ID (%08h)", v));
-    apb_wr(16'h0024, 32'h0000_01FF);
+    apb_wr(16'h0024, 32'h0000_07FF);
     $display("PHASE timeout hold");
     timeout_test(0);
     traffic(4, 0, 8192);

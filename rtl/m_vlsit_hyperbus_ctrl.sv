@@ -56,6 +56,13 @@ module m_vlsit_hyperbus_ctrl #(
   localparam logic [31:0] LPARA_ARB_WR     = 32'd2,
   localparam logic [31:0] LPARA_ARB_BOUND  = 32'd8,
   localparam logic [31:0] LPARA_CSM_MAX    = 32'd800,
+  localparam logic [31:0] LPARA_CSM_OVH    = 32'd5,
+  localparam logic [31:0] LPARA_BUSY_SYNC  = 32'd2,
+  localparam logic [31:0] LPARA_BYTE_W     = 32'd8,
+  localparam logic [31:0] LPARA_CA_TAIL    = 32'd4,
+  localparam logic [31:0] LPARA_MERGE_WIN  = 32'd2,
+  localparam logic [31:0] LPARA_LAT_EARLY  = 32'd2,
+  localparam logic [31:0] LPARA_GO_HOLD    = 32'd4,
   localparam logic [31:0] LPARA_LAT_MIN    = 32'd3,
   localparam logic [31:0] LPARA_LAT_MAX    = 32'd8,
   localparam logic [31:0] LPARA_LAT_3      = 32'd3,
@@ -112,6 +119,7 @@ module m_vlsit_hyperbus_ctrl #(
   output logic                      o_init_busy,
   output logic                      o_init_done,
   output logic                      o_idle,
+  output logic                      o_sts_idle,
   output logic                      o_cfg_valid,
   output logic                      o_memrst_n,
   output logic                      o_hold,
@@ -125,6 +133,7 @@ module m_vlsit_hyperbus_ctrl #(
   output logic                      o_evt_lat_mis,
   output logic                      o_evt_cmd_done,
   output logic                      o_evt_tmo,
+  output logic                      o_evt_cap_ovr,
   output logic                      o_cmd_go_clr,
   output logic                      o_cmd_done_set,
   output logic                      o_cmd_err_set,
@@ -184,6 +193,8 @@ module m_vlsit_hyperbus_ctrl #(
   output logic                      o_accept_en,
   output logic                      o_abort,
   input  wire                       i_fe_idle,
+  input  wire                       i_axi_busy,
+  input  wire                       i_apb_busy,
   input  wire                       i_rd_seg_valid,
   output logic                      o_rd_seg_ready,
   input  wire                       i_rd_seg_cs,
@@ -218,7 +229,8 @@ module m_vlsit_hyperbus_ctrl #(
   output logic                      o_cap_pop,
   output logic                      o_cap_flush,
   input  wire  [LPARA_UNIT_W-1:0]   i_cap_data,
-  input  wire                       i_cap_empty
+  input  wire                       i_cap_empty,
+  input  wire                       i_cap_overrun
 );
 
   // ---------------------------------------------------------------------------------------------
@@ -288,6 +300,19 @@ module m_vlsit_hyperbus_ctrl #(
   logic                       reg_init_done;
   logic                       reg_reinit;
   logic                       reg_en_prev;
+  logic                       reg_en_low;
+  logic                       reg_start_req;
+  logic                       w_en_on;
+  logic                       w_en_rise;
+  logic                       w_resume_take;
+  logic                       w_pins_idle;
+  logic                       reg_pin_act;
+  logic                       w_axi_busy_s;
+  logic                       w_apb_busy_s;
+  logic                       reg_op_fin;
+  logic                       w_cap_ovr;
+  logic                       reg_cap_ovr_lvl;
+  logic                       reg_evt_cap_ovr;
   logic                       w_start_up;
   logic                       w_kill;
   logic                       w_tmo_hit;
@@ -360,6 +385,7 @@ module m_vlsit_hyperbus_ctrl #(
   logic [LPARA_UNIT_W-1:0]    w_regw_unit;
   logic [5:0]                 w_lat_nxt;
   logic [16:0]                w_dmax_nxt;
+  logic [16:0]                w_ovh_nxt;
   logic [9:0]                 w_d;
   logic                       w_kind_wr;
   logic                       w_oth_wait;
@@ -389,6 +415,7 @@ module m_vlsit_hyperbus_ctrl #(
   logic [15:0]                reg_id0_act_0;
   logic [15:0]                reg_id0_act_1;
   logic [9:0]                 reg_done_cnt;
+  logic [9:0]                 reg_done_pnd;
 
   // Events, log and handshakes (registered pulses).
   logic                       reg_evt_init_ok;
@@ -467,10 +494,17 @@ module m_vlsit_hyperbus_ctrl #(
   function automatic logic f_cs_valid(input logic [4:0] a_lat, input logic [15:0] a_t_rh,
                                       input logic [15:0] a_t_rp, input logic [15:0] a_t_rph,
                                       input logic [15:0] a_t_vcs, input logic [7:0] a_t_cshi,
-                                      input logic [15:0] a_t_csm, input logic [15:0] a_t_tmo);
+                                      input logic [15:0] a_t_csm, input logic [7:0]  a_t_css,
+                                      input logic [15:0] a_t_tmo);
+    logic [15:0] css;
+    logic [15:0] csm_min;
+    // Shortest transaction that carries one data unit: CS# before CK, CA, twice the initial
+    // latency, one data period and the tail of a read.
+    css        = (a_t_css == 8'd0) ? 16'd1 : {8'd0, a_t_css};
+    csm_min    = css + 16'(LPARA_CSM_OVH) + {10'd0, a_lat, 1'b0};
     f_cs_valid = (32'(a_lat) >= LPARA_LAT_MIN) & (32'(a_lat) <= LPARA_LAT_MAX) &
                  (a_t_rh != 16'd0) & (a_t_rp != 16'd0) & (a_t_rph != 16'd0) &
-                 (a_t_vcs != 16'd0) & (a_t_cshi != 8'd0) & (a_t_csm != 16'd0) &
+                 (a_t_vcs != 16'd0) & (a_t_cshi != 8'd0) & (a_t_csm >= csm_min) &
                  (32'(a_t_csm) <= LPARA_CSM_MAX) &
                  ~((a_t_tmo != 16'd0) & (32'(a_t_tmo) < LPARA_TMO_MIN));
   endfunction
@@ -575,10 +609,10 @@ module m_vlsit_hyperbus_ctrl #(
 
   // Legality of every field (REQ-MEM-005): the CK divider must be even and at least 2.
   assign w_cs0_valid = f_cs_valid(i_d0_init_lat, i_d0_t_rh, i_d0_t_rp, i_d0_t_rph, i_d0_t_vcs,
-                                  i_d0_t_cshi, i_d0_t_csm, i_d0_t_tmo);
+                                  i_d0_t_cshi, i_d0_t_csm, i_d0_t_css, i_d0_t_tmo);
   // Legality of chip select 1.
   assign w_cs1_valid = f_cs_valid(i_d1_init_lat, i_d1_t_rh, i_d1_t_rp, i_d1_t_rph, i_d1_t_vcs,
-                                  i_d1_t_cshi, i_d1_t_csm, i_d1_t_tmo);
+                                  i_d1_t_cshi, i_d1_t_csm, i_d1_t_css, i_d1_t_tmo);
   // Legal configuration: CK divider and every used chip select.
   assign w_cfg_valid = ~i_ck_div[0] & (i_ck_div != 8'd0) & w_cs0_valid &
                        ((PARA_NUM_CS != LPARA_TWO_CS) | w_cs1_valid);
@@ -609,7 +643,7 @@ module m_vlsit_hyperbus_ctrl #(
       ENUM_ST_MODE_WVCS,
       ENUM_ST_MODE_INIT,
       ENUM_ST_MODE_HOLD: begin
-        w_kill = w_kill | ~i_en;
+        w_kill = w_kill | ~w_en_on;
       end
       default: begin
         // No other mode ends a transaction by itself.
@@ -631,74 +665,7 @@ module m_vlsit_hyperbus_ctrl #(
   // to HOLD or, with hr_ctrl.tmo_act = 1 and no re-initialization running, back to RST.
   always_comb begin : p_com_fsm_mode
     w_fsm_mode_nxt_state = reg_fsm_mode_current_state;
-    case (reg_fsm_mode_current_state)
-      ENUM_ST_MODE_OFF: begin
-        if (w_start_up) begin
-          w_fsm_mode_nxt_state = ENUM_ST_MODE_RST;
-        end
-      end
-      ENUM_ST_MODE_RST: begin
-        if (!i_en) begin
-          w_fsm_mode_nxt_state = ENUM_ST_MODE_OFF;
-        end else if (reg_wait_cnt == 16'd0) begin
-          w_fsm_mode_nxt_state = ENUM_ST_MODE_WRH;
-        end
-      end
-      ENUM_ST_MODE_WRH: begin
-        if (!i_en) begin
-          w_fsm_mode_nxt_state = ENUM_ST_MODE_OFF;
-        end else if (reg_wait_cnt == 16'd0) begin
-          w_fsm_mode_nxt_state = ENUM_ST_MODE_WPH;
-        end
-      end
-      ENUM_ST_MODE_WPH: begin
-        if (!i_en) begin
-          w_fsm_mode_nxt_state = ENUM_ST_MODE_OFF;
-        end else if (reg_wait_cnt == 16'd0) begin
-          w_fsm_mode_nxt_state = ENUM_ST_MODE_WVCS;
-        end
-      end
-      ENUM_ST_MODE_WVCS: begin
-        if (!i_en) begin
-          w_fsm_mode_nxt_state = ENUM_ST_MODE_OFF;
-        end else if (reg_wait_cnt == 16'd0) begin
-          w_fsm_mode_nxt_state = ENUM_ST_MODE_INIT;
-        end
-      end
-      ENUM_ST_MODE_INIT: begin
-        if (!i_en) begin
-          w_fsm_mode_nxt_state = ENUM_ST_MODE_OFF;
-        end else if ((32'(reg_init_idx) >= PARA_NUM_CS) && !reg_op_active &&
-                     (reg_fsm_tx_current_state == ENUM_ST_TX_IDLE)) begin
-          w_fsm_mode_nxt_state = ENUM_ST_MODE_READY;
-        end
-      end
-      ENUM_ST_MODE_READY: begin
-        if (!i_en) begin
-          w_fsm_mode_nxt_state = ENUM_ST_MODE_STOP;
-        end
-      end
-      ENUM_ST_MODE_STOP: begin
-        if (w_stop_done) begin
-          w_fsm_mode_nxt_state = ENUM_ST_MODE_OFF;
-        end
-      end
-      ENUM_ST_MODE_HOLD: begin
-        if (!i_en) begin
-          w_fsm_mode_nxt_state = ENUM_ST_MODE_OFF;
-        end else if (i_resume) begin
-          w_fsm_mode_nxt_state = ENUM_ST_MODE_READY;
-        end
-      end
-      ENUM_ST_MODE_BLOCK: begin
-        if (!i_en) begin
-          w_fsm_mode_nxt_state = ENUM_ST_MODE_OFF;
-        end
-      end
-      default: begin
-        w_fsm_mode_nxt_state = ENUM_ST_MODE_OFF;
-      end
-    endcase
+    // Power loss and a timeout have priority over the sequence.
     if (w_pwr_loss) begin
       w_fsm_mode_nxt_state = ENUM_ST_MODE_BLOCK;
     end else if (w_tmo_hit && ((reg_fsm_mode_current_state == ENUM_ST_MODE_INIT) ||
@@ -709,36 +676,135 @@ module m_vlsit_hyperbus_ctrl #(
       end else begin
         w_fsm_mode_nxt_state = ENUM_ST_MODE_RST;
       end
+    end else begin
+      case (reg_fsm_mode_current_state)
+        ENUM_ST_MODE_OFF: begin
+          if (w_start_up) begin
+            w_fsm_mode_nxt_state = ENUM_ST_MODE_RST;
+          end
+        end
+        ENUM_ST_MODE_RST: begin
+          if (!w_en_on) begin
+            w_fsm_mode_nxt_state = ENUM_ST_MODE_OFF;
+          end else if (reg_wait_cnt == 16'd0) begin
+            w_fsm_mode_nxt_state = ENUM_ST_MODE_WRH;
+          end
+        end
+        ENUM_ST_MODE_WRH: begin
+          if (!w_en_on) begin
+            w_fsm_mode_nxt_state = ENUM_ST_MODE_OFF;
+          end else if (reg_wait_cnt == 16'd0) begin
+            w_fsm_mode_nxt_state = ENUM_ST_MODE_WPH;
+          end
+        end
+        ENUM_ST_MODE_WPH: begin
+          if (!w_en_on) begin
+            w_fsm_mode_nxt_state = ENUM_ST_MODE_OFF;
+          end else if (reg_wait_cnt == 16'd0) begin
+            w_fsm_mode_nxt_state = ENUM_ST_MODE_WVCS;
+          end
+        end
+        ENUM_ST_MODE_WVCS: begin
+          if (!w_en_on) begin
+            w_fsm_mode_nxt_state = ENUM_ST_MODE_OFF;
+          end else if (reg_wait_cnt == 16'd0) begin
+            w_fsm_mode_nxt_state = ENUM_ST_MODE_INIT;
+          end
+        end
+        ENUM_ST_MODE_INIT: begin
+          if (!w_en_on) begin
+            w_fsm_mode_nxt_state = ENUM_ST_MODE_OFF;
+          end else if ((32'(reg_init_idx) >= PARA_NUM_CS) && !reg_op_active &&
+                       (reg_fsm_tx_current_state == ENUM_ST_TX_IDLE)) begin
+            w_fsm_mode_nxt_state = ENUM_ST_MODE_READY;
+          end
+        end
+        ENUM_ST_MODE_READY: begin
+          if (!w_en_on) begin
+            w_fsm_mode_nxt_state = ENUM_ST_MODE_STOP;
+          end
+        end
+        ENUM_ST_MODE_STOP: begin
+          if (w_stop_done) begin
+            w_fsm_mode_nxt_state = ENUM_ST_MODE_OFF;
+          end
+        end
+        ENUM_ST_MODE_HOLD: begin
+          if (!w_en_on) begin
+            w_fsm_mode_nxt_state = ENUM_ST_MODE_OFF;
+          end else if (w_resume_take) begin
+            // A device that was never configured goes through the whole start-up again.
+            if (reg_init_done) begin
+              w_fsm_mode_nxt_state = ENUM_ST_MODE_READY;
+            end else begin
+              w_fsm_mode_nxt_state = ENUM_ST_MODE_RST;
+            end
+          end
+        end
+        ENUM_ST_MODE_BLOCK: begin
+          if (!w_en_on) begin
+            w_fsm_mode_nxt_state = ENUM_ST_MODE_OFF;
+          end
+        end
+        default: begin
+          w_fsm_mode_nxt_state = ENUM_ST_MODE_OFF;
+        end
+      endcase
     end
   end
 
-  // Start of the sequence: enabled, legal fields and power good.
-  assign w_start_up = i_en & w_cfg_valid & i_pwr_good;
+  // Enable seen by the FSM: a low level of hr_ctrl.en that is shorter than a CK period is kept
+  // until the next tick, so that a stop request is never missed.
+  assign w_en_on   = i_en & ~reg_en_low;
+  assign w_en_rise = i_en & ~reg_en_prev;
+
+  // Start of the sequence: an accepted enable request, legal fields and power good.
+  assign w_start_up = reg_start_req & w_en_on & w_cfg_valid & i_pwr_good;
+
+  // Enable request (REQ-CSR-004): only a rise of hr_ctrl.en with legal fields is a request. A
+  // refused enable never starts the sequence later by itself; software writes 0 and then 1. The
+  // request waits for the end of a stop and for power good.
+  always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_start_req
+    if (!i_rst_n_core) begin
+      reg_en_prev   <= 1'b0;
+      reg_en_low    <= 1'b1;
+      reg_start_req <= 1'b0;
+    end else begin
+      reg_en_prev   <= i_en;
+      reg_en_low    <= ~i_en | (reg_en_low & ~i_ck_tick);
+      reg_start_req <= i_en & w_cfg_valid & (w_en_rise | (reg_start_req & ~(i_ck_tick &
+                       w_start_up & (reg_fsm_mode_current_state == ENUM_ST_MODE_OFF))));
+    end
+  end
+
+  // Resume of the HOLD mode. With an initialized device it is taken at once; a new start-up first
+  // waits for the end of a device command.
+  assign w_resume_take = i_resume & (reg_init_done |
+                         (~i_cmd_go & ~reg_op_active & w_pins_idle));
+
+  // The pins are idle when no transaction runs and the CS# high level of the last one has left
+  // the PHY, one CK period after its END state.
+  assign w_pins_idle = (reg_fsm_tx_current_state == ENUM_ST_TX_IDLE) & ~reg_pin_act;
+
+  // Pin activity: follows the transaction state one tick later, like the pins.
+  always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_pin_act
+    if (!i_rst_n_core)
+      reg_pin_act <= 1'b0;
+    else if (i_ck_tick)
+      reg_pin_act <= (reg_fsm_tx_current_state != ENUM_ST_TX_IDLE);
+  end
 
   // The STOP mode ends when all accepted work is done and the pins are idle.
-  assign w_stop_done = i_fe_idle & (reg_fsm_tx_current_state == ENUM_ST_TX_IDLE) &
-                       ~reg_op_active & (reg_rx_left == '0) & (reg_done_cnt == '0);
+  assign w_stop_done = i_fe_idle & w_pins_idle & ~reg_op_active & (reg_rx_left == '0) &
+                       (reg_done_cnt == '0);
 
   // Mode registers: wait counter in CK periods, initialization progress and flags.
   always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_mode_dp
     if (!i_rst_n_core) begin
       reg_wait_cnt  <= 16'd0;
-      reg_init_idx  <= 2'd0;
-      reg_init_op   <= 2'd0;
       reg_init_done <= 1'b0;
       reg_reinit    <= 1'b0;
-      reg_en_prev   <= 1'b0;
     end else begin
-      reg_en_prev <= i_en;
-      // Initialization steps advance when the operation of the step is done.
-      if (w_op_done && reg_isinit) begin
-        if (32'(reg_init_op) == LPARA_OP_ID0) begin
-          reg_init_op  <= 2'(LPARA_OP_CR0);
-          reg_init_idx <= reg_init_idx + 2'd1;
-        end else begin
-          reg_init_op <= reg_init_op + 2'd1;
-        end
-      end
       if (i_ck_tick) begin
         // Wait counters: loaded with the next wait when a wait ends.
         case (reg_fsm_mode_current_state)
@@ -753,8 +819,6 @@ module m_vlsit_hyperbus_ctrl #(
           end
           ENUM_ST_MODE_WVCS: begin
             reg_wait_cnt <= (reg_wait_cnt == 16'd0) ? 16'd0 : (reg_wait_cnt - 16'd1);
-            reg_init_idx <= 2'd0;
-            reg_init_op  <= 2'(LPARA_OP_CR0);
           end
           default: begin
             reg_wait_cnt <= w_trp - 16'd1;
@@ -778,13 +842,35 @@ module m_vlsit_hyperbus_ctrl #(
           end
           ENUM_ST_MODE_RST: begin
             reg_init_done <= 1'b0;
-            reg_reinit    <= (reg_fsm_mode_current_state != ENUM_ST_MODE_OFF);
+            // Decided at the entry only: the first start-up is not a re-initialization.
+            if (reg_fsm_mode_current_state != ENUM_ST_MODE_RST) begin
+              reg_reinit <= (reg_fsm_mode_current_state != ENUM_ST_MODE_OFF);
+            end
           end
           default: begin
             reg_init_done <= 1'b0;
             reg_reinit    <= 1'b0;
           end
         endcase
+      end
+    end
+  end
+
+  // Initialization steps: restarted in the last wait of the start-up, advanced when the operation
+  // of the step is done.
+  always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_init_step
+    if (!i_rst_n_core) begin
+      reg_init_idx <= 2'd0;
+      reg_init_op  <= 2'd0;
+    end else if (i_ck_tick && (reg_fsm_mode_current_state == ENUM_ST_MODE_WVCS)) begin
+      reg_init_idx <= 2'd0;
+      reg_init_op  <= 2'(LPARA_OP_CR0);
+    end else if (w_op_done && reg_isinit) begin
+      if (32'(reg_init_op) == LPARA_OP_ID0) begin
+        reg_init_op  <= 2'(LPARA_OP_CR0);
+        reg_init_idx <= reg_init_idx + 2'd1;
+      end else begin
+        reg_init_op <= reg_init_op + 2'd1;
       end
     end
   end
@@ -799,8 +885,35 @@ module m_vlsit_hyperbus_ctrl #(
   assign o_init_done = reg_init_done;
   assign o_hold      = (reg_fsm_mode_current_state == ENUM_ST_MODE_HOLD);
   assign o_cmd_busy  = i_cmd_go | (reg_op_active & reg_iscmd);
-  assign o_idle      = reg_init_done & i_fe_idle & (reg_fsm_tx_current_state == ENUM_ST_TX_IDLE) &
-                       ~reg_op_active & (reg_rx_left == '0) & (reg_done_cnt == '0);
+  // Core idle (hr_sts.idle): no accepted AXI work on either side of the clock crossing, no device
+  // command, pins idle. The idle pin also covers the APB interface and the register handshake;
+  // hr_sts.idle leaves them out, because the read of the status is itself an APB transfer.
+  assign o_sts_idle  = reg_init_done & i_fe_idle & w_pins_idle & ~i_cmd_go & ~reg_op_active &
+                       (reg_rx_left == '0) & (reg_done_cnt == '0) & ~w_axi_busy_s;
+  // Idle pin: core idle and no APB transfer.
+  assign o_idle      = o_sts_idle & ~w_apb_busy_s;
+
+  // Busy level of the AXI side of the clock crossing (CLK-AXI) into the core domain (CDC-005).
+  m_vlsit_afifo_cell_sync #(
+    .PARA_AFIFO_CELL_RST_VAL (32'd0),
+    .PARA_AFIFO_CELL_TYPE    (LPARA_BUSY_SYNC)
+  ) u_vlsit_axi_busy_sync (
+    .i_clk_dst   (i_clk_core),
+    .i_rst_n_dst (i_rst_n_core),
+    .i_d         (i_axi_busy),
+    .o_q         (w_axi_busy_s)
+  );
+
+  // Busy level of the APB interface (CLK-APB) into the core domain (CDC-005).
+  m_vlsit_afifo_cell_sync #(
+    .PARA_AFIFO_CELL_RST_VAL (32'd0),
+    .PARA_AFIFO_CELL_TYPE    (LPARA_BUSY_SYNC)
+  ) u_vlsit_apb_busy_sync (
+    .i_clk_dst   (i_clk_core),
+    .i_rst_n_dst (i_rst_n_core),
+    .i_d         (i_apb_busy),
+    .o_q         (w_apb_busy_s)
+  );
   // Requests are accepted in READY while no device command is pending.
   assign o_accept_en = (reg_fsm_mode_current_state == ENUM_ST_MODE_READY) & ~i_cmd_go &
                        ~(reg_op_active & reg_iscmd);
@@ -840,13 +953,15 @@ module m_vlsit_hyperbus_ctrl #(
                           (reg_fsm_mode_current_state == ENUM_ST_MODE_STOP)) & ~i_cmd_go &
                          ~(reg_op_active & reg_iscmd);
 
-  // A device command is taken in READY and HOLD after the initialization, and rejected before.
-  assign w_cmd_ok     = i_cmd_go & (reg_cmd_hold == 3'd0) & ~reg_op_active & reg_init_done &
+  // A device command is taken in READY and in HOLD. HOLD also takes it when the start-up failed,
+  // so that software can look at the device (REQ-MEM-017).
+  assign w_cmd_ok     = i_cmd_go & (reg_cmd_hold == 3'd0) & ~reg_op_active &
                         ((reg_fsm_mode_current_state == ENUM_ST_MODE_READY) |
                          (reg_fsm_mode_current_state == ENUM_ST_MODE_HOLD));
   // A command before the initialization is rejected, and so is a command that waits when the
   // controller stops: it would block the accepted segments, and the stop would never end.
   assign w_cmd_reject = i_ck_tick & i_cmd_go & (reg_cmd_hold == 3'd0) & ~reg_op_active &
+                        (reg_fsm_mode_current_state != ENUM_ST_MODE_HOLD) &
                         (~reg_init_done | (reg_fsm_mode_current_state == ENUM_ST_MODE_STOP)) &
                         (reg_fsm_tx_current_state == ENUM_ST_TX_IDLE);
   // Chip select of the command, forced to 0 with one chip select.
@@ -992,7 +1107,7 @@ module m_vlsit_hyperbus_ctrl #(
     w_merge_wr    = 1'b0;
     w_merge_units = '0;
     if (i_merge_en && (reg_fsm_tx_current_state == ENUM_ST_TX_DATA) && !reg_wrap &&
-        (reg_cnt <= 10'd2) && (reg_dcap != 10'd0)) begin
+        (reg_cnt <= 10'(LPARA_MERGE_WIN)) && (reg_dcap != 10'd0)) begin
       if ((32'(reg_kind) == LPARA_KIND_MRD) && !i_cmd_go &&
           !(w_oth_wait && (w_dir_yield || (i_rd_seg_units > {2'b00, reg_dcap}))) &&
           i_rd_seg_valid && !i_rd_seg_wrap &&
@@ -1041,57 +1156,59 @@ module m_vlsit_hyperbus_ctrl #(
   // with CS# high. A kill ends the transaction at once.
   always_comb begin : p_com_fsm_tx
     w_fsm_tx_nxt_state = reg_fsm_tx_current_state;
-    case (reg_fsm_tx_current_state)
-      ENUM_ST_TX_IDLE: begin
-        if (w_start) begin
-          w_fsm_tx_nxt_state = ENUM_ST_TX_CSS;
-        end
-      end
-      ENUM_ST_TX_CSS: begin
-        if (reg_cnt == 10'd0) begin
-          w_fsm_tx_nxt_state = ENUM_ST_TX_CA0;
-        end
-      end
-      ENUM_ST_TX_CA0: begin
-        w_fsm_tx_nxt_state = ENUM_ST_TX_CA1;
-      end
-      ENUM_ST_TX_CA1: begin
-        w_fsm_tx_nxt_state = ENUM_ST_TX_CA2;
-      end
-      ENUM_ST_TX_CA2: begin
-        if (32'(reg_kind) == LPARA_KIND_RWR) begin
-          w_fsm_tx_nxt_state = ENUM_ST_TX_DATA;
-        end else begin
-          w_fsm_tx_nxt_state = ENUM_ST_TX_LAT;
-        end
-      end
-      ENUM_ST_TX_LAT: begin
-        if (reg_cnt == 10'd0) begin
-          w_fsm_tx_nxt_state = ENUM_ST_TX_DATA;
-        end
-      end
-      ENUM_ST_TX_DATA: begin
-        if ((reg_cnt == 10'd0) && (w_merge_add == 10'd0)) begin
-          if (w_kind_rd) begin
-            w_fsm_tx_nxt_state = ENUM_ST_TX_TAIL;
-          end else begin
-            w_fsm_tx_nxt_state = ENUM_ST_TX_END;
-          end
-        end
-      end
-      ENUM_ST_TX_TAIL: begin
-        w_fsm_tx_nxt_state = ENUM_ST_TX_END;
-      end
-      ENUM_ST_TX_END: begin
-        w_fsm_tx_nxt_state = ENUM_ST_TX_IDLE;
-      end
-      default: begin
-        w_fsm_tx_nxt_state = ENUM_ST_TX_IDLE;
-      end
-    endcase
+    // A kill has priority over the sequence.
     if (w_kill && (reg_fsm_tx_current_state != ENUM_ST_TX_IDLE) &&
         (reg_fsm_tx_current_state != ENUM_ST_TX_END)) begin
       w_fsm_tx_nxt_state = ENUM_ST_TX_END;
+    end else begin
+      case (reg_fsm_tx_current_state)
+        ENUM_ST_TX_IDLE: begin
+          if (w_start) begin
+            w_fsm_tx_nxt_state = ENUM_ST_TX_CSS;
+          end
+        end
+        ENUM_ST_TX_CSS: begin
+          if (reg_cnt == 10'd0) begin
+            w_fsm_tx_nxt_state = ENUM_ST_TX_CA0;
+          end
+        end
+        ENUM_ST_TX_CA0: begin
+          w_fsm_tx_nxt_state = ENUM_ST_TX_CA1;
+        end
+        ENUM_ST_TX_CA1: begin
+          w_fsm_tx_nxt_state = ENUM_ST_TX_CA2;
+        end
+        ENUM_ST_TX_CA2: begin
+          if (32'(reg_kind) == LPARA_KIND_RWR) begin
+            w_fsm_tx_nxt_state = ENUM_ST_TX_DATA;
+          end else begin
+            w_fsm_tx_nxt_state = ENUM_ST_TX_LAT;
+          end
+        end
+        ENUM_ST_TX_LAT: begin
+          if (reg_cnt == 10'd0) begin
+            w_fsm_tx_nxt_state = ENUM_ST_TX_DATA;
+          end
+        end
+        ENUM_ST_TX_DATA: begin
+          if ((reg_cnt == 10'd0) && (w_merge_add == 10'd0)) begin
+            if (w_kind_rd) begin
+              w_fsm_tx_nxt_state = ENUM_ST_TX_TAIL;
+            end else begin
+              w_fsm_tx_nxt_state = ENUM_ST_TX_END;
+            end
+          end
+        end
+        ENUM_ST_TX_TAIL: begin
+          w_fsm_tx_nxt_state = ENUM_ST_TX_END;
+        end
+        ENUM_ST_TX_END: begin
+          w_fsm_tx_nxt_state = ENUM_ST_TX_IDLE;
+        end
+        default: begin
+          w_fsm_tx_nxt_state = ENUM_ST_TX_IDLE;
+        end
+      endcase
     end
   end
 
@@ -1105,8 +1222,8 @@ module m_vlsit_hyperbus_ctrl #(
   // Data periods allowed under the CS#-low limit: t_csm minus CS#-before-CK, CA, latency and the
   // tail period of a read.
   assign w_css      = (w_c_t_css == 8'd0) ? 9'd1 : {1'b0, w_c_t_css};
-  assign w_dmax_nxt = ({1'b0, w_c_t_csm} > ({8'd0, w_css} + 17'd4 + {11'd0, w_lat_nxt})) ?
-                      ({1'b0, w_c_t_csm} - ({8'd0, w_css} + 17'd4 + {11'd0, w_lat_nxt})) : 17'd1;
+  assign w_ovh_nxt  = {8'd0, w_css} + 17'(LPARA_CA_TAIL) + {11'd0, w_lat_nxt};
+  assign w_dmax_nxt = ({1'b0, w_c_t_csm} > w_ovh_nxt) ? ({1'b0, w_c_t_csm} - w_ovh_nxt) : 17'd1;
 
   // Next device address: linear, or inside the wrap group for a wrapped segment. The group is a
   // whole number of units (at most 64) and a power of two, so the units minus 1 are its mask. A
@@ -1180,9 +1297,9 @@ module m_vlsit_hyperbus_ctrl #(
           end else begin
             // The first CK period of the data phase is the last period of the latency count:
             // the device samples the first write byte at the rising edge that ends the count
-            // (the model of the S27KS0641 starts at that edge), so the LAT state is one shorter.
+            // (DEC-051), so the LAT state is one shorter.
             // The count starts with the initial latency; the first LAT period corrects it.
-            reg_cnt       <= 10'(w_c_init_lat) - 10'd2;
+            reg_cnt       <= 10'(w_c_init_lat) - 10'(LPARA_LAT_EARLY);
             reg_lat_first <= 1'b1;
           end
         end
@@ -1212,10 +1329,9 @@ module m_vlsit_hyperbus_ctrl #(
           end
         end
         ENUM_ST_TX_END: begin
-          // The segments are answered at the END of the last transaction of a split set.
-          if (reg_units_left == '0) begin
-            reg_segs <= 10'd0;
-          end
+          // Complete segments are answered at every END. Only the last one can be split at the
+          // CS#-low limit; it stays open for the transaction that continues it.
+          reg_segs <= (reg_units_left == '0) ? 10'd0 : 10'd1;
         end
         default: begin
           // CA0 and CA1 only move the state.
@@ -1235,6 +1351,7 @@ module m_vlsit_hyperbus_ctrl #(
   // CS# high periods required before the next transaction of the chip select (REQ-MEM-004).
   assign w_gap_load = f_gap(w_c_t_cshi, w_c_t_rwr, w_c_t_css);
 
+  // Gap counters: loaded at the end of a transaction of the chip select, then counted down.
   always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_gap
     if (!i_rst_n_core) begin
       reg_gap_cnt_0 <= 9'd0;
@@ -1288,15 +1405,17 @@ module m_vlsit_hyperbus_ctrl #(
     endcase
     w_ca_unit = '0;
     w_ca_unit[7:0] = w_ca_a;
-    w_ca_unit[PARA_MEM_DQ_W +: 8] = w_ca_b;
+    w_ca_unit[PARA_MEM_DQ_W +: LPARA_BYTE_W] = w_ca_b;
   end
 
   // Data of a register access: one 16-bit word on DQ[7:0], upper byte first, in both widths. On x16
   // the upper byte lane carries no register data.
-  if (PARA_MEM_DQ_W == 32'd8) begin : gen_regw_x8
+  if (PARA_MEM_DQ_W == LPARA_BYTE_W) begin : gen_regw_x8
+    // One byte lane.
     assign w_regw_unit = {reg_wdata[7:0], reg_wdata[15:8]};
     assign w_word_in   = {i_cap_data[7:0], i_cap_data[15:8]};
   end else begin : gen_regw_x16
+    // Two byte lanes.
     assign w_regw_unit = {8'h00, reg_wdata[7:0], 8'h00, reg_wdata[15:8]};
     assign w_word_in   = {i_cap_data[7:0], i_cap_data[23:16]};
   end
@@ -1407,6 +1526,8 @@ module m_vlsit_hyperbus_ctrl #(
   assign w_pop_data  = ~i_cap_empty & (reg_rx_left != '0);
   assign o_cap_pop   = ~i_cap_empty & (reg_rx_left != '0);
   assign o_cap_flush = w_drain;
+  // Overrun of the ring while units are expected.
+  assign w_cap_ovr   = i_cap_overrun & (reg_rx_left != '0);
 
   // Receive state: units still expected, wait counter for the timeout, completed words.
   always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_rx
@@ -1426,20 +1547,26 @@ module m_vlsit_hyperbus_ctrl #(
                        LPARA_UNITS_W'(w_pop_data);
       end
       if (i_ck_tick) begin
-        reg_got     <= 1'b0;
         reg_tmo_cnt <= (reg_got | w_pop_data | (reg_rx_left == '0)) ? 16'd0 :
                        (reg_tmo_cnt + 16'd1);
       end
-      if (w_start) begin
-        reg_got_any   <= 1'b0;
-        reg_got_words <= 13'd0;
-      end
+      // Data seen since the last CK period.
       if (w_pop_data) begin
-        reg_got     <= 1'b1;
+        reg_got <= 1'b1;
+      end else if (i_ck_tick) begin
+        reg_got <= 1'b0;
+      end
+      // Data seen in the transaction.
+      if (w_pop_data) begin
         reg_got_any <= 1'b1;
-        if (reg_got_words != 13'h1FFF) begin
-          reg_got_words <= reg_got_words + 13'(LPARA_WORDS_UNIT);
-        end
+      end else if (w_start) begin
+        reg_got_any <= 1'b0;
+      end
+      // Words received in the transaction.
+      if (w_pop_data && (reg_got_words != 13'h1FFF)) begin
+        reg_got_words <= reg_got_words + 13'(LPARA_WORDS_UNIT);
+      end else if (w_start) begin
+        reg_got_words <= 13'd0;
       end
     end
   end
@@ -1453,12 +1580,22 @@ module m_vlsit_hyperbus_ctrl #(
   assign o_rd_data_valid = reg_rdv;
   assign o_rd_data       = reg_rdd;
 
-  // An operation (start-up command or device command) is done when a register write reaches its
-  // last period or when the word of a register read has arrived.
-  assign w_op_done = reg_op_active &
-                     ((i_ck_tick & (reg_fsm_tx_current_state == ENUM_ST_TX_END) &
-                       (32'(reg_kind) == LPARA_KIND_RWR)) |
-                      (w_pop_data & (32'(reg_kind) == LPARA_KIND_RRD)));
+  // An operation (start-up command or device command) is done when the data of a register write
+  // have been sent or the word of a register read has arrived, and CS# is high at the pins.
+  assign w_op_done = reg_op_active & reg_op_fin & w_pins_idle;
+
+  // The data of the operation have been transferred.
+  always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_op_fin
+    if (!i_rst_n_core) begin
+      reg_op_fin <= 1'b0;
+    end else if (w_start) begin
+      reg_op_fin <= 1'b0;
+    end else if ((i_ck_tick && (reg_fsm_tx_current_state == ENUM_ST_TX_END) &&
+                  (32'(reg_kind) == LPARA_KIND_RWR)) ||
+                 (w_pop_data && (32'(reg_kind) == LPARA_KIND_RRD))) begin
+      reg_op_fin <= 1'b1;
+    end
+  end
 
   // The operation flag is set at the start of a start-up or command operation.
   always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_opact
@@ -1477,8 +1614,9 @@ module m_vlsit_hyperbus_ctrl #(
   always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_cmd_hold
     if (!i_rst_n_core) begin
       reg_cmd_hold <= 3'd0;
-    end else if ((w_op_done & reg_iscmd) | w_cmd_reject | (w_kill & reg_op_active & reg_iscmd)) begin
-      reg_cmd_hold <= 3'd4;
+    end else if ((w_op_done & reg_iscmd) | w_cmd_reject |
+                 (w_kill & reg_op_active & reg_iscmd)) begin
+      reg_cmd_hold <= 3'(LPARA_GO_HOLD);
     end else if (reg_cmd_hold != 3'd0) begin
       reg_cmd_hold <= reg_cmd_hold - 3'd1;
     end
@@ -1508,16 +1646,24 @@ module m_vlsit_hyperbus_ctrl #(
   assign o_d0_id0_act  = reg_id0_act_0;
   assign o_d1_id0_act  = reg_id0_act_1;
 
-  // Completion pulses of the write segments: all segments of a finished transaction answer at the
-  // END period, one per clock.
+  // Completion pulses of the write segments: the complete segments of a transaction are counted at
+  // its END state and answered from the next tick on, when CS# is high at the pins (REQ-FUNC-002),
+  // one per clock. An abort answers every open write itself, so it drops the pulses.
   always_ff @(posedge i_clk_core, negedge i_rst_n_core) begin : p_ff_done
     if (!i_rst_n_core) begin
       reg_done_cnt <= '0;
+      reg_done_pnd <= '0;
+    end else if (reg_abort) begin
+      reg_done_cnt <= '0;
+      reg_done_pnd <= '0;
     end else begin
+      if (i_ck_tick) begin
+        reg_done_pnd <= ((reg_fsm_tx_current_state == ENUM_ST_TX_END) &&
+                         (32'(reg_kind) == LPARA_KIND_MWR)) ?
+                        (reg_segs - 10'(reg_units_left != '0)) : 10'd0;
+      end
       reg_done_cnt <= reg_done_cnt - ((reg_done_cnt != '0) ? 10'd1 : 10'd0) +
-                      ((i_ck_tick && (reg_fsm_tx_current_state == ENUM_ST_TX_END) &&
-                        (32'(reg_kind) == LPARA_KIND_MWR) && (reg_units_left == '0)) ?
-                       reg_segs : 10'd0);
+                      (i_ck_tick ? reg_done_pnd : 10'd0);
     end
   end
 
@@ -1577,6 +1723,8 @@ module m_vlsit_hyperbus_ctrl #(
       reg_cmd_done_set <= 1'b0;
       reg_cmd_err_set  <= 1'b0;
       reg_resume_clr   <= 1'b0;
+      reg_cap_ovr_lvl  <= 1'b0;
+      reg_evt_cap_ovr  <= 1'b0;
       reg_tmo_log_set  <= 1'b0;
       reg_log_cs       <= 1'b0;
       reg_log_wr       <= 1'b0;
@@ -1587,12 +1735,18 @@ module m_vlsit_hyperbus_ctrl #(
     end else begin
       reg_evt_init_ok  <= i_ck_tick & (reg_fsm_mode_current_state == ENUM_ST_MODE_INIT) &
                           (w_fsm_mode_nxt_state == ENUM_ST_MODE_READY);
-      reg_evt_cfg_err  <= i_en & ~reg_en_prev & ~w_cfg_valid &
-                          (reg_fsm_mode_current_state == ENUM_ST_MODE_OFF);
+      // Every refused enable: illegal fields at the write, or fields that became illegal while
+      // an accepted request was still waiting.
+      reg_evt_cfg_err  <= i_en & ~w_cfg_valid & (w_en_rise | reg_start_req);
+      // Overrun of the capture ring while read data are expected. Between reads the ring only
+      // holds the pairs of RWDS level changes, which the next read flushes.
+      reg_cap_ovr_lvl  <= w_cap_ovr;
+      reg_evt_cap_ovr  <= w_cap_ovr & ~reg_cap_ovr_lvl;
       reg_evt_pwr_lost <= w_pwr_loss;
       reg_evt_tmo      <= w_tmo_hit;
       reg_abort        <= w_tmo_hit | w_pwr_loss;
-      reg_resume_clr   <= i_ck_tick & i_resume;
+      reg_resume_clr   <= i_ck_tick & i_resume & (w_resume_take |
+                          (reg_fsm_mode_current_state != ENUM_ST_MODE_HOLD));
       reg_evt_id_mis   <= w_pop_data & reg_isinit & (32'(reg_kind) == LPARA_KIND_RRD) &
                           w_c_id_chk_en & (w_word_in != w_c_id0_exp);
       reg_evt_lat_mis  <= w_op_done & reg_iscmd & (32'(reg_kind) == LPARA_KIND_RWR) &
@@ -1600,7 +1754,8 @@ module m_vlsit_hyperbus_ctrl #(
                           (reg_wdata[7:4] != f_lat_code(w_c_init_lat));
       reg_evt_cmd_done <= w_op_done & reg_iscmd;
       reg_cmd_done_set <= w_op_done & reg_iscmd;
-      reg_cmd_go_clr   <= (w_op_done & reg_iscmd) | w_cmd_reject | (w_kill & reg_op_active & reg_iscmd);
+      reg_cmd_go_clr   <= (w_op_done & reg_iscmd) | w_cmd_reject |
+                          (w_kill & reg_op_active & reg_iscmd);
       reg_cmd_err_set  <= w_cmd_reject | (w_kill & reg_op_active & reg_iscmd);
       reg_tmo_log_set  <= w_tmo_hit & ~i_tmo_log_valid;
       if (w_tmo_hit && !i_tmo_log_valid) begin
@@ -1622,6 +1777,7 @@ module m_vlsit_hyperbus_ctrl #(
   assign o_evt_lat_mis  = reg_evt_lat_mis;
   assign o_evt_cmd_done = reg_evt_cmd_done;
   assign o_evt_tmo      = reg_evt_tmo;
+  assign o_evt_cap_ovr  = reg_evt_cap_ovr;
   assign o_abort        = reg_abort;
   assign o_cmd_go_clr   = reg_cmd_go_clr;
   assign o_cmd_done_set = reg_cmd_done_set;
