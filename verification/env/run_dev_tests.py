@@ -57,6 +57,8 @@ CASES = [
     ("REGRESSION", "x8", "arlat +FIX=0", "PASS"), ("REGRESSION", "x8", "rand +POST=1", "PASS"), ("REGRESSION", "x16w64", "rand", "PASS"), ("REGRESSION", "x8", "rand +CSM=800 +FIX=0", "PASS"),
     ("REGRESSION", "x8", "basic", "PASS"), ("REGRESSION", "x8", "rand", "PASS"), ("REGRESSION", "x8w64", "rand", "PASS"),
     ("REGRESSION", "x8", "rand +FIX=0 +COL=2", "PASS"), ("REGRESSION", "x8w64b64", "rand", "FAIL"),
+    ("BUG-031", "x8", "fifthwr +NR=40", "FAIL"), ("BUG-031", "x8", "fifthwr +NR=40 +POST=1", "FAIL"), ("BUG-031", "x16w64", "fifthwr +NR=40", "FAIL"),
+    ("BUG-032", "x8", "fixend", "FAIL"), ("BUG-032", "x16cs2", "fixend", "FAIL"),
     ("BUG-029", "x8", "scan", "FAIL"), ("BUG-029", "x16", "scan", "FAIL"),
     ("REGRESSION", "x8cs2", "rand", "PASS"), ("REGRESSION", "x8async", "rand", "PASS"),
     ("REGRESSION", "x16", "rand +FIX=0 +COL=2", "FAIL"), ("REGRESSION", "x16", "rand +BLEN=2 +CSM=40", "FAIL"),

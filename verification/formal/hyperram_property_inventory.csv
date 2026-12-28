@@ -1,0 +1,129 @@
+plan_id,property,kind,requirement,source,clause,config,engine,bound,claim,mode,justice,split_reason,status,evidence,notes,instance,required_depth,depth_reason
+AM-5,am_c_rst_low,assume,AM-5,specification,,CTRL-X8; CTRL-X16,,,,,,,WRITTEN,,,,,
+AM-5,am_c_rst_high,assume,AM-5,specification,,CTRL-X8; CTRL-X16,,,,,,,WRITTEN,,,,,
+AM-3,am_c_seg_rd,assume,AM-3,specification,,CTRL-X8; CTRL-X16,,,,,,,WRITTEN,,,,,
+AM-3,am_c_seg_wr,assume,AM-3,specification,,CTRL-X8; CTRL-X16,,,,,,,WRITTEN,,,,,
+AM-3,am_c_seg_rd_hold,assume,AM-3,specification,,CTRL-X8; CTRL-X16,,,,,,,WRITTEN,,,,,
+AM-3,am_c_seg_wr_hold,assume,AM-3,specification,,CTRL-X8; CTRL-X16,,,,,,,WRITTEN,,,,,
+AM-3,am_c_fe_idle,assume,AM-3,specification,,CTRL-X8; CTRL-X16,,,,,,,WRITTEN,,,,,
+AM-7,am_c_pwr_on,assume,AM-7,specification,,CTRL-X8; CTRL-X16,,,,,,,WRITTEN,,,,,
+AM-2,am_c_small_0,assume,AM-2,specification,,CTRL-X8; CTRL-X16,,,,,,,WRITTEN,,,,,
+AM-2,am_c_small_1,assume,AM-2,specification,,CTRL-X8; CTRL-X16,,,,,,,WRITTEN,,,,,
+F-A1,as_a1_cs_low_max,assert,REQ-MEM-003,specification,,CTRL-X8; CTRL-X16,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",INCONCLUSIVE,no failure to step 132 of 260 with short timings; one fixed timing set on a copy to step 198,,,260,Fallback depth of plan Section 7
+F-A2,as_a2_cs0_gap,assert,REQ-MEM-004,specification,,CTRL-X8; CTRL-X16,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",INCONCLUSIVE,no failure to step 132 of 260 with short timings; one fixed timing set on a copy to step 198,,,260,Fallback depth of plan Section 7
+F-A2,as_a2_cs1_gap,assert,REQ-MEM-004,specification,,CTRL-X8; CTRL-X16,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",INCONCLUSIVE,no failure to step 132 of 260 with short timings; one fixed timing set on a copy to step 198,,,260,Fallback depth of plan Section 7
+F-A3,as_a3_cs_onehot,assert,REQ-MEM-012,specification,,CTRL-X8; CTRL-X16,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",PROVEN,"abc pdr; CTRL-X8, X16, DIV4, PWR and CFG",,,260,Fallback depth of plan Section 7
+F-A4,as_a4_oe_idle,assert,REQ-MEM-007,specification,,CTRL-X8; CTRL-X16,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",PROVEN,"abc pdr; CTRL-X8, X16, DIV4, PWR and CFG",,,260,Fallback depth of plan Section 7
+F-A4,as_a4_dq_read,assert,REQ-MEM-007,specification,,CTRL-X8; CTRL-X16,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",INCONCLUSIVE,no failure to step 132 of 260 with short timings; one fixed timing set on a copy to step 198,,,260,Fallback depth of plan Section 7
+F-A4,as_a4_rwds_owner,assert,REQ-MEM-007,specification,,CTRL-X8; CTRL-X16,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",INCONCLUSIVE,no failure to step 132 of 260 with short timings; one fixed timing set on a copy to step 198,,,260,Fallback depth of plan Section 7
+F-A5,as_a5_ck_in_cs,assert,REQ-MEM-008,specification,,CTRL-X8; CTRL-X16,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",INCONCLUSIVE,no failure to step 132 of 260 with short timings; one fixed timing set on a copy to step 198,,,260,Fallback depth of plan Section 7
+F-A5,as_a5_ck_n,assert,REQ-MEM-008,specification,,CTRL-X8; CTRL-X16,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",PROVEN,"abc pdr; CTRL-X8, X16, DIV4, PWR and CFG",,,260,Fallback depth of plan Section 7
+F-A6,as_a6_rd_take,assert,DEC-044,specification,,CTRL-X8; CTRL-X16,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",PROVEN,"abc pdr; CTRL-X8, X16, DIV4, PWR and CFG",,,260,Fallback depth of plan Section 7
+F-A6,as_a6_wr_take,assert,DEC-044,specification,,CTRL-X8; CTRL-X16,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",PROVEN,"abc pdr; CTRL-X8, X16, DIV4, PWR and CFG",,,260,Fallback depth of plan Section 7
+F-A6,as_a6_rd_units,assert,DEC-044,specification,,CTRL-X8; CTRL-X16,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",INCONCLUSIVE,no failure to step 132 of 260 with short timings; one fixed timing set on a copy to step 198,,,260,Fallback depth of plan Section 7
+F-A6,as_a6_wr_units,assert,DEC-044,specification,,CTRL-X8; CTRL-X16,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",INCONCLUSIVE,no failure to step 132 of 260 with short timings; one fixed timing set on a copy to step 198,,,260,Fallback depth of plan Section 7
+F-A6,as_a6_done_cnt,assert,DEC-044,specification,,CTRL-X8; CTRL-X16,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",INCONCLUSIVE,no failure to step 132 of 260 with short timings; one fixed timing set on a copy to step 198,,,260,Fallback depth of plan Section 7
+F-A6,as_a6_done_cs_high,assert,DEC-044,specification,,CTRL-X8; CTRL-X16,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",INCONCLUSIVE,"no failure to step 132 of 260 with short timings; one fixed timing set on a copy to step 198; check needs a correction, BUG-035",,,260,Fallback depth of plan Section 7
+F-A6,as_a6_abort_noacc,assert,DEC-044,specification,,CTRL-X8; CTRL-X16,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",PROVEN,"abc pdr; CTRL-X8, X16, DIV4, PWR and CFG",,,260,Fallback depth of plan Section 7
+F-D1,as_d1_accept,assert,REQ-CSR-004,specification,,CTRL-X8; CTRL-X16,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",PROVEN,"abc pdr; CTRL-X8, X16, DIV4, PWR and CFG",,,260,Fallback depth of plan Section 7
+F-D2,as_d2_rst_disabled,assert,REQ-RST-004,specification,,CTRL-X8; CTRL-X8-PWR,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",PROVEN,"abc pdr; CTRL-X8, X16, DIV4, PWR and CFG",,,260,Fallback depth of plan Section 7
+F-D2,as_d2_rst_no_power,assert,REQ-RST-004,specification,,CTRL-X8; CTRL-X8-PWR,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",PROVEN,"abc pdr; CTRL-X8, X16, DIV4, PWR and CFG",,,260,Fallback depth of plan Section 7
+F-D2,as_d2_cs_in_reset,assert,REQ-RST-004,specification,,CTRL-X8; CTRL-X8-PWR,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",INCONCLUSIVE,no failure to step 132 of 260 with short timings; one fixed timing set on a copy to step 198,,,260,Fallback depth of plan Section 7
+F-D3,as_d3_start,assert,REQ-CSR-004,specification,,CTRL-X8; CTRL-X8-CFG,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",INCONCLUSIVE,no failure to step 132 of 260 with short timings; one fixed timing set on a copy to step 198,,,260,Fallback depth of plan Section 7
+F-D3,as_d3_cfg_valid,assert,REQ-CSR-004,specification,,CTRL-X8; CTRL-X8-CFG,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",PROVEN,"abc pdr; CTRL-X8, X16, DIV4, PWR and CFG",,,260,Fallback depth of plan Section 7
+F-D4,as_d4_idle,assert,REQ-RST-002,specification,,CTRL-X8; CTRL-X16,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",INCONCLUSIVE,no failure to step 132 of 260 with short timings; one fixed timing set on a copy to step 198,,,260,Fallback depth of plan Section 7
+F-A1,c_a1_cs_low_max,cover,REQ-MEM-003,specification,,CTRL-X8-S,bmc,260,reached,prove,,,COVER_NOT_FOUND,not reached in 244 steps; see BUG-033,,,,
+F-A2,c_a2_cs0_gap,cover,REQ-MEM-004,specification,,CTRL-X8-S,bmc,260,reached,prove,,,COVERED,reached,,,,
+F-A2,c_a2_cs1_gap,cover,REQ-MEM-004,specification,,CTRL-X8-S,bmc,260,reached,prove,,,COVERED,reached,,,,
+F-A3,c_a3_both_cs,cover,REQ-MEM-012,specification,,CTRL-X8-S,bmc,260,reached,prove,,,COVERED,reached,,,,
+F-A4,c_a4_read_data,cover,REQ-MEM-007,specification,,CTRL-X8-S,bmc,260,reached,prove,,,COVERED,reached,,,,
+F-A4,c_a4_write_rwds,cover,REQ-MEM-007,specification,,CTRL-X8-S,bmc,260,reached,prove,,,COVERED,reached,,,,
+F-A5,c_a5_ck_stops,cover,REQ-MEM-008,specification,,CTRL-X8-S,bmc,260,reached,prove,,,COVERED,reached,,,,
+F-A6,c_a6_segments,cover,DEC-044,specification,,CTRL-X8-S,bmc,260,reached,prove,,,COVERED,reached,,,,
+F-A6,c_a6_tag,cover,DEC-044,specification,,CTRL-X8-S,bmc,260,reached,prove,,,COVERED,reached,,,,
+F-D1,c_d1_accept,cover,REQ-CSR-004,specification,,CTRL-X8-S,bmc,260,reached,prove,,,COVERED,reached,,,,
+F-D2,c_d2_reset,cover,REQ-RST-004,specification,,CTRL-X8-S-PWR,bmc,260,reached,prove,,,COVERED,reached,,,,
+F-D3,c_d3_refused,cover,REQ-CSR-004,specification,,CTRL-X8-S-CFG,bmc,260,reached,prove,,,COVERED,reached,,,,
+F-D4,c_d4_idle,cover,REQ-RST-002,specification,,CTRL-X8-S,bmc,260,reached,prove,,,COVERED,reached,,,,
+AM-5,am_x_rst_low,assume,AM-5,specification,,FE-32; FE-64,,,,,,,WRITTEN,,,,,
+AM-5,am_x_rst_high,assume,AM-5,specification,,FE-32; FE-64,,,,,,,WRITTEN,,,,,
+AM-1,am_x_ar_hold,assume,AM-1,standard,"Arm IHI 0022 Issue H.c, A3.2 and A3.4",FE-32; FE-64,,,,,,,WRITTEN,,,,,
+AM-1,am_x_aw_hold,assume,AM-1,standard,"Arm IHI 0022 Issue H.c, A3.2 and A3.4",FE-32; FE-64,,,,,,,WRITTEN,,,,,
+AM-1,am_x_w_hold,assume,AM-1,standard,"Arm IHI 0022 Issue H.c, A3.2 and A3.4",FE-32; FE-64,,,,,,,WRITTEN,,,,,
+AM-1,am_x_ar_legal,assume,AM-1,standard,"Arm IHI 0022 Issue H.c, A3.2 and A3.4",FE-32; FE-64,,,,,,,WRITTEN,,,,,
+AM-1,am_x_aw_legal,assume,AM-1,standard,"Arm IHI 0022 Issue H.c, A3.2 and A3.4",FE-32; FE-64,,,,,,,WRITTEN,,,,,
+AM-1,am_x_wlast,assume,AM-1,standard,"Arm IHI 0022 Issue H.c, A3.2 and A3.4",FE-32; FE-64,,,,,,,WRITTEN,,,,,
+AM-4,am_x_rd_rdy,assume,AM-4,specification,,FE-32; FE-64,,,,,,,WRITTEN,,,,,
+AM-4,am_x_wr_rdy,assume,AM-4,specification,,FE-32; FE-64,,,,,,,WRITTEN,,,,,
+AM-4,am_x_rdv,assume,AM-4,specification,,FE-32; FE-64,,,,,,,WRITTEN,,,,,
+AM-4,am_x_pop,assume,AM-4,specification,,FE-32; FE-64,,,,,,,WRITTEN,,,,,
+AM-4,am_x_done,assume,AM-4,specification,,FE-32; FE-64,,,,,,,WRITTEN,,,,,
+AM-4,am_x_abort,assume,AM-4,specification,,FE-32; FE-64,,,,,,,WRITTEN,,,,,
+F-B1,as_b1_r_stable,assert,REQ-IF-001,standard,"Arm IHI 0022 Issue H.c, A3.2.1, A3.2.2",FE-32; FE-64,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",PROVEN,abc pdr; FE-32 and FE-64,,,80,Fallback depth of plan Section 7
+F-B1,as_b1_b_stable,assert,REQ-IF-001,standard,"Arm IHI 0022 Issue H.c, A3.2.1, A3.2.2",FE-32; FE-64,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",PROVEN,abc pdr; FE-32 and FE-64,,,80,Fallback depth of plan Section 7
+F-B2,as_b2_r_open,assert,REQ-IF-001,standard,"Arm IHI 0022 Issue H.c, A3.3, A3.4",FE-32; FE-64,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",INCONCLUSIVE,no failure to step 14 of 80; short bursts on a copy to step 15,,,80,Fallback depth of plan Section 7
+F-B5,as_b5_r_last,assert,REQ-FUNC-003,standard,"Arm IHI 0022 Issue H.c, A5",FE-32; FE-64,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",INCONCLUSIVE,no failure to step 14 of 80; short bursts on a copy to step 15,,,80,Fallback depth of plan Section 7
+F-B3,as_b3_b_open,assert,REQ-IF-001,standard,"Arm IHI 0022 Issue H.c, A3.3",FE-32; FE-64,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",INCONCLUSIVE,no failure to step 14 of 80; short bursts on a copy to step 15,,,80,Fallback depth of plan Section 7
+F-B3,as_b3_b_after_w,assert,REQ-IF-001,standard,"Arm IHI 0022 Issue H.c, A3.3",FE-32; FE-64,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",INCONCLUSIVE,no failure to step 14 of 80; short bursts on a copy to step 15,,,80,Fallback depth of plan Section 7
+F-B3,as_b3_w_after_aw,assert,REQ-IF-001,standard,"Arm IHI 0022 Issue H.c, A3.3",FE-32; FE-64,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",INCONCLUSIVE,no failure to step 14 of 80; short bursts on a copy to step 15,,,80,Fallback depth of plan Section 7
+F-B4,as_b4_rd_max,assert,REQ-IF-002,specification,,FE-32; FE-64,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",PROVEN,abc pdr; FE-32 and FE-64,,,80,Fallback depth of plan Section 7
+F-B4,as_b4_wr_max,assert,REQ-IF-002,specification,,FE-32; FE-64,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",FAILED,step 9; BUG-031; FE-32 and FE-64,"Expected to fail, see FR-06",,80,Fallback depth of plan Section 7
+F-B4,as_b4_rd_sts,assert,REQ-IF-002,specification,,FE-32; FE-64,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",PROVEN,abc pdr; FE-32 and FE-64,,,80,Fallback depth of plan Section 7
+F-B4,as_b4_wr_sts,assert,REQ-IF-002,specification,,FE-32; FE-64,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",FAILED,step 8; BUG-031; FE-32 and FE-64,"Expected to fail, see FR-06",,80,Fallback depth of plan Section 7
+F-B6,as_b6_rd_stable,assert,DEC-062,specification,,FE-32; FE-64,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",PROVEN,abc pdr; FE-32 and FE-64,,,80,Fallback depth of plan Section 7
+F-B6,as_b6_wr_stable,assert,DEC-062,specification,,FE-32; FE-64,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",PROVEN,abc pdr; FE-32 and FE-64,,,80,Fallback depth of plan Section 7
+F-B6,as_b6_rd_shape,assert,DEC-062,specification,,FE-32; FE-64,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",INCONCLUSIVE,no failure to step 14 of 80; short bursts on a copy to step 15,,,80,Fallback depth of plan Section 7
+F-B6,as_b6_wr_shape,assert,DEC-062,specification,,FE-32; FE-64,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",INCONCLUSIVE,no failure to step 14 of 80; short bursts on a copy to step 15,,,80,Fallback depth of plan Section 7
+F-B6,as_b6_idle,assert,DEC-062,specification,,FE-32; FE-64,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",INCONCLUSIVE,no failure to step 14 of 80; short bursts on a copy to step 15,,,80,Fallback depth of plan Section 7
+F-B7,as_b7_r_resp,assert,REQ-IF-002,specification,,FE-32; FE-64,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",FAILED,step 6; BUG-032; FE-32 and FE-64,"Expected to fail, see FR-07",,80,Fallback depth of plan Section 7
+F-B7,as_b7_b_resp,assert,REQ-IF-002,specification,,FE-32; FE-64,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",FAILED,step 8; BUG-032; FE-32 and FE-64,"Expected to fail, see FR-07",,80,Fallback depth of plan Section 7
+F-B7,as_b7_r_ok,assert,REQ-IF-002,specification,,FE-32; FE-64,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",INCONCLUSIVE,no failure to step 14 of 80; short bursts on a copy to step 15,,,80,Fallback depth of plan Section 7
+F-B7,as_b7_b_ok,assert,REQ-IF-002,specification,,FE-32; FE-64,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",INCONCLUSIVE,no failure to step 14 of 80; short bursts on a copy to step 15,,,80,Fallback depth of plan Section 7
+F-B7,as_b7_rd_noseg,assert,REQ-IF-002,specification,,FE-32; FE-64,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",PROVEN,abc pdr; FE-32 and FE-64,,,80,Fallback depth of plan Section 7
+F-B7,as_b7_wr_noseg,assert,REQ-IF-002,specification,,FE-32; FE-64,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",PROVEN,abc pdr; FE-32 and FE-64,,,80,Fallback depth of plan Section 7
+F-B8,as_b8_done,assert,REQ-FUNC-002,specification,,FE-32; FE-64,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",INCONCLUSIVE,no failure to step 14 of 80; short bursts on a copy to step 15,,,80,Fallback depth of plan Section 7
+F-B8,as_b8_units,assert,REQ-FUNC-002,specification,,FE-32; FE-64,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",INCONCLUSIVE,no failure to step 14 of 80; short bursts on a copy to step 15,,,80,Fallback depth of plan Section 7
+F-D1,as_d1_ready,assert,REQ-CSR-004,specification,,FE-32; FE-64,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",PROVEN,abc pdr; FE-32 and FE-64,,,80,Fallback depth of plan Section 7
+F-D1,as_d1_wready,assert,REQ-CSR-004,specification,,FE-32; FE-64,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",PROVEN,abc pdr; FE-32 and FE-64,,,80,Fallback depth of plan Section 7
+F-B1,c_b1_r_stall,cover,REQ-IF-001,standard,"Arm IHI 0022 Issue H.c, A3.2.1, A3.2.2",FE-32; FE-64,bmc,80,reached,prove,,,COVERED,reached,,,,
+F-B1,c_b1_b_stall,cover,REQ-IF-001,standard,"Arm IHI 0022 Issue H.c, A3.2.1, A3.2.2",FE-32; FE-64,bmc,80,reached,prove,,,COVERED,reached,,,,
+F-B2,c_b2_four_beats,cover,REQ-IF-001,standard,"Arm IHI 0022 Issue H.c, A3.3, A3.4",FE-32; FE-64,bmc,80,reached,prove,,,COVERED,reached,,,,
+F-B3,c_b3_w_first,cover,REQ-IF-001,standard,"Arm IHI 0022 Issue H.c, A3.3",FE-32; FE-64,bmc,80,reached,prove,,,COVERED,reached,,,,
+F-B3,c_b3_w_later,cover,REQ-IF-001,standard,"Arm IHI 0022 Issue H.c, A3.3",FE-32; FE-64,bmc,80,reached,prove,,,COVERED,reached,,,,
+F-B4,c_b4_four,cover,REQ-IF-002,specification,,FE-32; FE-64,bmc,80,reached,prove,,,COVERED,reached,,,,
+F-B5,c_b5_ids,cover,REQ-FUNC-003,standard,"Arm IHI 0022 Issue H.c, A5",FE-32; FE-64,bmc,80,reached,prove,,,COVERED,reached,,,,
+F-B6,c_b6_split,cover,DEC-062,specification,,FE-32; FE-64,bmc,80,reached,prove,,,COVERED,reached,,,,
+F-B7,c_b7_errors,cover,REQ-IF-002,specification,,FE-32; FE-64,bmc,80,reached,prove,,,COVERED,reached,,,,
+F-B8,c_b8_two_seg,cover,REQ-FUNC-002,specification,,FE-32; FE-64,bmc,80,reached,prove,,,COVERED,reached,,,,
+F-D1,c_d1_first,cover,REQ-CSR-004,specification,,FE-32; FE-64,bmc,80,reached,prove,,,COVERED,reached,,,,
+AM-5,am_r_rst_low,assume,AM-5,specification,,RING,,,,,,,WRITTEN,,,,,
+AM-5,am_r_rst_high,assume,AM-5,specification,,RING,,,,,,,WRITTEN,,,,,
+AM-6,am_r_cap_quiet,assume,AM-6,specification,,RING,,,,,,,WRITTEN,,,,,
+AM-6,am_r_cap_start,assume,AM-6,specification,,RING,,,,,,,WRITTEN,,,,,
+INPUT-TIMING,am_r_wd_stable,assume,INPUT-TIMING,specification,,RING,,,,,,,WRITTEN,,,,,
+INPUT-TIMING,am_r_rd_stable,assume,INPUT-TIMING,specification,,RING,,,,,,,WRITTEN,,,,,
+F-C1,as_c1_gray,assert,CDC-003,specification,,RING,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",INCONCLUSIVE,RING stopped at as_c2_index; proven on the corrected copy; BUG-034,,,60,Fallback depth of plan Section 7
+F-C2,as_c2_written,assert,CDC-003,specification,,RING,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",INCONCLUSIVE,RING stopped at as_c2_index; proven on the corrected copy; BUG-034,,,60,Fallback depth of plan Section 7
+F-C2,as_c2_index,assert,CDC-003,specification,,RING,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",FAILED,error of the check; BUG-034,,,60,Fallback depth of plan Section 7
+F-C3,as_c3_data,assert,CDC-003,specification,,RING,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",INCONCLUSIVE,RING stopped at as_c2_index; proven on the corrected copy; BUG-034,,,60,Fallback depth of plan Section 7
+F-C4,as_c4_overrun,assert,ERR-009,specification,,RING,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",INCONCLUSIVE,RING stopped at as_c2_index; proven on the corrected copy; BUG-034,,,60,Fallback depth of plan Section 7
+F-C1,c_c1_wrap,cover,CDC-003,specification,,RING,bmc,60,reached,prove,,,COVERED,reached,,,,
+F-C2,c_c2_read,cover,CDC-003,specification,,RING,bmc,60,reached,prove,,,COVERED,reached,,,,
+F-C3,c_c3_tag,cover,CDC-003,specification,,RING,bmc,60,reached,prove,,,COVERED,reached,,,,
+F-C4,c_c4_overrun,cover,ERR-009,specification,,RING,bmc,60,reached,prove,,,COVERED,reached,,,,
+AM-5,am_b_rst_low,assume,AM-5,specification,,BUSY,,,,,,,WRITTEN,,,,,
+AM-5,am_b_rst_high,assume,AM-5,specification,,BUSY,,,,,,,WRITTEN,,,,,
+AM-8,am_b_r_open,assume,AM-8,specification,,BUSY,,,,,,,WRITTEN,,,,,
+AM-8,am_b_open,assume,AM-8,specification,,BUSY,,,,,,,WRITTEN,,,,,
+AM-8,am_b_r_limit,assume,AM-8,specification,,BUSY,,,,,,,WRITTEN,,,,,
+AM-8,am_b_aw_limit,assume,AM-8,specification,,BUSY,,,,,,,WRITTEN,,,,,
+AM-8,am_b_w_limit,assume,AM-8,specification,,BUSY,,,,,,,WRITTEN,,,,,
+AM-9,am_r_rate,assume,AM-9,specification,,RING,,,,,,,WRITTEN,,,,,
+F-C5,as_c5_busy,assert,CDC-005,specification,,BUSY,pdr,unbounded,proven,prove,,"One check per signal or case, so that a failure names the exact rule",PROVEN,abc pdr; BUSY,,,60,Fallback depth of plan Section 7
+F-C5,c_c5_busy,cover,CDC-005,specification,,BUSY,bmc,60,reached,prove,,,COVERED,reached,,,,
+AM-5,am_t_rst_low,assume,AM-5,specification,,TOP-SYNC,,,,,,,WRITTEN,,,,,
+AM-5,am_t_rst_high,assume,AM-5,specification,,TOP-SYNC,,,,,,,WRITTEN,,,,,
+AM-6,am_t_cap_quiet,assume,AM-6,specification,,TOP-SYNC,,,,,,,WRITTEN,,,,,
+AM-6,am_t_cap_start,assume,AM-6,specification,,TOP-SYNC,,,,,,,WRITTEN,,,,,
+F-D1,as_d1_pins,assert,REQ-CSR-004,specification,,TOP-SYNC,bmc,80,bounded,prove,,"One check per signal or case, so that a failure names the exact rule",INCONCLUSIVE,no failure to step 60 of 80; proof hit the limit,,,80,Fallback depth of plan Section 7
+F-D1,c_d1_pins,cover,REQ-CSR-004,specification,,TOP-SYNC,bmc,80,reached,prove,,,COVERED,reached,,,,

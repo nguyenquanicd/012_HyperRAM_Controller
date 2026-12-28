@@ -89,6 +89,26 @@
     if (T=="idasync") begin fill(0,256); repeat(200) @(posedge ck_c); x3=idle; x1=rlc; n0=0; rr=0; axi_ar(0,0,2,1,1); repeat(2) @(posedge ck_a); repeat(4) @(posedge ck_c); for (x2=0;x2<1000;x2=x2+1) begin @(posedge ck_c); #0.1 if (idle) n0=n0+1; end
       rr=1; repeat(60) @(posedge ck_c); $display("  o_idle before=%0d; clocks with o_idle=1 while the read is open=%0d of 1000; after the last beat: responses=%0d o_idle=%0d",x3,n0,rlc-x1,idle); if (n0!=0) fail("o_idle=1 with an accepted read"); if (!x3||!idle||rlc!=x1+1) fail("o_idle does not come back"); end
     if (T=="ckctr") begin meas=1; for (x1=0;x1<8;x1=x1+1) wrt(x1*64,63/SB,MS,1); meas=0; $display("  ck_div=%0d (half period %0.2f ns): DQ setup before CK=%0.2f ns, hold after CK=%0.2f ns",div,div*1.25,su_min,hd_min); if (su_min<hd_min-0.01||hd_min<su_min-0.01) fail("CK edge not centred in the data"); end
+    // A manager that does not take B: a fifth write must wait (BUG-031). Then a write stream with a slow manager.
+    if (T=="fifthwr") begin br=0; f=0; n0=bcnt; n1=0;
+      fork
+        begin for (x1=0;x1<6;x1=x1+1) begin axi_aw(x1*32,7,2,1,x1); if (!f) n1=n1+1; end end
+        for (x3=0;x3<6;x3=x3+1) axi_w(x3*32,7,2,1);
+        begin repeat(6000) @(posedge ck_c); ar32(4); $display("  BREADY=0: writes accepted=%0d, hr_sts=%h, wr_out=%0d",n1,v,v[12:10]); if (n1!=4) fail("more or fewer than four writes accepted"); if (v[12:10]!=4) fail("wr_out is not 4"); f=1; br=1; end
+      join
+      repeat(3000) @(posedge ck_c); if (bcnt!=n0+6) fail("write responses lost"); for (x1=0;x1<6;x1=x1+1) if (bids[n0+x1]!=x1 || brsp[n0+x1]!=0) fail("B out of order or not OKAY");
+      ar32(4); if (v[12:10]!=0) fail("wr_out does not come back to 0"); rdt(0,47,2,1); n0=bcnt; f=0;
+      fork
+        begin for (x1=0;x1<nr;x1=x1+1) axi_aw(1024+x1*32,7,2,1,x1); end
+        for (x3=0;x3<nr;x3=x3+1) axi_w(1024+x3*32,7,2,1);
+        begin while (!f) begin @(posedge ck_a); #0.2 br=($urandom%64==0); if (bcnt==n0+nr) f=1; end br=1; end
+      join
+      for (x1=0;x1<nr;x1=x1+1) begin if (bids[n0+x1]!=x1%16) fail("B out of order in the stream"); rdt(1024+x1*32,7,2,1); end
+      $display("  slow manager: %0d of %0d writes answered",bcnt-n0,nr); end
+    // FIXED burst: every beat uses the same address, so only that beat decides about DECERR (BUG-032).
+    if (T=="fixend") begin axi_ar(REF-4,3,2,0,1); repeat(200) @(posedge ck_c); x1=rrsp[rcnt-1]; axi_ar(REF,3,2,0,1); repeat(200) @(posedge ck_c); x2=rrsp[rcnt-1];
+      fork axi_aw(REF-4,3,2,0,1); axi_w(REF-4,3,2,0); join repeat(200) @(posedge ck_c); n0=brsp[bcnt-1]; fork axi_aw(REF,3,2,0,1); axi_w(REF,3,2,0); join repeat(200) @(posedge ck_c); n1=brsp[bcnt-1];
+      $display("  FIXED burst in the last word: RRESP=%0d BRESP=%0d (expected 2 2); behind the end: RRESP=%0d BRESP=%0d (expected 3 3)",x1,n0,x2,n1); if (x1!=2||n0!=2||x2!=3||n1!=3) fail("wrong response of a FIXED burst"); end
     if (T=="errcnt") begin fork axi_ar(32'h4000_0000,0,2,1,1); begin axi_aw(32'h4000_0000,0,2,1,1); end axi_w(0,0,2,1); join repeat(200) @(posedge ck_c); ar32(16'h34); $display("  AR and AW rejected in one clock: decerr_cnt=%0d",v[15:0]); if (v[15:0]!=2) fail("two rejects counted wrong"); end
     // Other work under way: an APB transfer and a requested device command.
     if (T=="idapb") begin repeat(200) @(posedge ck_c); x1=idle; fork ar32(4); begin repeat(6) @(posedge ck_p); x2=idle; end join x3=v[2]; repeat(20) @(posedge ck_c); $display("  o_idle before=%0d, during an APB transfer=%0d, after=%0d; hr_sts.idle=%0d",x1,x2,idle,x3); if (!x1||x2||!idle||!x3) fail("o_idle does not follow the APB transfer");

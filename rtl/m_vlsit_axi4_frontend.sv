@@ -72,6 +72,7 @@ module m_vlsit_axi4_frontend #(
   localparam logic [31:0] LPARA_RESP_OKAY    = 32'd0,
   localparam logic [31:0] LPARA_RESP_SLVERR  = 32'd2,
   localparam logic [31:0] LPARA_RESP_DECERR  = 32'd3,
+  localparam logic [31:0] LPARA_BURST_FIXED  = 32'd0,
   localparam logic [31:0] LPARA_BURST_INCR   = 32'd1,
   localparam logic [31:0] LPARA_BLEN_128     = 32'd128,
   localparam logic [31:0] LPARA_BLEN_64      = 32'd64,
@@ -232,12 +233,14 @@ module m_vlsit_axi4_frontend #(
   // Accept-time geometry of the AR and AW requests.
   logic [2:0]                  w_ar_szc;
   logic [11:0]                 w_ar_tot;
+  logic [11:0]                 w_ar_rng;
   logic                        w_ar_wrap_ok;
   logic [LPARA_AXI_ADDR_W:0]   w_ar_lo33;
   logic [LPARA_AXI_ADDR_W:0]   w_ar_hi33;
   logic [1:0]                  w_ar_rej;
   logic [2:0]                  w_aw_szc;
   logic [11:0]                 w_aw_tot;
+  logic [11:0]                 w_aw_rng;
   logic                        w_aw_wrap_ok;
   logic [LPARA_AXI_ADDR_W:0]   w_aw_lo33;
   logic [LPARA_AXI_ADDR_W:0]   w_aw_hi33;
@@ -252,6 +255,7 @@ module m_vlsit_axi4_frontend #(
   logic [3:0]                  w_wq_clr;
   logic                        w_rq_free;
   logic                        w_wq_free;
+  logic                        w_wq_bwait;
 
   // Write queue progress: entries that are complete in the RAM, and the oldest entry that waits
   // for a segment completion.
@@ -586,15 +590,17 @@ module m_vlsit_axi4_frontend #(
   // ---------------------------------------------------------------------------------------------
 
   // Geometry of the AR request: clipped size, total bytes, legal wrap length, byte range and the
-  // response code of a rejected request (DECERR has priority over SLVERR, REQ-IF-002).
+  // response code of a rejected request (DECERR has priority over SLVERR, REQ-IF-002). Every beat
+  // of a FIXED burst uses the same address, so its range is one beat.
   always_comb begin : p_com_ar_geo
     w_ar_szc     = f_size_clip(i_axi_arsize);
     w_ar_tot     = (12'(i_axi_arlen) + 12'd1) << w_ar_szc;
+    w_ar_rng     = (32'(i_axi_arburst) == LPARA_BURST_FIXED) ? (12'd1 << w_ar_szc) : w_ar_tot;
     w_ar_wrap_ok = (32'(i_axi_arburst) == LPARA_BURST_WRAP) &
                    ((32'(i_axi_arlen) == LPARA_WLEN_2) | (32'(i_axi_arlen) == LPARA_WLEN_4) |
                     (32'(i_axi_arlen) == LPARA_WLEN_8) | (32'(i_axi_arlen) == LPARA_WLEN_16));
     w_ar_lo33    = f_lo33(i_axi_araddr, w_ar_tot, w_ar_wrap_ok);
-    w_ar_hi33    = f_hi33(i_axi_araddr, w_ar_tot, w_ar_szc, w_ar_wrap_ok);
+    w_ar_hi33    = f_hi33(i_axi_araddr, w_ar_rng, w_ar_szc, w_ar_wrap_ok);
     w_ar_rej     = 2'(LPARA_RESP_OKAY);
     if (w_ar_hi33 >= 33'(PARA_NUM_CS * PARA_MEM_SIZE_BYTES)) begin
       w_ar_rej = 2'(LPARA_RESP_DECERR);
@@ -633,11 +639,12 @@ module m_vlsit_axi4_frontend #(
   always_comb begin : p_com_aw_geo
     w_aw_szc     = f_size_clip(i_axi_awsize);
     w_aw_tot     = (12'(i_axi_awlen) + 12'd1) << w_aw_szc;
+    w_aw_rng     = (32'(i_axi_awburst) == LPARA_BURST_FIXED) ? (12'd1 << w_aw_szc) : w_aw_tot;
     w_aw_wrap_ok = (32'(i_axi_awburst) == LPARA_BURST_WRAP) &
                    ((32'(i_axi_awlen) == LPARA_WLEN_2) | (32'(i_axi_awlen) == LPARA_WLEN_4) |
                     (32'(i_axi_awlen) == LPARA_WLEN_8) | (32'(i_axi_awlen) == LPARA_WLEN_16));
     w_aw_lo33    = f_lo33(i_axi_awaddr, w_aw_tot, w_aw_wrap_ok);
-    w_aw_hi33    = f_hi33(i_axi_awaddr, w_aw_tot, w_aw_szc, w_aw_wrap_ok);
+    w_aw_hi33    = f_hi33(i_axi_awaddr, w_aw_rng, w_aw_szc, w_aw_wrap_ok);
     w_aw_rej     = 2'(LPARA_RESP_OKAY);
     if (w_aw_hi33 >= 33'(PARA_NUM_CS * PARA_MEM_SIZE_BYTES)) begin
       w_aw_rej = 2'(LPARA_RESP_DECERR);
@@ -1209,10 +1216,12 @@ module m_vlsit_axi4_frontend #(
   end
 
   // One-hot masks of the entry that is allocated by an accepted AW request and of the entry that
-  // is freed (response sent and RAM write complete).
+  // is freed (response accepted by the manager and RAM write complete). The response in the B
+  // register belongs to the entry before the response pointer.
   assign w_wq_set  = w_aw_acc ? (4'b0001 << reg_wq_wp) : 4'b0000;
+  assign w_wq_bwait = reg_b_valid & ~i_axi_bready & (reg_wq_fp == (reg_wq_bp - 2'd1));
   assign w_wq_free = reg_wq_vld[reg_wq_fp] & reg_wq_bdone[reg_wq_fp] &
-                     w_wq_ramdone[reg_wq_fp];
+                     w_wq_ramdone[reg_wq_fp] & ~w_wq_bwait;
   // Clear mask of the freed entry.
   assign w_wq_clr  = w_wq_free ? (4'b0001 << reg_wq_fp) : 4'b0000;
 

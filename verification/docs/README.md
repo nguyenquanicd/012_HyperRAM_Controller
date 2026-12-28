@@ -8,7 +8,7 @@
 | `make cov` | Coverage bench in four configurations; Verilator and g++; `cov_report.py` prints the result per module |
 | `make syn`, `make lint`, `make rule` | Structure check, lint, rule check |
 
-`run_dev_tests.py --rtl DIR --before` runs the same tests on an older copy of the RTL and expects the failures of the bug list, which shows that the tests find the bugs. Results: [regression_2026-12-26.md](regression_2026-12-26.md).
+`run_dev_tests.py --rtl DIR --before` runs the same tests on an older copy of the RTL and expects the failures of the bug list, which shows that the tests find the bugs. Results: [regression_2026-12-29.md](regression_2026-12-29.md); older: [regression_2026-12-26.md](regression_2026-12-26.md).
 
 ## Parts
 
