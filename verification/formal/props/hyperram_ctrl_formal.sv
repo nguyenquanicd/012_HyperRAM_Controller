@@ -524,7 +524,9 @@ module hyperram_ctrl_formal #(
       f_cs0_done <= 1'b0;
       f_idle_low <= 1'b0;
     end else begin
-      f_hit_csm  <= f_hit_csm | (w_tick && w_any && ((f_low + 16'd2) == w_c.t_csm));
+      // Memory transfers only: a start-up register read can be as long as the limit.
+      f_hit_csm  <= f_hit_csm | (w_init_done && !w_reg_now && w_tick && w_any &&
+                                 ((f_low + 16'd2) == w_c.t_csm));
       f_cs0_done <= f_cs0_done | (f_used0 && w_cs_n[0]);
       f_idle_low <= f_idle_low | (w_init_done && w_any);
     end
