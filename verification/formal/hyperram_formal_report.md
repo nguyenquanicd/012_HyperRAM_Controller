@@ -204,4 +204,4 @@ The searches on copies had extra restrictions. They can show a real error, but t
 | [props/](props/) | Property files, corrected on 2026-12-29 after this run (BUG-033 to BUG-035) |
 | [run_formal.py](run_formal.py) | Starts the runs. SBY did not stop at `--timeout` on this computer, so a limit outside the script is needed |
 | [../../bug_report/vlsit_hyperram_controller_formal_verification.md](../../bug_report/vlsit_hyperram_controller_formal_verification.md) | BUG-031 to BUG-035 |
-| `C:/AIUsage/sessions/2026-12-26_hyperram-review/runs/` | Logs, traces and trial copies (outside the repository) |
+| `work/runs/` | Logs, traces and trial copies (outside the repository) |

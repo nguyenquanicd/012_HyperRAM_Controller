@@ -55,7 +55,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Found by | `as_b4_wr_max`, `as_b4_wr_sts` |
 | Testcase | FE-32 and FE-64 |
 | Seed | not applicable |
-| Log | `C:/AIUsage/sessions/2026-12-26_hyperram-review/runs/formal/run/FE-32_bmc_as_b4_wr_max.log:32` (outside the repository) |
+| Log | `work/runs/formal/run/FE-32_bmc_as_b4_wr_max.log:32` (outside the repository) |
 | Reproduction | `python verification/formal/run_formal.py run FE-32 --work WORK_FOLDER --mode bmc --engine "smtbmc yices" --depth 14 --only as_b4_wr_max` |
 | Symptom | With BREADY LOW, the first B response waits in the output register and four more writes are accepted: five writes are open. `hr_sts.wr_out` is one too low (fails at step 8 on both widths; the fifth write at step 9 on FE-64 and about step 9 on FE-32). |
 | Expected | REQ-IF-002: at most four accepted outstanding writes in the frontend. Section 5.3: `hr_sts.wr_out` decreases when the B response is accepted. |
@@ -84,7 +84,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Found by | `as_b7_r_resp`, `as_b7_b_resp` |
 | Testcase | FE-32 and FE-64 |
 | Seed | not applicable |
-| Log | `C:/AIUsage/sessions/2026-12-26_hyperram-review/runs/formal/run/FE-32_bmc_as_b7_r_resp.log:26` (outside the repository) |
+| Log | `work/runs/formal/run/FE-32_bmc_as_b7_r_resp.log:26` (outside the repository) |
 | Reproduction | `python verification/formal/run_formal.py run FE-32 --work WORK_FOLDER --mode bmc --engine "smtbmc yices" --depth 14 --only as_b7_r_resp` |
 | Symptom | A FIXED read of 16 one-byte beats at 0x7F5 (FE-32, small aperture) answers DECERR. A FIXED write at 0x7FF with 9 beats does the same. The checks fail at step 6 (read) and step 8 (write) on both widths. |
 | Expected | AXI4: every beat of a FIXED burst uses the same address, so the request is inside the aperture. An unsupported burst type then gets SLVERR (REQ-IF-002). |
@@ -113,7 +113,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Found by | Cover `c_a1_cs_low_max` and trial covers on a copy |
 | Testcase | CTRL-X8-S, one fixed set of timing fields with `t_csm` = 12, trial copy |
 | Seed | not applicable |
-| Log | `C:/AIUsage/sessions/2026-12-26_hyperram-review/runs/formal_try2/run/CTRL-X8-S_cover_csmgrade.log:1622` (outside the repository) |
+| Log | `work/runs/formal_try2/run/CTRL-X8-S_cover_csmgrade.log:1622` (outside the repository) |
 | Reproduction | Session copies `formal_try2` (read) and `formal_try4` (write), cover mode, depth 240, `btor btormc` |
 | Symptom | With `t_csm` = 12 the longest CS# LOW time is 11 periods for a split read and 10 for a split write; longer times are not reached in 239 steps. |
 | Expected | REQ-MEM-003 sets a maximum only, so the behavior is legal. Header and Section 10.4 describe the segment as limited by `t_csm`. |
@@ -142,7 +142,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Found by | `as_c2_index` |
 | Testcase | RING |
 | Seed | not applicable |
-| Log | `C:/AIUsage/sessions/2026-12-26_hyperram-review/runs/formal/run/RING_prove.log:90` (outside the repository) |
+| Log | `work/runs/formal/run/RING_prove.log:90` (outside the repository) |
 | Reproduction | `python verification/formal/run_formal.py run RING --work WORK_FOLDER` |
 | Symptom | `as_c2_index` fails on correct RTL. After this correction two more limits of the reference appear: it needs a rate assumption, and its 5-bit entry number repeats after 32 writes. |
 | Expected | The check must follow CDC-003 and Section 7.3 of the formal plan. |
@@ -171,7 +171,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Found by | `as_a6_done_cs_high` |
 | Testcase | CTRL-X8-S, one fixed set of timing fields, trial copy |
 | Seed | not applicable |
-| Log | `C:/AIUsage/sessions/2026-12-26_hyperram-review/runs/formal_try3/run/CTRL-X8-S_bmc_fix.log:2067` (outside the repository) |
+| Log | `work/runs/formal_try3/run/CTRL-X8-S_bmc_fix.log:2067` (outside the repository) |
 | Reproduction | Session copy `formal_try3`, bmc mode, depth 260, `btor btormc`, tag `fix` |
 | Symptom | The check fails at step 146: CS# rises in the same clock cycle in which the done pulse is given. |
 | Expected | DEC-060: the B response waits until the CS# pins are HIGH. They are HIGH in that cycle. |

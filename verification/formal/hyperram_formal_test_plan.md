@@ -272,7 +272,7 @@ At most four jobs run at the same time on this computer (12 threads, 31 GB of me
 
 **Files.** `verification/formal/` holds the property code (`props/`), the runner `run_formal.py`, the inventory
 `hyperram_property_inventory.csv` and later the report. Working folders and
-traces go to the session folder under `C:/AIUsage`. The RTL and the other repositories are not changed.
+traces go to the session folder under `work/`. The RTL and the other repositories are not changed.
 
 ## 10. Acceptance criteria
 

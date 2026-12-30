@@ -732,7 +732,7 @@ The bugs were found by reading the code, the specification and the datasheets. T
 
 ### Approved test plan and results
 
-The user approved the plan on 2026-12-26. The device model, the testbench and the logs are in `C:/AIUsage/sessions/2026-12-26_hyperram-review` (folders `sim` and `logs`); they are not part of the repository. Tools: Icarus Verilog, Verilator, slang and Yosys from OSS CAD Suite.
+The user approved the plan on 2026-12-26. The device model, the testbench and the logs are in `work/` (folders `sim` and `logs`); they are not part of the repository. Tools: Icarus Verilog, Verilator, slang and Yosys from OSS CAD Suite.
 
 | Step | Test | Tool | Result |
 |---|---|---|---|

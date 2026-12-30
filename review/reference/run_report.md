@@ -8,7 +8,7 @@
 - Artefact scan: no lint, CDC, RDC, SDC, synthesis or simulation report existed in the repository, so no artefact could be dated or marked stale.
 - Verdict: 2.17 is below 2.5, so the schema gives Not ready. `vlsit_scorecard.py` prints Conditional, because it tests for a Blocker before the score; the table in `scorecard.md` was corrected by hand to the schema rule.
 - Gate: FAIL as expected, because Critical items are open. See `gate_metrics.json`.
-- Approved test plan: all 8 steps were run on 2026-12-26. The results are in section 5 of `../vlsit_impl_2026-12-26.md`; model, testbench and logs are in `C:/AIUsage/sessions/2026-12-26_hyperram-review`.
+- Approved test plan: all 8 steps were run on 2026-12-26. The results are in section 5 of `../vlsit_impl_2026-12-26.md`; model, testbench and logs are in `work/`.
 
 ## Not assessed
 

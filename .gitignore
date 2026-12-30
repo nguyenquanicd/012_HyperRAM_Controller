@@ -65,3 +65,6 @@ tmp/
 # Project sources that the patterns above would hide.
 !verification/env/cov_main.cpp
 cov_work/
+
+# Licensed reference conversions are local only.
+/research/reference/md_doc/
