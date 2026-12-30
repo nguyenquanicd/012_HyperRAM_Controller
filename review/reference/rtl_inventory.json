@@ -1,32 +1,32 @@
 {
-  "folder": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\012_HyperRAM_Controller\\rtl",
+  "folder": "rtl",
   "files": [
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\012_HyperRAM_Controller\\rtl\\m_vlsit_apb4_if.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\001_AsyncGrayFIFO\\rtl\\m_vlsit_afifo_mem.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\001_AsyncGrayFIFO\\rtl\\m_vlsit_afifo_sync.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\001_AsyncGrayFIFO\\rtl\\m_vlsit_afifo_rd.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\001_AsyncGrayFIFO\\rtl\\m_vlsit_afifo_wr.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\001_AsyncGrayFIFO\\rtl\\m_vlsit_afifo_top.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\003_AsyncAXI4Bridge\\rtl\\axi4_base\\m_vlsit_axi_async_ar.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\003_AsyncAXI4Bridge\\rtl\\axi4_base\\m_vlsit_axi_async_aw.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\003_AsyncAXI4Bridge\\rtl\\axi4_base\\m_vlsit_axi_async_b.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\003_AsyncAXI4Bridge\\rtl\\axi4_base\\m_vlsit_axi_async_r.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\003_AsyncAXI4Bridge\\rtl\\axi4_base\\m_vlsit_axi_async_w.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\003_AsyncAXI4Bridge\\rtl\\axi4_base\\m_vlsit_async_axi4_bridge.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\012_HyperRAM_Controller\\rtl\\m_vlsit_axi4_cdc.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\012_HyperRAM_Controller\\rtl\\m_vlsit_axi4_frontend.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\012_HyperRAM_Controller\\rtl\\csr\\m_vlsit_csr_sync.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\012_HyperRAM_Controller\\rtl\\csr\\m_vlsit_csr_regfile.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\012_HyperRAM_Controller\\rtl\\m_vlsit_hyperbus_ctrl.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\012_HyperRAM_Controller\\rtl\\m_vlsit_cap_ring.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\012_HyperRAM_Controller\\rtl\\m_vlsit_hyperbus_phy.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\012_HyperRAM_Controller\\rtl\\m_vlsit_hyperram_irq.sv",
-    "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\012_HyperRAM_Controller\\rtl\\m_vlsit_hyperram_controller.sv"
+    "rtl/m_vlsit_apb4_if.sv",
+    "../001_AsyncGrayFIFO/rtl/m_vlsit_afifo_mem.sv",
+    "../001_AsyncGrayFIFO/rtl/m_vlsit_afifo_sync.sv",
+    "../001_AsyncGrayFIFO/rtl/m_vlsit_afifo_rd.sv",
+    "../001_AsyncGrayFIFO/rtl/m_vlsit_afifo_wr.sv",
+    "../001_AsyncGrayFIFO/rtl/m_vlsit_afifo_top.sv",
+    "../003_AsyncAXI4Bridge/rtl/axi4_base/m_vlsit_axi_async_ar.sv",
+    "../003_AsyncAXI4Bridge/rtl/axi4_base/m_vlsit_axi_async_aw.sv",
+    "../003_AsyncAXI4Bridge/rtl/axi4_base/m_vlsit_axi_async_b.sv",
+    "../003_AsyncAXI4Bridge/rtl/axi4_base/m_vlsit_axi_async_r.sv",
+    "../003_AsyncAXI4Bridge/rtl/axi4_base/m_vlsit_axi_async_w.sv",
+    "../003_AsyncAXI4Bridge/rtl/axi4_base/m_vlsit_async_axi4_bridge.sv",
+    "rtl/m_vlsit_axi4_cdc.sv",
+    "rtl/m_vlsit_axi4_frontend.sv",
+    "rtl/csr/m_vlsit_csr_sync.sv",
+    "rtl/csr/m_vlsit_csr_regfile.sv",
+    "rtl/m_vlsit_hyperbus_ctrl.sv",
+    "rtl/m_vlsit_cap_ring.sv",
+    "rtl/m_vlsit_hyperbus_phy.sv",
+    "rtl/m_vlsit_hyperram_irq.sv",
+    "rtl/m_vlsit_hyperram_controller.sv"
   ],
   "modules": [
     {
       "name": "m_vlsit_apb4_if",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\012_HyperRAM_Controller\\rtl\\m_vlsit_apb4_if.sv",
+      "file": "rtl/m_vlsit_apb4_if.sv",
       "line": 17,
       "ports": [
         {
@@ -216,7 +216,7 @@
     },
     {
       "name": "m_vlsit_afifo_mem",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\001_AsyncGrayFIFO\\rtl\\m_vlsit_afifo_mem.sv",
+      "file": "../001_AsyncGrayFIFO/rtl/m_vlsit_afifo_mem.sv",
       "line": 20,
       "ports": [
         {
@@ -301,7 +301,7 @@
     },
     {
       "name": "m_vlsit_afifo_sync",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\001_AsyncGrayFIFO\\rtl\\m_vlsit_afifo_sync.sv",
+      "file": "../001_AsyncGrayFIFO/rtl/m_vlsit_afifo_sync.sv",
       "line": 17,
       "ports": [
         {
@@ -353,7 +353,7 @@
     },
     {
       "name": "m_vlsit_afifo_rd",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\001_AsyncGrayFIFO\\rtl\\m_vlsit_afifo_rd.sv",
+      "file": "../001_AsyncGrayFIFO/rtl/m_vlsit_afifo_rd.sv",
       "line": 22,
       "ports": [
         {
@@ -507,7 +507,7 @@
     },
     {
       "name": "m_vlsit_afifo_wr",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\001_AsyncGrayFIFO\\rtl\\m_vlsit_afifo_wr.sv",
+      "file": "../001_AsyncGrayFIFO/rtl/m_vlsit_afifo_wr.sv",
       "line": 21,
       "ports": [
         {
@@ -684,7 +684,7 @@
     },
     {
       "name": "m_vlsit_afifo_top",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\001_AsyncGrayFIFO\\rtl\\m_vlsit_afifo_top.sv",
+      "file": "../001_AsyncGrayFIFO/rtl/m_vlsit_afifo_top.sv",
       "line": 19,
       "ports": [
         {
@@ -842,7 +842,7 @@
     },
     {
       "name": "m_vlsit_axi_async_ar",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\003_AsyncAXI4Bridge\\rtl\\axi4_base\\m_vlsit_axi_async_ar.sv",
+      "file": "../003_AsyncAXI4Bridge/rtl/axi4_base/m_vlsit_axi_async_ar.sv",
       "line": 11,
       "ports": [
         {
@@ -1149,7 +1149,7 @@
     },
     {
       "name": "m_vlsit_axi_async_aw",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\003_AsyncAXI4Bridge\\rtl\\axi4_base\\m_vlsit_axi_async_aw.sv",
+      "file": "../003_AsyncAXI4Bridge/rtl/axi4_base/m_vlsit_axi_async_aw.sv",
       "line": 11,
       "ports": [
         {
@@ -1456,7 +1456,7 @@
     },
     {
       "name": "m_vlsit_axi_async_b",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\003_AsyncAXI4Bridge\\rtl\\axi4_base\\m_vlsit_axi_async_b.sv",
+      "file": "../003_AsyncAXI4Bridge/rtl/axi4_base/m_vlsit_axi_async_b.sv",
       "line": 11,
       "ports": [
         {
@@ -1587,7 +1587,7 @@
     },
     {
       "name": "m_vlsit_axi_async_r",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\003_AsyncAXI4Bridge\\rtl\\axi4_base\\m_vlsit_axi_async_r.sv",
+      "file": "../003_AsyncAXI4Bridge/rtl/axi4_base/m_vlsit_axi_async_r.sv",
       "line": 11,
       "ports": [
         {
@@ -1757,7 +1757,7 @@
     },
     {
       "name": "m_vlsit_axi_async_w",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\003_AsyncAXI4Bridge\\rtl\\axi4_base\\m_vlsit_axi_async_w.sv",
+      "file": "../003_AsyncAXI4Bridge/rtl/axi4_base/m_vlsit_axi_async_w.sv",
       "line": 11,
       "ports": [
         {
@@ -1905,7 +1905,7 @@
     },
     {
       "name": "m_vlsit_async_axi4_bridge",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\003_AsyncAXI4Bridge\\rtl\\axi4_base\\m_vlsit_async_axi4_bridge.sv",
+      "file": "../003_AsyncAXI4Bridge/rtl/axi4_base/m_vlsit_async_axi4_bridge.sv",
       "line": 11,
       "ports": [
         {
@@ -2476,7 +2476,7 @@
     },
     {
       "name": "m_vlsit_axi4_cdc",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\012_HyperRAM_Controller\\rtl\\m_vlsit_axi4_cdc.sv",
+      "file": "rtl/m_vlsit_axi4_cdc.sv",
       "line": 17,
       "ports": [
         {
@@ -2892,7 +2892,7 @@
     },
     {
       "name": "m_vlsit_axi4_frontend",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\012_HyperRAM_Controller\\rtl\\m_vlsit_axi4_frontend.sv",
+      "file": "rtl/m_vlsit_axi4_frontend.sv",
       "line": 27,
       "ports": [
         {
@@ -3630,7 +3630,7 @@
     },
     {
       "name": "m_vlsit_csr_sync",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\012_HyperRAM_Controller\\rtl\\csr\\m_vlsit_csr_sync.sv",
+      "file": "rtl/csr/m_vlsit_csr_sync.sv",
       "line": 17,
       "ports": [
         {
@@ -3672,7 +3672,7 @@
     },
     {
       "name": "m_vlsit_csr_regfile",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\012_HyperRAM_Controller\\rtl\\csr\\m_vlsit_csr_regfile.sv",
+      "file": "rtl/csr/m_vlsit_csr_regfile.sv",
       "line": 15,
       "ports": [
         {
@@ -5082,7 +5082,7 @@
     },
     {
       "name": "m_vlsit_hyperbus_ctrl",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\012_HyperRAM_Controller\\rtl\\m_vlsit_hyperbus_ctrl.sv",
+      "file": "rtl/m_vlsit_hyperbus_ctrl.sv",
       "line": 30,
       "ports": [
         {
@@ -6098,7 +6098,7 @@
     },
     {
       "name": "m_vlsit_cap_ring",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\012_HyperRAM_Controller\\rtl\\m_vlsit_cap_ring.sv",
+      "file": "rtl/m_vlsit_cap_ring.sv",
       "line": 24,
       "ports": [
         {
@@ -6210,7 +6210,7 @@
     },
     {
       "name": "m_vlsit_hyperbus_phy",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\012_HyperRAM_Controller\\rtl\\m_vlsit_hyperbus_phy.sv",
+      "file": "rtl/m_vlsit_hyperbus_phy.sv",
       "line": 28,
       "ports": [
         {
@@ -6494,7 +6494,7 @@
     },
     {
       "name": "m_vlsit_hyperram_irq",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\012_HyperRAM_Controller\\rtl\\m_vlsit_hyperram_irq.sv",
+      "file": "rtl/m_vlsit_hyperram_irq.sv",
       "line": 18,
       "ports": [
         {
@@ -6571,7 +6571,7 @@
     },
     {
       "name": "m_vlsit_hyperram_controller",
-      "file": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\012_HyperRAM_Controller\\rtl\\m_vlsit_hyperram_controller.sv",
+      "file": "rtl/m_vlsit_hyperram_controller.sv",
       "line": 21,
       "ports": [
         {

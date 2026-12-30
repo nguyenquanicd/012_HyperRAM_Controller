@@ -1,5 +1,5 @@
 {
-  "spec": "C:/HQuan/012_MyGithub/VLSIT_OPEN_IP_CORE/012_HyperRAM_Controller/spec/HyperRAM_Controller_Design_Specification.md",
+  "spec": "spec/HyperRAM_Controller_Design_Specification.md",
   "front_matter": {
     "document_type": "asic_ip_design_specification",
     "document_id": "HYPERRAM-CONTROLLER-SPEC",

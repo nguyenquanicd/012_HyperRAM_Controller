@@ -1,5 +1,5 @@
 {
-  "report": "C:\\HQuan\\012_MyGithub\\VLSIT_OPEN_IP_CORE\\012_HyperRAM_Controller\\review\\REVIEW_HyperRAM_Controller_IMPL.md",
+  "report": "review/REVIEW_HyperRAM_Controller_IMPL.md",
   "findings": [
     {
       "id": "F-001",
