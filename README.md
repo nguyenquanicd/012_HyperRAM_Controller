@@ -4,7 +4,7 @@
 
 HyperBus/HyperRAM controller with AXI4 access, configuration registers, and verification collateral.
 
-**Status (2026-12-29):** the 30 bugs of the implementation review are fixed; the first formal run found two more RTL bugs (BUG-031, BUG-032), which are corrected; area in um2 and power wait for a cell library (TBD-007). Results: `bug_report/`, 77 of 77 device-model runs pass (`verification/docs/regression_2026-12-29.md`). Formal verification is not complete: 30 of 56 checks had no conclusive result in the first run (`verification/formal/hyperram_formal_report.md`). There is no timing, power or sign-off CDC result and no hardware test. The IP has one test-mode input, `i_scan_mode` (tie it LOW without scan), and no safety target.
+**Status (2026-12-30):** the 30 bugs of the implementation review are fixed; the first formal run found two more RTL bugs (BUG-031, BUG-032), which are corrected; area in um2 and power wait for a cell library (TBD-007). Results: `bug_report/`, 77 of 77 device-model runs pass (`verification/docs/regression_2026-12-29.md`). Formal verification is not complete: 26 of 56 checks are proven, none fail and 30 have no conclusive result (`verification/formal/hyperram_formal_report.md`). There is no timing, power or sign-off CDC result and no hardware test. The IP has one test-mode input, `i_scan_mode` (tie it LOW without scan), and no safety target.
 
 ## Standard directory structure
 
@@ -40,7 +40,7 @@ HyperBus/HyperRAM controller with AXI4 access, configuration registers, and veri
 
 HyperBus/HyperRAM controller with AXI4 access, configuration registers, and verification collateral.
 
-**Trạng thái (2026-12-29):** 30 bug của bản review implementation đã được sửa; lần chạy formal đầu tiên tìm thêm hai bug RTL (BUG-031, BUG-032) và đã được sửa; diện tích um2 và công suất chờ thư viện cell (TBD-007). Kết quả: `bug_report/`, 77/77 lượt chạy với model thiết bị đạt (`verification/docs/regression_2026-12-29.md`). Formal chưa hoàn tất: 30 trong 56 kiểm tra chưa có kết luận ở lần chạy đầu (`verification/formal/hyperram_formal_report.md`). Chưa có kết quả timing, power hay CDC sign-off và chưa thử trên phần cứng. IP có một ngõ vào test mode, `i_scan_mode` (nối LOW nếu không dùng scan), và không có mục tiêu safety.
+**Trạng thái (2026-12-30):** 30 bug của bản review implementation đã được sửa; lần chạy formal đầu tiên tìm thêm hai bug RTL (BUG-031, BUG-032) và đã được sửa; diện tích um2 và công suất chờ thư viện cell (TBD-007). Kết quả: `bug_report/`, 77/77 lượt chạy với model thiết bị đạt (`verification/docs/regression_2026-12-29.md`). Formal chưa hoàn tất: 26 trong 56 kiểm tra đã được chứng minh, không có kiểm tra nào lỗi và 30 kiểm tra chưa có kết luận (`verification/formal/hyperram_formal_report.md`). Chưa có kết quả timing, power hay CDC sign-off và chưa thử trên phần cứng. IP có một ngõ vào test mode, `i_scan_mode` (nối LOW nếu không dùng scan), và không có mục tiêu safety.
 
 ## Cấu trúc thư mục chuẩn
 

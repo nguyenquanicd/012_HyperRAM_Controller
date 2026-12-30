@@ -4,11 +4,11 @@
 |---|---|
 | Document | `bug_report/vlsit_hyperram_controller_formal_verification.md` |
 | IP | hyperram_controller |
-| Top module and RTL baseline | `m_vlsit_hyperram_controller`, commit `0897ed3` |
+| Top module and RTL baseline | `m_vlsit_hyperram_controller`; BUG-031 to BUG-035: commit `0897ed3`, BUG-036: commit `cebc6f9` |
 | Version | 1 |
 | Date | 2026-12-29 |
 | Author | Claude Opus 5.6 (AI agent) |
-| Evidence documents | `verification/formal/hyperram_formal_test_plan.md`, `verification/formal/hyperram_formal_report.md`, specification 0.7 |
+| Evidence documents | `verification/formal/hyperram_formal_test_plan.md`, `verification/formal/hyperram_formal_report.md`, specification 0.7 and 0.8 |
 
 **How to read this report.** It holds the bugs found by the step `formal_verification`. Each bug has one table and appears in no other step report. The overall report in the `spec/` folder lists the bugs of all steps with their history. The author fills the analysis rows, writes `Pending` in `Engineer Confirmation` and leaves `Engineer`, `Date` and `Resolution` empty; only the engineer who decides fills them.
 
@@ -22,24 +22,25 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 
 | Bug ID | Title | Severity | Classification | Proposed action | Engineer Confirmation | Status |
 |---|---|---|---|---|---|---|
-| BUG-031 | A fifth write can be accepted while a B response waits | Medium | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
-| BUG-032 | FIXED burst near the end of the aperture gets DECERR instead of SLVERR | Low | RTL defect | Fix RTL | Fix RTL | Fixed - awaiting regression |
-| BUG-033 | Split transactions end one or two CK periods before t_csm | Low | Specification ambiguity | Update document | Update document | Fixed - awaiting regression |
-| BUG-034 | Formal ring check uses reference values one step late | Low | Testbench defect | Fix setup | Fix setup | Fixed - awaiting regression |
-| BUG-035 | Formal check of CS# at the done pulse misses the same clock cycle | Low | Testbench defect | Fix setup | Fix setup | Fixed - awaiting regression |
+| BUG-031 | A fifth write can be accepted while a B response waits | Medium | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-032 | FIXED burst near the end of the aperture gets DECERR instead of SLVERR | Low | RTL defect | Fix RTL | Fix RTL | Closed |
+| BUG-033 | Split transactions end one or two CK periods before t_csm | Low | Specification ambiguity | Update document | Update document | Closed |
+| BUG-034 | Formal ring check uses reference values one step late | Low | Testbench defect | Fix setup | Fix setup | Closed |
+| BUG-035 | Formal check of CS# at the done pulse misses the same clock cycle | Low | Testbench defect | Fix setup | Fix setup | Closed |
+| BUG-036 | Formal CS# limit situation is reached by a start-up register read | Low | Testbench defect | Fix setup | Fix setup | Closed |
 
 ## 2. Summary
 
 | Item | Count |
 |---|---|
-| Bugs | 5 |
+| Bugs | 6 |
 | Critical | 0 |
 | High | 0 |
 | Medium | 1 |
-| Low | 4 |
+| Low | 5 |
 | Pending confirmation | 0 |
-| Engineer confirmed | 5 |
-| Closed | 0 |
+| Engineer confirmed | 6 |
+| Closed | 6 |
 
 ## 3. Bugs
 
@@ -69,8 +70,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-29 |
-| Resolution | Queue entry released when the B response is accepted. Test `fifthwr` fails before and passes after in three setups; regression 77 of 77 (`verification/docs/regression_2026-12-29.md`). The full formal proofs are still running. |
-| Status | Fixed - awaiting regression |
+| Resolution | Commit `cebc6f9`. Queue entry released when the B response is accepted. Test `fifthwr` fails before and passes after in three setups; regression 77 of 77 (`verification/docs/regression_2026-12-29.md`). Formal runs `FE-32_bmc_open` and `FE-64_bmc_open`: no failure to step 13, before the fix at steps 8 and 9. The unbounded proofs hit the 30-minute limit, so the two checks stay inconclusive. |
+| Status | Closed |
 
 ### BUG-032 FIXED burst near the end of the aperture gets DECERR instead of SLVERR
 
@@ -98,8 +99,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-29 |
-| Resolution | Range of a FIXED burst is one beat (DEC-072). Test `fixend` fails before and passes after in two setups; regression 77 of 77 (`verification/docs/regression_2026-12-29.md`). The full formal proofs are still running. |
-| Status | Fixed - awaiting regression |
+| Resolution | Commit `cebc6f9`. Range of a FIXED burst is one beat (DEC-072). Test `fixend` fails before and passes after in two setups; regression 77 of 77 (`verification/docs/regression_2026-12-29.md`). Formal runs `FE-32_bmc_open` and `FE-64_bmc_open`: no failure to step 13, before the fix at steps 6 and 8. The unbounded proofs hit the 30-minute limit, so the two checks stay inconclusive. |
+| Status | Closed |
 
 ### BUG-033 Split transactions end one or two CK periods before t_csm
 
@@ -127,8 +128,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Update document |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-29 |
-| Resolution | Specification 0.8, DEC-071; the situation C-A1 waits for `t_csm` - 1 periods. Its rerun is not finished. |
-| Status | Fixed - awaiting regression |
+| Resolution | Specification 0.8, DEC-071, commit `cebc6f9`. The situation C-A1 waits for `t_csm` - 1 periods; its first correction was too weak, see BUG-036. |
+| Status | Closed |
 
 ### BUG-034 Formal ring check uses reference values one step late
 
@@ -156,8 +157,8 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix setup |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-29 |
-| Resolution | Corrected ring check with AM-9; run `RING_prove_full` proves all five checks. |
-| Status | Fixed - awaiting regression |
+| Resolution | Commit `cebc6f9`. Corrected ring check with AM-9; run `RING_prove_full` proves all five checks and `RING_cover` reaches all four situations. |
+| Status | Closed |
 
 ### BUG-035 Formal check of CS# at the done pulse misses the same clock cycle
 
@@ -185,8 +186,37 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix setup |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-29 |
-| Resolution | Check corrected. Its rerun is not finished. |
-| Status | Fixed - awaiting regression |
+| Resolution | Commit `cebc6f9`. Check corrected. Run `CTRL-X8-S_bmc_csh`: no failure to step 172 of 260; the old check failed at step 146 with one fixed timing set, and the corrected check has no failure to step 198 with the same set (`CTRL-X8-S_bmc_fix2`). The unbounded proof hit the 30-minute limit, so the check stays inconclusive. |
+| Status | Closed |
+
+### BUG-036 Formal CS# limit situation is reached by a start-up register read
+
+| Field | Value |
+|---|---|
+| ID | BUG-036 |
+| Title | Formal CS# limit situation is reached by a start-up register read |
+| Source ID | none |
+| Found on | 2026-12-30 |
+| Level | block |
+| Found by | Review of the trace of `c_a1_cs_low_max` |
+| Testcase | CTRL-X8-S, one fixed set of timing fields with `t_csm` = 12, one long read |
+| Seed | not applicable |
+| Log | `work/runs/formal_try5/run/CTRL-X8-S_cover_csmfixed.log:1785` (outside the repository) |
+| Reproduction | Check file of commit `cebc6f9` with two extra assumptions (one timing set, one read of 64 units), cover mode, depth 260, `btor btormc` |
+| Symptom | The situation is reached at step 139, but the 11 periods with CS# LOW belong to a register read during start-up. No memory transfer was split. |
+| Expected | Plan, Section 8, C-A1: CS# is LOW for `t_csm` - 1 periods and the segment continues in a new transaction. |
+| Root-cause analysis | `verification/formal/props/hyperram_ctrl_formal.sv:527` (commit `cebc6f9`): the flag `f_hit_csm` was set by every transaction, also by register commands before `hr_sts.init_done`. |
+| Evidence | Trace of the run `CTRL-X8-S_cover_csmfixed` |
+| Classification | Testbench defect |
+| Confidence | FACT (shown by a run) |
+| Severity | Low - a verification file; the RTL is not affected and no check result changes |
+| Proposed action | Fix setup: set the flag only for memory transfers after start-up, then run the situation again. |
+| Conclusion | The situation did not show what the plan asks for. The error is in the check file, not in the RTL. |
+| Engineer Confirmation | Fix setup |
+| Engineer | Nguyen Quan |
+| Date | 2026-12-30 |
+| Resolution | Flag limited to memory transfers after start-up. Run `CTRL-X8-S_cover_csmsplit` reaches the situation at step 159 with a split read. Commit `9613868`. |
+| Status | Closed |
 
 ## 4. Closing rules
 

@@ -1,7 +1,7 @@
 # Formal test plan: HyperRAM controller
 
 Status: approved on 2026-12-28 for writing and loading the property code. The code is written and all 14 configurations load.
-The first proof run was approved on 2026-12-28 (Section 12).
+The first proof run was approved on 2026-12-28 and the corrections after it on 2026-12-29 and 2026-12-30 (Section 12).
 
 Terms: Clock Domain Crossing (CDC); Bounded Model Checking (BMC), which searches for a failure up to a fixed number of
 clock cycles; Property Directed Reachability (PDR), which can prove a property for any length of time; k-induction, a
@@ -12,10 +12,10 @@ CK period inside the controller. A *cover* shows that the situation a property t
 
 | Item | Value |
 |---|---|
-| Design | `m_vlsit_hyperram_controller`, commit `0897ed3` (RTL unchanged since `ba6cfac`) |
+| Design | `m_vlsit_hyperram_controller`, commit `cebc6f9`; the first run used `0897ed3` |
 | Specification | `spec/HyperRAM_Controller_Design_Specification.md`, version 0.8 (0.7 with DEC-071 and DEC-072) |
 | Tool | OSS CAD Suite: SBY 0.72, Yosys 0.72 with the slang reader, ABC PDR, Bitwuzla 0.9.1, Yices 2.8.0 |
-| Properties | 23 planned properties in 4 groups, written as 56 assertions and 30 covers, with 8 environment assumptions |
+| Properties | 23 planned properties in 4 groups, written as 56 assertions and 30 covers, with 9 environment assumptions |
 | Order | Group A (CS# and pins), B (AXI), C (clock crossings), then D (start-up and idle) |
 
 What a full pass proves: the CS# timing rules, the pin ownership, the AXI handshake rules, the limits on outstanding
@@ -74,7 +74,7 @@ Findings that affect a property. They come from reading the specification and th
 | FR-08 | Minor | The overrun flag of the capture ring compares 3-bit pointers. Exactly eight unread entries look like an empty ring | F-C4 cannot hold for eight entries | F-C4 covers five to seven. The flag passes these values first when each capture clock period is longer than one core clock period |
 | FR-09 | Minor | When power-good falls, RESET# falls at once, but CS# rises only at the end of a CK period. The specification gives no limit for this time | The property needs a limit | F-D2 allows three CK periods |
 | FR-10 | Minor | The specification describes RWDS OE as active in the write data phase only. The RTL also drives RWDS LOW in the last latency period, which the HyperBus standard requires (mask preamble, 001-99253 Rev. H) | F-A4 as first written would fail for correct behavior | F-A4 allows this one period |
-| FR-11 | Minor | A split read ends one and a split write two CK periods before `t_csm`. The specification did not say this | The situation C-A1 as first written cannot be reached | Closed: the specification was extended (DEC-071). C-A1 waits for `t_csm` - 1 periods (BUG-033) |
+| FR-11 | Minor | A split read ends one and a split write two CK periods before `t_csm`. The specification did not say this | The situation C-A1 as first written cannot be reached | Closed: the specification was extended (DEC-071). C-A1 waits for `t_csm` - 1 periods of a memory transfer after start-up (BUG-033, BUG-036) |
 
 No finding is a Blocker, because each has an interim handling. FR-06 to FR-10 were found while the properties were written.
 FR-06 and FR-07 came from reading the code and were confirmed by the first run. FR-11 was found by that run.
@@ -231,7 +231,7 @@ Each assertion has a cover with the same number. A pass counts only when its cov
 
 | Cover | Pairs with | What it shows |
 |---|---|---|
-| C-A1 | F-A1 | CS# LOW for `t_csm` - 1 periods and the segment continues in a new transaction |
+| C-A1 | F-A1 | CS# LOW for `t_csm` - 1 periods in a memory transfer after start-up, and the segment continues in a new transaction |
 | C-A2 | F-A2 | Two transactions of one chip select with exactly the smallest gap |
 | C-A3 | F-A3 | CS#0 used, then CS#1 |
 | C-A4 | F-A4 | A read reaches its data phase; a write drives RWDS |
@@ -297,3 +297,4 @@ traces go to the session folder under `work/`. The RTL and the other repositorie
 | Plan, writing and loading of the property code; Q-1 (a), Q-2 (a), Q-3 (a) | Approved | Designer | 2026-12-28 |
 | First proof run with the property code, the inventory and the changes FR-06 to FR-10 and AM-8 | Approved | Designer | 2026-12-28 |
 | RTL corrections of BUG-031 and BUG-032, FR-11 (DEC-071), corrected ring check with AM-9 (BUG-034), corrected CS# check (BUG-035) | Approved | Designer | 2026-12-29 |
+| Tighter situation C-A1 (BUG-036) | Approved | Designer | 2026-12-30 |
