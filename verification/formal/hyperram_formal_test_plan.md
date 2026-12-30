@@ -12,7 +12,7 @@ CK period inside the controller. A *cover* shows that the situation a property t
 
 | Item | Value |
 |---|---|
-| Design | `m_vlsit_hyperram_controller`, commit `cebc6f9`; the first run used `0897ed3` |
+| Design | `m_vlsit_hyperram_controller`, commit `5455d7f`; the first run used `31e6428` |
 | Specification | `spec/HyperRAM_Controller_Design_Specification.md`, version 0.8 (0.7 with DEC-071 and DEC-072) |
 | Tool | OSS CAD Suite: SBY 0.72, Yosys 0.72 with the slang reader, ABC PDR, Bitwuzla 0.9.1, Yices 2.8.0 |
 | Properties | 23 planned properties in 4 groups, written as 56 assertions and 30 covers, with 9 environment assumptions |

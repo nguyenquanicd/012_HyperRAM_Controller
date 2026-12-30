@@ -4,7 +4,7 @@
 |---|---|
 | IP | HyperRAM_Controller |
 | Specification reviewed | `spec/HyperRAM_Controller_Design_Specification.md` |
-| Revision and date | repository commit `c3f7be7` |
+| Revision and date | repository commit `8e1f9db` |
 | Reviewer | Claude Opus 5.6 (AI agent) |
 | Review date | 2026-12-26 |
 | Verdict / Kết luận | Not ready (2.17 of 5) |
@@ -33,39 +33,39 @@
 
 | ID | Severity | Title | Evidence | Proposed verdict | Engineer Confirmation | Engineer | Date | Resolution |
 |---|---|---|---|---|---|---|---|---|
-| PB-01 | Blocker | x16 memory address sent in 16-bit words instead of 32-bit double words | `rtl/m_vlsit_hyperbus_ctrl.sv:932` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `af7061a`, `bug_fix/BUG-001/runs.json` |
-| PB-02 | Blocker | x16 register writes and reads use the wrong byte format | `rtl/m_vlsit_hyperbus_ctrl.sv:1255` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `af7061a`, `bug_fix/BUG-002/runs.json` |
-| PB-03 | Major | Wrapped segment continues at a linear address after a t_csm split | `rtl/m_vlsit_hyperbus_ctrl.sv:887` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `af7061a`, `bug_fix/BUG-003/runs.json` |
-| PB-04 | Major | Deadlock when a device command is pending while the controller stops | `rtl/m_vlsit_hyperbus_ctrl.sv:831` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `af7061a`, `bug_fix/BUG-004/runs.json` |
-| PB-05 | Major | Read splitter pointer is lost when an abort meets a rejected read | `rtl/m_vlsit_axi4_frontend.sv:695` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `af7061a`, `bug_fix/BUG-005/runs.json` |
-| PB-06 | Major | A 128-byte wrap hangs with 64-byte buffers | `rtl/m_vlsit_axi4_frontend.sv:518` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `af7061a`, `bug_fix/BUG-006/runs.json` |
-| PB-07 | Major | RWDS latency indication sampled before the ISSI device guarantees it | `rtl/m_vlsit_hyperbus_phy.sv:233` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `af7061a`, `bug_fix/BUG-007/runs.json` |
-| PB-08 | Minor | First timeout of the first start-up is treated as the second one | `rtl/m_vlsit_hyperbus_ctrl.sv:773` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `af7061a`, `bug_fix/BUG-008/runs.json` |
-| PB-09 | Minor | Refused enable starts later by itself | `rtl/m_vlsit_hyperbus_ctrl.sv:708` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `af7061a`, `bug_fix/BUG-009/runs.json` |
-| PB-10 | Minor | Resume after a failed start-up marks the device as initialized | `rtl/m_vlsit_hyperbus_ctrl.sv:681` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `af7061a`, `bug_fix/BUG-010/runs.json` |
-| PB-11 | Minor | o_idle misses APB, CSR handshake, command and AXI bridge activity | `rtl/m_vlsit_hyperbus_ctrl.sv:794` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `af7061a`, `bug_fix/BUG-011/runs.json` |
-| PB-12 | Observation | B response and o_idle can come before CS# is high | `rtl/m_vlsit_hyperbus_ctrl.sv:794` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `af7061a`, `bug_fix/BUG-012/runs.json` |
-| PB-13 | Minor | A small t_csm passes cfg_valid but cannot be kept | `rtl/m_vlsit_hyperbus_ctrl.sv:1082` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `af7061a`, `bug_fix/BUG-013/runs.json` |
-| PB-14 | Minor | Odd-start byte WRAP crosses the group in hybrid mode | `rtl/m_vlsit_axi4_frontend.sv:733` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `af7061a`, `bug_fix/BUG-014/runs.json` |
-| PB-15 | Major | Long sequential bursts miss the 90 percent target, writes by up to 20 points | `rtl/m_vlsit_axi4_frontend.sv:68` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `af7061a`, `bug_fix/BUG-015/runs.json` |
-| PB-16 | Observation | Two rejects in one clock count once | `rtl/m_vlsit_axi4_frontend.sv:1610` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `af7061a`, `bug_fix/BUG-016/runs.json` |
-| PB-17 | Major | Merged traffic of one direction starves the other direction | `rtl/m_vlsit_hyperbus_ctrl.sv:881` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `af7061a`, `bug_fix/BUG-017/runs.json` |
-| PB-18 | Observation | CK is not centred in the data for ck_div above 2 | `rtl/m_vlsit_hyperbus_phy.sv:220` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `af7061a`, `bug_fix/BUG-018/runs.json` |
-| PB-19 | Observation | Capture overrun flag is not connected | `rtl/m_vlsit_hyperbus_phy.sv:295` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `af7061a`, `bug_fix/BUG-019/runs.json` |
-| PB-20 | Major | x16 wrap group is twice as long as the RTL assumes | `rtl/m_vlsit_axi4_frontend.sv:525` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `af7061a`, `bug_fix/BUG-020/runs.json` |
-| F-001 | Major | The device models copy the controller, so x16 errors cannot be seen | §15; verificationm_vlsit_hr_x16_from_x8.sv | fix | Fix RTL | Nguyen Quan | 2026-12-26 | BUG-021 in `bug_report/`: Fix setup, done in commit `af7061a` |
+| PB-01 | Blocker | x16 memory address sent in 16-bit words instead of 32-bit double words | `rtl/m_vlsit_hyperbus_ctrl.sv:932` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `3a50c42`, `bug_fix/BUG-001/runs.json` |
+| PB-02 | Blocker | x16 register writes and reads use the wrong byte format | `rtl/m_vlsit_hyperbus_ctrl.sv:1255` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `3a50c42`, `bug_fix/BUG-002/runs.json` |
+| PB-03 | Major | Wrapped segment continues at a linear address after a t_csm split | `rtl/m_vlsit_hyperbus_ctrl.sv:887` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `3a50c42`, `bug_fix/BUG-003/runs.json` |
+| PB-04 | Major | Deadlock when a device command is pending while the controller stops | `rtl/m_vlsit_hyperbus_ctrl.sv:831` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `3a50c42`, `bug_fix/BUG-004/runs.json` |
+| PB-05 | Major | Read splitter pointer is lost when an abort meets a rejected read | `rtl/m_vlsit_axi4_frontend.sv:695` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `3a50c42`, `bug_fix/BUG-005/runs.json` |
+| PB-06 | Major | A 128-byte wrap hangs with 64-byte buffers | `rtl/m_vlsit_axi4_frontend.sv:518` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `3a50c42`, `bug_fix/BUG-006/runs.json` |
+| PB-07 | Major | RWDS latency indication sampled before the ISSI device guarantees it | `rtl/m_vlsit_hyperbus_phy.sv:233` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `3a50c42`, `bug_fix/BUG-007/runs.json` |
+| PB-08 | Minor | First timeout of the first start-up is treated as the second one | `rtl/m_vlsit_hyperbus_ctrl.sv:773` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `3a50c42`, `bug_fix/BUG-008/runs.json` |
+| PB-09 | Minor | Refused enable starts later by itself | `rtl/m_vlsit_hyperbus_ctrl.sv:708` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `3a50c42`, `bug_fix/BUG-009/runs.json` |
+| PB-10 | Minor | Resume after a failed start-up marks the device as initialized | `rtl/m_vlsit_hyperbus_ctrl.sv:681` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `3a50c42`, `bug_fix/BUG-010/runs.json` |
+| PB-11 | Minor | o_idle misses APB, CSR handshake, command and AXI bridge activity | `rtl/m_vlsit_hyperbus_ctrl.sv:794` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `3a50c42`, `bug_fix/BUG-011/runs.json` |
+| PB-12 | Observation | B response and o_idle can come before CS# is high | `rtl/m_vlsit_hyperbus_ctrl.sv:794` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `3a50c42`, `bug_fix/BUG-012/runs.json` |
+| PB-13 | Minor | A small t_csm passes cfg_valid but cannot be kept | `rtl/m_vlsit_hyperbus_ctrl.sv:1082` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `3a50c42`, `bug_fix/BUG-013/runs.json` |
+| PB-14 | Minor | Odd-start byte WRAP crosses the group in hybrid mode | `rtl/m_vlsit_axi4_frontend.sv:733` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `3a50c42`, `bug_fix/BUG-014/runs.json` |
+| PB-15 | Major | Long sequential bursts miss the 90 percent target, writes by up to 20 points | `rtl/m_vlsit_axi4_frontend.sv:68` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `3a50c42`, `bug_fix/BUG-015/runs.json` |
+| PB-16 | Observation | Two rejects in one clock count once | `rtl/m_vlsit_axi4_frontend.sv:1610` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `3a50c42`, `bug_fix/BUG-016/runs.json` |
+| PB-17 | Major | Merged traffic of one direction starves the other direction | `rtl/m_vlsit_hyperbus_ctrl.sv:881` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `3a50c42`, `bug_fix/BUG-017/runs.json` |
+| PB-18 | Observation | CK is not centred in the data for ck_div above 2 | `rtl/m_vlsit_hyperbus_phy.sv:220` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `3a50c42`, `bug_fix/BUG-018/runs.json` |
+| PB-19 | Observation | Capture overrun flag is not connected | `rtl/m_vlsit_hyperbus_phy.sv:295` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `3a50c42`, `bug_fix/BUG-019/runs.json` |
+| PB-20 | Major | x16 wrap group is twice as long as the RTL assumes | `rtl/m_vlsit_axi4_frontend.sv:525` | fix | Fix RTL | Nguyen Quan | 2026-12-26 | fixed in commit `3a50c42`, `bug_fix/BUG-020/runs.json` |
+| F-001 | Major | The device models copy the controller, so x16 errors cannot be seen | §15; verificationm_vlsit_hr_x16_from_x8.sv | fix | Fix RTL | Nguyen Quan | 2026-12-26 | BUG-021 in `bug_report/`: Fix setup, done in commit `3a50c42` |
 | F-002 | Blocker | The x16 address unit and register byte order are not specified | §9 line 421; DEC-037 | fix | Update document | Nguyen Quan | 2026-12-26 | specification 0.4, DEC-053 |
-| F-003 | Major | No verification result can be reproduced from the repository | §15; Makefile; .gitignore | fix | Fix RTL | Nguyen Quan | 2026-12-26 | BUG-022 in `bug_report/`: Fix setup, done in commit `af7061a` |
-| F-004 | Major | No SDC, CDC, RDC, lint or synthesis evidence | §17 lines 802-822; artifacts.json | fix | Fix RTL | Nguyen Quan | 2026-12-26 | BUG-023 in `bug_report/`: Fix SDC, done in commit `af7061a` |
-| F-005 | Major | Illegal parameter values are not rejected | §8 Illegal configurations | fix | Fix RTL | Nguyen Quan | 2026-12-26 | BUG-024 in `bug_report/`: fixed in commit `af7061a` |
-| F-006 | Minor | Contradictions inside the specification | §4 line 205; REQ-MEM-016; REQ-CSR-003; §5.3 | fix | Update document | Nguyen Quan | 2026-12-26 | BUG-025 in `bug_report/`: Update document, done in commit `af7061a` |
-| F-007 | Minor | A posted write can be lost after OKAY | §10.1 HOLD; REQ-MEM-017 | fix | Fix RTL | Nguyen Quan | 2026-12-26 | BUG-026 in `bug_report/`: fixed in commit `af7061a` |
-| F-008 | Minor | The timeout does not cover all waits that REQ-MEM-016 lists | REQ-MEM-016; RTL line 585 | fix | Update document | Nguyen Quan | 2026-12-26 | BUG-027 in `bug_report/`: Update document, done in commit `af7061a` |
+| F-003 | Major | No verification result can be reproduced from the repository | §15; Makefile; .gitignore | fix | Fix RTL | Nguyen Quan | 2026-12-26 | BUG-022 in `bug_report/`: Fix setup, done in commit `3a50c42` |
+| F-004 | Major | No SDC, CDC, RDC, lint or synthesis evidence | §17 lines 802-822; artifacts.json | fix | Fix RTL | Nguyen Quan | 2026-12-26 | BUG-023 in `bug_report/`: Fix SDC, done in commit `3a50c42` |
+| F-005 | Major | Illegal parameter values are not rejected | §8 Illegal configurations | fix | Fix RTL | Nguyen Quan | 2026-12-26 | BUG-024 in `bug_report/`: fixed in commit `3a50c42` |
+| F-006 | Minor | Contradictions inside the specification | §4 line 205; REQ-MEM-016; REQ-CSR-003; §5.3 | fix | Update document | Nguyen Quan | 2026-12-26 | BUG-025 in `bug_report/`: Update document, done in commit `3a50c42` |
+| F-007 | Minor | A posted write can be lost after OKAY | §10.1 HOLD; REQ-MEM-017 | fix | Fix RTL | Nguyen Quan | 2026-12-26 | BUG-026 in `bug_report/`: fixed in commit `3a50c42` |
+| F-008 | Minor | The timeout does not cover all waits that REQ-MEM-016 lists | REQ-MEM-016; RTL line 585 | fix | Update document | Nguyen Quan | 2026-12-26 | BUG-027 in `bug_report/`: Update document, done in commit `3a50c42` |
 | F-009 | Minor | RWDS is sampled by a single flop | §6.2 i_hb_rwds; PHY line 233 | fix | Update document | Nguyen Quan | 2026-12-26 | specification 0.5, section 17.1.3 and SDC: timed path, one stable sample |
-| F-010 | Minor | The file list omits the 000_Common cells | §13 line 664; rtl/filelist.f | fix | Fix RTL | Nguyen Quan | 2026-12-26 | BUG-028 in `bug_report/`: Fix setup, done in commit `af7061a` |
+| F-010 | Minor | The file list omits the 000_Common cells | §13 line 664; rtl/filelist.f | fix | Fix RTL | Nguyen Quan | 2026-12-26 | BUG-028 in `bug_report/`: Fix setup, done in commit `3a50c42` |
 | F-011 | Major | DFT, area, power and safety are open | §16; §18; PPA-002, PPA-003; TBD-007 | fix | Fix RTL | Nguyen Quan | 2026-12-26 | BUG-029 in `bug_report/`: DEC-067 and DEC-068; area and power open under TBD-007 |
 | F-012 | Minor | Performance has zero margin and one figure is not recorded | §10.3 line 485; TBD-012 line 973 | fix | Update document | Nguyen Quan | 2026-12-26 | specification 0.5, section 10.3 and TBD-012: measured figures and margin |
-| F-013 | Major | Tests do not reach the failing scenarios | §15 TEST tables; tb_hyperram_cov.sv | fix | Fix RTL | Nguyen Quan | 2026-12-26 | BUG-030 in `bug_report/`: Fix setup, done in commit `af7061a` |
+| F-013 | Major | Tests do not reach the failing scenarios | §15 TEST tables; tb_hyperram_cov.sv | fix | Fix RTL | Nguyen Quan | 2026-12-26 | BUG-030 in `bug_report/`: Fix setup, done in commit `3a50c42` |
 | F-014 | Observation | Market comparison has no external source | §1; section 3 (no external source) | none | Pending |  |  |  |
 
 ## 2. Scorecard / Bảng điểm

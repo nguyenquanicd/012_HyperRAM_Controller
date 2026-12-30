@@ -1,8 +1,8 @@
 # Regression result, 2026-12-26
 
-RTL: commit `af7061a` with the scan bypass of BUG-029. Command: `make verify` (Icarus Verilog). Result: **72 runs, 72 passed, 0 failed**; parameter check: 20 elaborations, all as expected.
+RTL: commit `3a50c42` with the scan bypass of BUG-029. Command: `make verify` (Icarus Verilog). Result: **72 runs, 72 passed, 0 failed**; parameter check: 20 elaborations, all as expected.
 
-The column "Before" gives the result on older RTL: commit `7947ffd` for BUG-008 and later (BUG-014, 017 and 020 excepted), commit `af7061a` for BUG-029, and commit `c3f7be7` for the other bugs and for the regression rows. A dash means that this row was not run on the older RTL in this session.
+The column "Before" gives the result on older RTL: commit `7b32743` for BUG-008 and later (BUG-014, 017 and 020 excepted), commit `3a50c42` for BUG-029, and commit `8e1f9db` for the other bugs and for the regression rows. A dash means that this row was not run on the older RTL in this session.
 
 | Bug | Configuration | Test | Before | Now | Measured |
 |---|---|---|---|---|---|

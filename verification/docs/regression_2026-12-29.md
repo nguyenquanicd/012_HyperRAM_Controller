@@ -1,8 +1,8 @@
 # Regression result, 2026-12-29
 
-RTL: commit `0897ed3` with the corrections of BUG-031 and BUG-032 in `rtl/m_vlsit_axi4_frontend.sv`. Command: `make verify` (Icarus Verilog). Result: **77 runs, 77 passed, 0 failed**; parameter check: 20 elaborations, all as expected.
+RTL: commit `31e6428` with the corrections of BUG-031 and BUG-032 in `rtl/m_vlsit_axi4_frontend.sv`. Command: `make verify` (Icarus Verilog). Result: **77 runs, 77 passed, 0 failed**; parameter check: 20 elaborations, all as expected.
 
-The 72 runs of [2026-12-26](regression_2026-12-26.md) were repeated. The new runs fail on the RTL of commit `0897ed3` and pass now:
+The 72 runs of [2026-12-26](regression_2026-12-26.md) were repeated. The new runs fail on the RTL of commit `31e6428` and pass now:
 
 | Bug | Configuration | Test | Before | Now | Measured |
 |---|---|---|---|---|---|

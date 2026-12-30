@@ -4,7 +4,7 @@
 |---|---|
 | Document | `bug_report/vlsit_hyperram_controller_impl_review.md` |
 | IP | HyperRAM_Controller |
-| Top module and RTL baseline | `m_vlsit_hyperram_controller`, commit `c3f7be7` |
+| Top module and RTL baseline | `m_vlsit_hyperram_controller`, commit `8e1f9db` |
 | Version | 4 |
 | Date | 2026-12-26 |
 | Author | Claude Opus 5.6 (AI agent) |
@@ -94,7 +94,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | The controller counts device addresses in units (16-bit words on x8, 32-bit double words on x16), and the frontend pads and aligns segments to the unit. Plan: `review/FIX_PLAN_2026-12-26.md`. Committed on branch `fix/hyperram-critical-high`. Commit `7947ffd`. Runs: before `before/x16-basic_NODPD` FAIL, after `after_a/x16-basic_NODPD` PASS. |
+| Resolution | The controller counts device addresses in units (16-bit words on x8, 32-bit double words on x16), and the frontend pads and aligns segments to the unit. Plan: `review/FIX_PLAN_2026-12-26.md`. Committed on branch `fix/hyperram-critical-high`. Commit `7b32743`. Runs: before `before/x16-basic_NODPD` FAIL, after `after_a/x16-basic_NODPD` PASS. |
 | Status | Closed |
 
 ### BUG-002 x16 register writes and reads use the wrong byte format
@@ -123,7 +123,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | On x16 a register word is sent and read on DQ[7:0] only, upper byte first. Plan: `review/FIX_PLAN_2026-12-26.md`. Committed on branch `fix/hyperram-critical-high`. Commit `7947ffd`. Runs: before `before/x16-basic` FAIL, after `after_a/x16-basic` PASS. |
+| Resolution | On x16 a register word is sent and read on DQ[7:0] only, upper byte first. Plan: `review/FIX_PLAN_2026-12-26.md`. Committed on branch `fix/hyperram-critical-high`. Commit `7b32743`. Runs: before `before/x16-basic` FAIL, after `after_a/x16-basic` PASS. |
 | Status | Closed |
 
 ### BUG-003 Wrapped segment continues at a linear address after a t_csm split
@@ -152,7 +152,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | New flop `reg_wmask`; the address of a wrapped segment stays inside its group, and the part after a split at t_csm is sent as a wrapped burst again. Plan: `review/FIX_PLAN_2026-12-26.md`. Committed on branch `fix/hyperram-critical-high`. Commit `7947ffd`. Runs: before `before/x8-wrap_BLEN_1_CSM_50` FAIL, after `after_a/x8-wrap_BLEN_1_CSM_50` PASS. |
+| Resolution | New flop `reg_wmask`; the address of a wrapped segment stays inside its group, and the part after a split at t_csm is sent as a wrapped burst again. Plan: `review/FIX_PLAN_2026-12-26.md`. Committed on branch `fix/hyperram-critical-high`. Commit `7b32743`. Runs: before `before/x8-wrap_BLEN_1_CSM_50` FAIL, after `after_a/x8-wrap_BLEN_1_CSM_50` PASS. |
 | Status | Closed |
 
 ### BUG-004 Deadlock when a device command is pending while the controller stops
@@ -181,7 +181,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | A device command that waits when the controller stops is rejected with `hr_cmd_rdata.err` (DEC-056). Plan: `review/FIX_PLAN_2026-12-26.md`. Committed on branch `fix/hyperram-critical-high`. Commit `7947ffd`. Runs: before `before/x8-stop_MERGE_0` FAIL, after `after_b/x8-stop_MERGE_0` PASS. |
+| Resolution | A device command that waits when the controller stops is rejected with `hr_cmd_rdata.err` (DEC-056). Plan: `review/FIX_PLAN_2026-12-26.md`. Committed on branch `fix/hyperram-critical-high`. Commit `7b32743`. Runs: before `before/x8-stop_MERGE_0` FAIL, after `after_b/x8-stop_MERGE_0` PASS. |
 | Status | Closed |
 
 ### BUG-005 Read splitter pointer is lost when an abort meets a rejected read
@@ -210,7 +210,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | The abort branch of the read splitter moves the split pointer past an entry that is skipped in the same clock. Plan: `review/FIX_PLAN_2026-12-26.md`. Committed on branch `fix/hyperram-critical-high`. Commit `7947ffd`. Runs: before `before/x8-abort_TMO_32_FROM_18_TO_22` FAIL, after `after_b/x8-abort_TMO_32_FROM_18_TO_22` PASS. |
+| Resolution | The abort branch of the read splitter moves the split pointer past an entry that is skipped in the same clock. Plan: `review/FIX_PLAN_2026-12-26.md`. Committed on branch `fix/hyperram-critical-high`. Commit `7b32743`. Runs: before `before/x8-abort_TMO_32_FROM_18_TO_22` FAIL, after `after_b/x8-abort_TMO_32_FROM_18_TO_22` PASS. |
 | Status | Closed |
 
 ### BUG-006 A 128-byte wrap hangs with 64-byte buffers
@@ -239,7 +239,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | A WRAP larger than the buffer is no longer matched and runs as two linear bursts (DEC-054). Plan: `review/FIX_PLAN_2026-12-26.md`. Committed on branch `fix/hyperram-critical-high`. Commit `7947ffd`. Runs: before `before/x8w64b64-wrap_BLEN_0` FAIL, after `after_a/x8w64b64-wrap_BLEN_0` PASS. |
+| Resolution | A WRAP larger than the buffer is no longer matched and runs as two linear bursts (DEC-054). Plan: `review/FIX_PLAN_2026-12-26.md`. Committed on branch `fix/hyperram-critical-high`. Commit `7b32743`. Runs: before `before/x8w64b64-wrap_BLEN_0` FAIL, after `after_a/x8w64b64-wrap_BLEN_0` PASS. |
 | Status | Closed |
 
 ### BUG-007 RWDS latency indication sampled before the ISSI device guarantees it
@@ -268,7 +268,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | The latency is decided in the first latency period, one CK later than before; the recommended `t_css` of the ISSI device is 2 (DEC-055). Plan: `review/FIX_PLAN_2026-12-26.md`. Committed on branch `fix/hyperram-critical-high`. Commit `7947ffd`. Runs: before `before/x8-latersv_FIX_0_COL_1_DSV10_120_CSS_1` FAIL, after `after_a/x8-latersv_FIX_0_COL_1_DSV10_120_CSS_1` PASS. |
+| Resolution | The latency is decided in the first latency period, one CK later than before; the recommended `t_css` of the ISSI device is 2 (DEC-055). Plan: `review/FIX_PLAN_2026-12-26.md`. Committed on branch `fix/hyperram-critical-high`. Commit `7b32743`. Runs: before `before/x8-latersv_FIX_0_COL_1_DSV10_120_CSS_1` FAIL, after `after_a/x8-latersv_FIX_0_COL_1_DSV10_120_CSS_1` PASS. |
 | Status | Closed |
 
 ### BUG-008 First timeout of the first start-up is treated as the second one
@@ -297,7 +297,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | The controller decides at the entry into the RESET# state whether a start-up is a re-initialization, so the first timeout with `tmo_act` = 1 runs the start-up again (DEC-059). Commit `af7061a`. Runs: before `before1/x8-ftmo` FAIL, after `final/x8-ftmo` PASS. |
+| Resolution | The controller decides at the entry into the RESET# state whether a start-up is a re-initialization, so the first timeout with `tmo_act` = 1 runs the start-up again (DEC-059). Commit `3a50c42`. Runs: before `before1/x8-ftmo` FAIL, after `final/x8-ftmo` PASS. |
 | Status | Closed |
 
 ### BUG-009 Refused enable starts later by itself
@@ -326,7 +326,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | A start needs a rise of `hr_ctrl.en` with legal fields; every refused enable sets `cfg_err`; an enable written during a stop is kept until the stop ends (DEC-058). Commit `af7061a`. Runs: before `before1/x8-refen` FAIL, after `final/x8-refen` PASS. |
+| Resolution | A start needs a rise of `hr_ctrl.en` with legal fields; every refused enable sets `cfg_err`; an enable written during a stop is kept until the stop ends (DEC-058). Commit `3a50c42`. Runs: before `before1/x8-refen` FAIL, after `final/x8-refen` PASS. |
 | Status | Closed |
 
 ### BUG-010 Resume after a failed start-up marks the device as initialized
@@ -355,7 +355,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | A resume with `init_done` = 0 runs the full start-up again, and device commands run in the hold state (DEC-059). Commit `af7061a`. Runs: before `before1/x8cs2-resume` FAIL, after `final/x8cs2-resume` PASS. |
+| Resolution | A resume with `init_done` = 0 runs the full start-up again, and device commands run in the hold state (DEC-059). Commit `3a50c42`. Runs: before `before1/x8cs2-resume` FAIL, after `final/x8cs2-resume` PASS. |
 | Status | Closed |
 
 ### BUG-011 o_idle misses APB, CSR handshake, command and AXI bridge activity
@@ -384,7 +384,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | `o_idle` covers the AXI clock crossing, the APB transfer and a requested command through two synchronized busy levels (DEC-060, CDC-005). Commit `af7061a`. Runs: before `before2/x8async-idasync` FAIL, after `final/x8async-idasync` PASS. |
+| Resolution | `o_idle` covers the AXI clock crossing, the APB transfer and a requested command through two synchronized busy levels (DEC-060, CDC-005). Commit `3a50c42`. Runs: before `before2/x8async-idasync` FAIL, after `final/x8async-idasync` PASS. |
 | Status | Closed |
 
 ### BUG-012 B response and o_idle can come before CS# is high
@@ -413,7 +413,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | The B response and `o_idle` wait until the CS# pins are HIGH (DEC-060). Commit `af7061a`. Runs: before `before1/x8-idle` FAIL, after `final/x8-idle` PASS. |
+| Resolution | The B response and `o_idle` wait until the CS# pins are HIGH (DEC-060). Commit `3a50c42`. Runs: before `before1/x8-idle` FAIL, after `final/x8-idle` PASS. |
 | Status | Closed |
 
 ### BUG-013 A small t_csm passes cfg_valid but cannot be kept
@@ -442,7 +442,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | `t_csm` below max(`t_css`, 1) + 5 + 2 x `init_lat` is refused with `cfg_err` (DEC-061). Commit `af7061a`. Runs: before `before1/x8-csbad_CSM_19` FAIL, after `final/x8-csbad_CSM_19` PASS. |
+| Resolution | `t_csm` below max(`t_css`, 1) + 5 + 2 x `init_lat` is refused with `cfg_err` (DEC-061). Commit `3a50c42`. Runs: before `before1/x8-csbad_CSM_19` FAIL, after `final/x8-csbad_CSM_19` PASS. |
 | Status | Closed |
 
 ### BUG-014 Odd-start byte WRAP crosses the group in hybrid mode
@@ -471,7 +471,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | A WRAP that starts inside a memory unit is no longer matched and runs as two linear bursts (DEC-054). Plan: `review/FIX_PLAN_2026-12-26.md`. Committed on branch `fix/hyperram-critical-high`. Commit `7947ffd`. Runs: before `before/x8-oddwr_BLEN_2_HYB_0` FAIL, after `after_a/x8-oddwr_BLEN_2_HYB_0` PASS. |
+| Resolution | A WRAP that starts inside a memory unit is no longer matched and runs as two linear bursts (DEC-054). Plan: `review/FIX_PLAN_2026-12-26.md`. Committed on branch `fix/hyperram-critical-high`. Commit `7b32743`. Runs: before `before/x8-oddwr_BLEN_2_HYB_0` FAIL, after `after_a/x8-oddwr_BLEN_2_HYB_0` PASS. |
 | Status | Closed |
 
 ### BUG-015 Long sequential bursts miss the 90 percent target, writes by up to 20 points
@@ -500,7 +500,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | Segments are at most half of the buffer and the next one fills while the first drains (DEC-062). Reads 90.2 percent, writes 90.6 percent for 1024 bytes with variable latency. Fixed latency at `t_csm` = 160 reaches 86 percent and cannot reach 90; Section 10.3 says so. Commit `af7061a`. Runs: before `before2/x8-perf_BYTES_256_FIX_0_MIN_90` FAIL, after `final/x8-perf_BYTES_256_FIX_0_MIN_90` PASS. |
+| Resolution | Segments are at most half of the buffer and the next one fills while the first drains (DEC-062). Reads 90.2 percent, writes 90.6 percent for 1024 bytes with variable latency. Fixed latency at `t_csm` = 160 reaches 86 percent and cannot reach 90; Section 10.3 says so. Commit `3a50c42`. Runs: before `before2/x8-perf_BYTES_256_FIX_0_MIN_90` FAIL, after `final/x8-perf_BYTES_256_FIX_0_MIN_90` PASS. |
 | Status | Closed |
 
 ### BUG-016 Two rejects in one clock count once
@@ -529,7 +529,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | The error counters add both rejects of one clock and saturate. Commit `af7061a`. Runs: before `before1/x8-errcnt` FAIL, after `final/x8-errcnt` PASS. |
+| Resolution | The error counters add both rejects of one clock and saturate. Commit `3a50c42`. Runs: before `before1/x8-errcnt` FAIL, after `final/x8-errcnt` PASS. |
 | Status | Closed |
 
 ### BUG-017 Merged traffic of one direction starves the other direction
@@ -558,7 +558,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | While the other direction waits, only whole segments that fit are merged; merged segments count for the bound of 8; no merge while a device command waits (DEC-057). Plan: `review/FIX_PLAN_2026-12-26.md`. Committed on branch `fix/hyperram-critical-high`. Commit `7947ffd`. Runs: before `before/x8-arb_ARB_0` FAIL, after `after_b/x8-arb_ARB_0` PASS. |
+| Resolution | While the other direction waits, only whole segments that fit are merged; merged segments count for the bound of 8; no merge while a device command waits (DEC-057). Plan: `review/FIX_PLAN_2026-12-26.md`. Committed on branch `fix/hyperram-critical-high`. Commit `7b32743`. Runs: before `before/x8-arb_ARB_0` FAIL, after `after_b/x8-arb_ARB_0` PASS. |
 | Status | Closed |
 
 ### BUG-018 CK is not centred in the data for ck_div above 2
@@ -587,7 +587,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | CK is delayed by a quarter of its period for every `ck_div` (DEC-063). Commit `af7061a`. Runs: before `before1/x8-ckctr_DIV_4` FAIL, after `final/x8-ckctr_DIV_4` PASS. |
+| Resolution | CK is delayed by a quarter of its period for every `ck_div` (DEC-063). Commit `3a50c42`. Runs: before `before1/x8-ckctr_DIV_4` FAIL, after `final/x8-ckctr_DIV_4` PASS. |
 | Status | Closed |
 
 ### BUG-019 Capture overrun flag is not connected
@@ -616,7 +616,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | The overrun flag of the capture ring sets the new interrupt bit `hr_irq_raw.cap_ovr` (DEC-064). Commit `af7061a`. Runs: before `before1/x8-capovr` FAIL, after `final/x8-capovr` PASS. |
+| Resolution | The overrun flag of the capture ring sets the new interrupt bit `hr_irq_raw.cap_ovr` (DEC-064). Commit `3a50c42`. Runs: before `before1/x8-capovr` FAIL, after `final/x8-capovr` PASS. |
 | Status | Closed |
 
 ### BUG-020 x16 wrap group is twice as long as the RTL assumes
@@ -645,7 +645,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | The group size is multiplied by 2 on x16. Plan: `review/FIX_PLAN_2026-12-26.md`. Committed on branch `fix/hyperram-critical-high`. Commit `7947ffd`. Runs: before `pre020/x16-wrap_BLEN_3` FAIL, after `after_a/x16-wrap_BLEN_3` PASS. |
+| Resolution | The group size is multiplied by 2 on x16. Plan: `review/FIX_PLAN_2026-12-26.md`. Committed on branch `fix/hyperram-critical-high`. Commit `7b32743`. Runs: before `pre020/x16-wrap_BLEN_3` FAIL, after `after_a/x16-wrap_BLEN_3` PASS. |
 | Status | Closed |
 
 ### BUG-021 The device models copy the controller, so x16 errors cannot be seen
@@ -674,7 +674,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix setup |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | The copying models and the smoke test are removed. The x8 and x16 model `verification/models/m_vlsit_hr_dev_model.sv`, written from the datasheets, is used by all tests and by the coverage bench. Commit `af7061a`. |
+| Resolution | The copying models and the smoke test are removed. The x8 and x16 model `verification/models/m_vlsit_hr_dev_model.sv`, written from the datasheets, is used by all tests and by the coverage bench. Commit `3a50c42`. |
 | Status | Closed |
 
 ### BUG-022 No verification result can be reproduced from the repository
@@ -703,7 +703,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix setup |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | File names and paths repaired, all sources tracked by `.gitignore` rules, `make verify` runs the regression, dated result in `verification/docs/regression_2026-12-26.md`. `make verify` was run from start to end; the scripts behind `cov`, `lint`, `rule` and `syn` were run directly. Commit `af7061a`. |
+| Resolution | File names and paths repaired, all sources tracked by `.gitignore` rules, `make verify` runs the regression, dated result in `verification/docs/regression_2026-12-26.md`. `make verify` was run from start to end; the scripts behind `cov`, `lint`, `rule` and `syn` were run directly. Commit `3a50c42`. |
 | Status | Closed |
 
 ### BUG-023 No SDC, CDC, RDC, lint or synthesis evidence
@@ -732,7 +732,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix SDC |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | Executable `sdc/m_vlsit_hyperram_controller.sdc`; dated reports `lint/lint_2026-12-26.md` and `syn/structure_2026-12-26.md` (lint, trial synthesis, CDC/RDC structure, SDC object check). No sign-off CDC tool and no STA run: no tool or cell library was supplied (TBD-007). Commit `af7061a`. |
+| Resolution | Executable `sdc/m_vlsit_hyperram_controller.sdc`; dated reports `lint/lint_2026-12-26.md` and `syn/structure_2026-12-26.md` (lint, trial synthesis, CDC/RDC structure, SDC object check). No sign-off CDC tool and no STA run: no tool or cell library was supplied (TBD-007). Commit `3a50c42`. |
 | Status | Closed |
 
 ### BUG-024 Illegal parameter values are not rejected
@@ -761,7 +761,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | New module `m_vlsit_hyperram_param_chk` stops the elaboration for an illegal value of each of the nine parameters (DEC-066). Check: `verification/env/run_param_check.py`, 20 elaborations. Commit `af7061a`. Runs: before `old_elab/elaboration-PARA_NUM_CS_3` FAIL, after `param_check/elaboration-PARA_NUM_CS_3` PASS. |
+| Resolution | New module `m_vlsit_hyperram_param_chk` stops the elaboration for an illegal value of each of the nine parameters (DEC-066). Check: `verification/env/run_param_check.py`, 20 elaborations. Commit `3a50c42`. Runs: before `old_elab/elaboration-PARA_NUM_CS_3` FAIL, after `param_check/elaboration-PARA_NUM_CS_3` PASS. |
 | Status | Closed |
 
 ### BUG-025 Contradictions inside the specification
@@ -790,7 +790,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Update document |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | Specification 0.5: the reset value of merging, the counters at a timeout, the interrupt events and the split at `t_csm` follow the approved decisions and the workbook. Commit `af7061a`. |
+| Resolution | Specification 0.5: the reset value of merging, the counters at a timeout, the interrupt events and the split at `t_csm` follow the approved decisions and the workbook. Commit `3a50c42`. |
 | Status | Closed |
 
 ### BUG-026 A posted write can be lost after OKAY
@@ -819,7 +819,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | A posted write that was answered with OKAY and dropped sets the new interrupt bit `hr_irq_raw.wr_lost`; the loss is described in REQ-MEM-017 and ERR-010 (DEC-064). Commit `af7061a`. Runs: before `before2/x8-wrlost` FAIL, after `final/x8-wrlost` PASS. |
+| Resolution | A posted write that was answered with OKAY and dropped sets the new interrupt bit `hr_irq_raw.wr_lost`; the loss is described in REQ-MEM-017 and ERR-010 (DEC-064). Commit `3a50c42`. Runs: before `before2/x8-wrlost` FAIL, after `final/x8-wrlost` PASS. |
 | Status | Closed |
 
 ### BUG-027 The timeout does not cover all waits that REQ-MEM-016 lists
@@ -848,7 +848,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Update document |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | Specification 0.5, DEC-065: the timeout covers the waits for read data only; the RWDS level of the CA phase and writes have no wait; a killed command sets `err` and not `done`. Commit `af7061a`. |
+| Resolution | Specification 0.5, DEC-065: the timeout covers the waits for read data only; the RWDS level of the CA phase and writes have no wait; a killed command sets `err` and not `done`. Commit `3a50c42`. |
 | Status | Closed |
 
 ### BUG-028 The file list omits the 000_Common cells
@@ -877,7 +877,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix setup |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | `rtl/filelist.f` names the cells of 000_Common and elaborates alone; the tests, lint and synthesis use this list only. The list of commit `7947ffd` alone does not elaborate. Commit `af7061a`. |
+| Resolution | `rtl/filelist.f` names the cells of 000_Common and elaborates alone; the tests, lint and synthesis use this list only. The list of commit `7b32743` alone does not elaborate. Commit `3a50c42`. |
 | Status | Closed |
 
 ### BUG-029 DFT, area, power and safety are open
@@ -906,7 +906,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | New input `i_scan_mode` bypasses the inverter of the capture clock (`m_vlsit_clk_inv_scan`, DEC-067); no safety target (DEC-068); size from a trial synthesis (PPA-002). The scan clock multiplexer, scan insertion and ATPG belong to the SoC. Area in um2 and power stay open under TBD-007 until a cell library is given. Runs: before `scan_before/x8-scan` FAIL, after `scan_make/x8-scan` PASS. Committed on branch `fix/hyperram-critical-high`. Commit `9ed339b`. |
+| Resolution | New input `i_scan_mode` bypasses the inverter of the capture clock (`m_vlsit_clk_inv_scan`, DEC-067); no safety target (DEC-068); size from a trial synthesis (PPA-002). The scan clock multiplexer, scan insertion and ATPG belong to the SoC. Area in um2 and power stay open under TBD-007 until a cell library is given. Runs: before `scan_before/x8-scan` FAIL, after `scan_make/x8-scan` PASS. Committed on branch `fix/hyperram-critical-high`. Commit `9ac81d8`. |
 | Status | Closed |
 
 ### BUG-030 Tests do not reach the failing scenarios
@@ -935,7 +935,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix setup |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-26 |
-| Resolution | New directed tests for every failing scenario, pin checkers for `t_csm`, `t_cshi`, `t_rwr` and one CS# at a time in every run, and a map of the test IDs in `verification/docs/README.md`. Incomplete and missing tests are named there; no formal run. Commit `af7061a`. |
+| Resolution | New directed tests for every failing scenario, pin checkers for `t_csm`, `t_cshi`, `t_rwr` and one CS# at a time in every run, and a map of the test IDs in `verification/docs/README.md`. Incomplete and missing tests are named there; no formal run. Commit `3a50c42`. |
 | Status | Closed |
 
 ## 4. Closing rules

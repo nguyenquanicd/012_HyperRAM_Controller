@@ -1,6 +1,6 @@
 # Trial synthesis, CDC/RDC structure and SDC object check, 2026-12-26
 
-RTL: commit `af7061a` with the scan bypass of BUG-029. Command: `make syn` (`syn/run_structure_check.py`), Yosys with the slang frontend of the OSS CAD Suite.
+RTL: commit `3a50c42` with the scan bypass of BUG-029. Command: `make syn` (`syn/run_structure_check.py`), Yosys with the slang frontend of the OSS CAD Suite.
 
 **What this is not.** No cell library was supplied (TBD-007), so there is no slack, no area in um2 and no power. No sign-off CDC, RDC or STA tool was available. The CDC list below is a structural list made from the netlist by the script of this folder and reviewed by hand. The SDC file was run by a Tcl interpreter that checks that every named port, pin and clock exists; it was not read by an STA tool.
 

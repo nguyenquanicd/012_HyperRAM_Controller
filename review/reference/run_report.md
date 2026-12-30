@@ -1,6 +1,6 @@
 # Run report - implementation review of HyperRAM_Controller, 2026-12-26
 
-- Baseline: commit `c3f7be7`. RTL, specification and verification sources were not changed.
+- Baseline: commit `8e1f9db`. RTL, specification and verification sources were not changed.
 - Specification inventory: 44 requirements, 21 open items. The script reports 24 requirements without a test, but the specification has a TEST row for each; this is a limit of the script.
 - RTL inventory: 21 modules, 793 ports.
 - Static cross-check: `vlsit_crosscheck.py` picked the wrong top and gave no valid result. A separate comparison of the 60 top-level ports found no mismatch.

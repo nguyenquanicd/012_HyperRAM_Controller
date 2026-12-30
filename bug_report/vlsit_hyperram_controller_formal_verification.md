@@ -4,7 +4,7 @@
 |---|---|
 | Document | `bug_report/vlsit_hyperram_controller_formal_verification.md` |
 | IP | hyperram_controller |
-| Top module and RTL baseline | `m_vlsit_hyperram_controller`; BUG-031 to BUG-035: commit `0897ed3`, BUG-036: commit `cebc6f9` |
+| Top module and RTL baseline | `m_vlsit_hyperram_controller`; BUG-031 to BUG-035: commit `31e6428`, BUG-036: commit `5455d7f` |
 | Version | 1 |
 | Date | 2026-12-29 |
 | Author | Claude Opus 5.6 (AI agent) |
@@ -70,7 +70,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-29 |
-| Resolution | Commit `cebc6f9`. Queue entry released when the B response is accepted. Test `fifthwr` fails before and passes after in three setups; regression 77 of 77 (`verification/docs/regression_2026-12-29.md`). Formal runs `FE-32_bmc_open` and `FE-64_bmc_open`: no failure to step 13, before the fix at steps 8 and 9. The unbounded proofs hit the 30-minute limit, so the two checks stay inconclusive. |
+| Resolution | Commit `5455d7f`. Queue entry released when the B response is accepted. Test `fifthwr` fails before and passes after in three setups; regression 77 of 77 (`verification/docs/regression_2026-12-29.md`). Formal runs `FE-32_bmc_open` and `FE-64_bmc_open`: no failure to step 13, before the fix at steps 8 and 9. The unbounded proofs hit the 30-minute limit, so the two checks stay inconclusive. |
 | Status | Closed |
 
 ### BUG-032 FIXED burst near the end of the aperture gets DECERR instead of SLVERR
@@ -99,7 +99,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix RTL |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-29 |
-| Resolution | Commit `cebc6f9`. Range of a FIXED burst is one beat (DEC-072). Test `fixend` fails before and passes after in two setups; regression 77 of 77 (`verification/docs/regression_2026-12-29.md`). Formal runs `FE-32_bmc_open` and `FE-64_bmc_open`: no failure to step 13, before the fix at steps 6 and 8. The unbounded proofs hit the 30-minute limit, so the two checks stay inconclusive. |
+| Resolution | Commit `5455d7f`. Range of a FIXED burst is one beat (DEC-072). Test `fixend` fails before and passes after in two setups; regression 77 of 77 (`verification/docs/regression_2026-12-29.md`). Formal runs `FE-32_bmc_open` and `FE-64_bmc_open`: no failure to step 13, before the fix at steps 6 and 8. The unbounded proofs hit the 30-minute limit, so the two checks stay inconclusive. |
 | Status | Closed |
 
 ### BUG-033 Split transactions end one or two CK periods before t_csm
@@ -128,7 +128,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Update document |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-29 |
-| Resolution | Specification 0.8, DEC-071, commit `cebc6f9`. The situation C-A1 waits for `t_csm` - 1 periods; its first correction was too weak, see BUG-036. |
+| Resolution | Specification 0.8, DEC-071, commit `5455d7f`. The situation C-A1 waits for `t_csm` - 1 periods; its first correction was too weak, see BUG-036. |
 | Status | Closed |
 
 ### BUG-034 Formal ring check uses reference values one step late
@@ -157,7 +157,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix setup |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-29 |
-| Resolution | Commit `cebc6f9`. Corrected ring check with AM-9; run `RING_prove_full` proves all five checks and `RING_cover` reaches all four situations. |
+| Resolution | Commit `5455d7f`. Corrected ring check with AM-9; run `RING_prove_full` proves all five checks and `RING_cover` reaches all four situations. |
 | Status | Closed |
 
 ### BUG-035 Formal check of CS# at the done pulse misses the same clock cycle
@@ -186,7 +186,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix setup |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-29 |
-| Resolution | Commit `cebc6f9`. Check corrected. Run `CTRL-X8-S_bmc_csh`: no failure to step 172 of 260; the old check failed at step 146 with one fixed timing set, and the corrected check has no failure to step 198 with the same set (`CTRL-X8-S_bmc_fix2`). The unbounded proof hit the 30-minute limit, so the check stays inconclusive. |
+| Resolution | Commit `5455d7f`. Check corrected. Run `CTRL-X8-S_bmc_csh`: no failure to step 172 of 260; the old check failed at step 146 with one fixed timing set, and the corrected check has no failure to step 198 with the same set (`CTRL-X8-S_bmc_fix2`). The unbounded proof hit the 30-minute limit, so the check stays inconclusive. |
 | Status | Closed |
 
 ### BUG-036 Formal CS# limit situation is reached by a start-up register read
@@ -202,10 +202,10 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Testcase | CTRL-X8-S, one fixed set of timing fields with `t_csm` = 12, one long read |
 | Seed | not applicable |
 | Log | `work/runs/formal_try5/run/CTRL-X8-S_cover_csmfixed.log:1785` (outside the repository) |
-| Reproduction | Check file of commit `cebc6f9` with two extra assumptions (one timing set, one read of 64 units), cover mode, depth 260, `btor btormc` |
+| Reproduction | Check file of commit `5455d7f` with two extra assumptions (one timing set, one read of 64 units), cover mode, depth 260, `btor btormc` |
 | Symptom | The situation is reached at step 139, but the 11 periods with CS# LOW belong to a register read during start-up. No memory transfer was split. |
 | Expected | Plan, Section 8, C-A1: CS# is LOW for `t_csm` - 1 periods and the segment continues in a new transaction. |
-| Root-cause analysis | `verification/formal/props/hyperram_ctrl_formal.sv:527` (commit `cebc6f9`): the flag `f_hit_csm` was set by every transaction, also by register commands before `hr_sts.init_done`. |
+| Root-cause analysis | `verification/formal/props/hyperram_ctrl_formal.sv:527` (commit `5455d7f`): the flag `f_hit_csm` was set by every transaction, also by register commands before `hr_sts.init_done`. |
 | Evidence | Trace of the run `CTRL-X8-S_cover_csmfixed` |
 | Classification | Testbench defect |
 | Confidence | FACT (shown by a run) |
@@ -215,7 +215,7 @@ Allowed `Status` values: `Open`, `Fixed - awaiting regression`, `Closed`.
 | Engineer Confirmation | Fix setup |
 | Engineer | Nguyen Quan |
 | Date | 2026-12-30 |
-| Resolution | Flag limited to memory transfers after start-up. Run `CTRL-X8-S_cover_csmsplit` reaches the situation at step 159 with a split read. Commit `9613868`. |
+| Resolution | Flag limited to memory transfers after start-up. Run `CTRL-X8-S_cover_csmsplit` reaches the situation at step 159 with a split read. Commit `45118fc`. |
 | Status | Closed |
 
 ## 4. Closing rules

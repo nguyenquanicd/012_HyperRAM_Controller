@@ -4,7 +4,7 @@
 |---|---|
 | Date | 2026-12-28 to 2026-12-30 |
 | Plan | [hyperram_formal_test_plan.md](hyperram_formal_test_plan.md), approved on 2026-12-28; corrections approved on 2026-12-29 and 2026-12-30 |
-| RTL | commit `cebc6f9` (BUG-031 and BUG-032 corrected). First run: commit `0897ed3` |
+| RTL | commit `5455d7f` (BUG-031 and BUG-032 corrected). First run: commit `31e6428` |
 | Specification | 0.8 |
 | Tool | OSS CAD Suite: SBY 0.72, Yosys 0.72+51 with slang, `abc pdr`, `smtbmc yices`, `btor btormc` |
 | Limits | 30 minutes per proof, at most four jobs at once |
